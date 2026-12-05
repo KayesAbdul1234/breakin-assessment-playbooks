@@ -8,6 +8,7 @@ Free help for students applying to higher and degree apprenticeships. This root 
 | `employers/` | The employer database (`employers.json`): each employer's stages, test, values, tips and Weekly listing, plus the checker that publishes it | `employers/CLAUDE.md` |
 | `newsletter/` | BreakIn Weekly: gov.uk pipeline and the Apps Script that runs sign-ups, experience reports and the Sunday email | `newsletter/CLAUDE.md` |
 | `private/` | Business plan, old drafts, raw video. Git-ignored, never published | `private/CLAUDE.md` |
+| `.claude/skills/` | Project skills Claude Code loads by name: `mentee-test` (the message asking mentees to test a new feature) | each skill's `SKILL.md` |
 | `Brand_assets/` | Logo/emblem and brand images. `build.py` takes the favicon from here | (use from `site/`) |
 | `docs/` | **Generated** copy of `site/` that GitHub Pages and Vercel serve. Never edit by hand; hidden in the editor sidebar | n/a |
 | `.github/workflows/` | Sunday Weekly automation | `newsletter/CLAUDE.md` |
