@@ -24,6 +24,9 @@ PRACTICE = {
     "assessment-centre": {"label": "Assessment centre practice"},
 }
 
+# Practice tied to one test provider: only linked once that provider is confirmed for the employer.
+PROVIDER_PRACTICE = {"arctic-shores"}
+
 PRIVATE = {"notes"}
 
 
@@ -87,6 +90,8 @@ def problems(db):
                 err(f"stage {n} needs 'confirmed': true or false")
             if s.get("practice") and s["practice"] not in PRACTICE:
                 err(f"stage {n}: practice '{s['practice']}' isn't one of {', '.join(PRACTICE)}")
+            if s.get("practice") in PROVIDER_PRACTICE and not s.get("confirmed"):
+                err(f"stage {n}: '{s['practice']}' practice names a test provider, so the stage must be confirmed first")
         v = p.get("values")
         if v is not None:
             if not v.get("title") or not v.get("intro") or not _url(v.get("url")):

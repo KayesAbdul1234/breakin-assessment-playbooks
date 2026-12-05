@@ -189,7 +189,7 @@
         "apply_url": "https://www.ibm.com/careers/uk-en/faq",
         "stages": [
           {"name": "Online application", "what": "Apply for one role at a time. IBM screens it against the role.", "confirmed": true},
-          {"name": "Online assessments", "what": "One or two, depending on the role, to finish within 7 days. They can include a games-based test, a learning agility test, coding or English.", "practice": "arctic-shores", "confirmed": false},
+          {"name": "Online assessments", "what": "One or two, depending on the role, to finish within 7 days. They can include a games-based test, a learning agility test, coding or English. We don't yet know which company makes the games-based test.", "confirmed": false},
           {"name": "Video interview", "what": "Recorded answers about your background, interests and why IBM. Mentees elsewhere report a 48-hour deadline.", "practice": "video-interview", "confirmed": false},
           {"name": "Assessment centre or interview", "what": "May include a group task, a one-to-one interview and a presentation.", "practice": "assessment-centre", "confirmed": false}
         ],
@@ -390,7 +390,7 @@
         "apply_url": "https://www.airbus.com/en/careers/students-and-graduates/apprentices/apprenticeships-in-the-united-kingdom",
         "stages": [
           {"name": "Online application", "what": "A form about your skills and why you want the role.", "confirmed": true},
-          {"name": "Online assessment", "what": "Usually sent within a few days of applying. You may get as little as three days to finish it. Some programmes use Arctic Shores games.", "practice": "arctic-shores", "confirmed": false},
+          {"name": "Online assessment", "what": "Usually sent within a few days of applying. You may get as little as three days to finish it. Prep sites say some programmes use a games-based test, but Airbus hasn't said which.", "confirmed": false},
           {"name": "Final assessment", "what": "An assessment centre, a video interview or a skills test, depending on the programme. Usually January to April.", "practice": "assessment-centre", "confirmed": true}
         ],
         "values": {

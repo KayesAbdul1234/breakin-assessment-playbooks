@@ -12,7 +12,7 @@ BreakIn's core asset: one record per employer, saying how they hire. It feeds th
 - `listing`: what BreakIn Weekly shows (`group` is `employers` or `law`). Refresh monthly from the Amazing Apprenticeships Higher & Degree listing, then update `listing_checked` at the top.
 - `profile`: the employer's page, or `null` (Weekly listing only). Holds `summary`, `levels`, `where`, `closes`, `apply_url`, `stages`, `values`, `tips`, `reported_questions`, `sources`, `checked`, `mentor_checked`.
   - Each stage has `confirmed`. Set it to `false` when only third-party guides or old pages say so; the page then shows "Not yet confirmed by our mentees". Set `true` once a mentee's report or the employer's own current page confirms it.
-  - `practice` on a stage is one of the keys of `PRACTICE` in `check_employers.py`. Give a key a `url` there when that practice is built, and every profile links to it.
+  - `practice` on a stage is one of the keys of `PRACTICE` in `check_employers.py`. A practice tied to one test provider (`arctic-shores`) goes only on a **confirmed** stage whose provider is named by the employer or a mentee; the checker enforces this. Never link a provider's practice because a test is "games-based" or "psychometric". Give a key a `url` there when that practice is built, and every profile links to it.
   - `reported_questions`: `{"stage", "question", "year"}`, only from mentee reports that Kayes has approved.
   - `mentor_checked`: the date Kayes read and approved the profile. Until then the page doesn't claim a mentor check.
 - `notes`: private working notes (what to confirm, conflicting sources). Never published.
