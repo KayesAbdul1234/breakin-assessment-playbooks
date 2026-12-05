@@ -30,7 +30,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="assets/breakin.css">
 <style>
-  /* Home: journey rail (hero) → closing soon (live data) → why BreakIn → Weekly band */
+  /* Home: journey rail (hero) → closing soon (live data) → Weekly band */
   .hero{padding-block:var(--s-5) var(--s-7)}
   .hero h1{font-size:clamp(40px,6.4vw,80px);font-weight:800;letter-spacing:-.035em;line-height:1;max-width:15ch}
   .hero .lede{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:52ch;margin-top:var(--s-3)}
@@ -45,26 +45,38 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
   .stop{position:relative;z-index:1}
   .stop button{appearance:none;background:none;border:0;padding:0 4px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;color:var(--muted);font:600 15px/1.25 var(--f-body);text-align:center;border-radius:14px}
   .dot{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:800 22px var(--f-display);color:var(--accent-ink);background:var(--surface);border:2px solid var(--line);box-shadow:var(--sh-1);transition:transform .45s var(--spring),box-shadow .3s ease}
-  .stop button:hover .dot{transform:translateY(-3px)}
+  @media (hover:hover) and (pointer:fine){
+    .stop button:hover .dot{transform:translateY(-3px)}
+    .stop button:hover{color:var(--ink)}
+  }
   .stop button:active .dot{transform:scale(.94)}
-  .stop button:hover{color:var(--ink)}
   .stop.past .dot{border-color:transparent;background:var(--surface-2)}
   .stop button[aria-selected="true"]{color:var(--ink)}
   .stop button[aria-selected="true"] .dot{background:var(--btn);border-color:transparent;color:#fff;box-shadow:0 10px 26px -10px rgba(216,46,110,.7);transform:scale(1.08)}
   .stop .full{display:block}
   .stop .short{display:none}
 
+  /* The panel hangs off the stop you picked: one notch slides along under the rail to it,
+     and the panel's content arrives from the direction you moved (forward from the right, back from the left). */
+  .tether{position:relative;height:0;z-index:2}
+  .tether[hidden]{display:none}
+  .tether span{position:absolute;left:0;top:0;width:20%;height:0;transform:translateX(calc(var(--i,0) * 100%));transition:transform .55s var(--spring)}
+  .tether span::after{content:"";position:absolute;left:50%;top:calc(var(--s-5) - 9px);width:18px;height:18px;background:var(--surface);border-left:1px solid var(--line);border-top:1px solid var(--line);border-top-left-radius:4px;transform:translateX(-50%) rotate(45deg)}
   .panel{margin-top:var(--s-5);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-3);padding:var(--s-5);display:grid;grid-template-columns:1.15fr 1fr;gap:var(--s-5)}
   .panel[hidden]{display:none}
-  .panel.enter{animation:rise .45s var(--spring) both}
-  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .panel.first{animation:rise .45s var(--ease-out) both}
+  .panel.enter > *{animation:slide .42s var(--ease-out) both}
+  .panel.enter > :nth-child(2){animation-delay:60ms}
+  @keyframes rise{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes slide{from{opacity:0;transform:translateX(var(--dx,0px))}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
   .panel h2{font-size:clamp(24px,2.6vw,32px)}
   .panel .sub{margin-top:var(--s-1)}
   .doit{list-style:none;margin:var(--s-4) 0 0;padding:0;display:grid;gap:var(--s-1)}
   .doit a,.doit .soon{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);padding:14px 16px;border-radius:var(--r-md);text-decoration:none}
   .doit a{flex-direction:column;align-items:flex-start;gap:2px;background:var(--surface-2);color:var(--ink);font-weight:700;transition:transform .35s var(--spring)}
   .doit a span{font-weight:500;color:var(--muted);font-size:14px;display:block}
-  .doit a:hover{transform:translateX(4px)}
+  @media (hover:hover) and (pointer:fine){ .doit a:hover{transform:translateX(4px)} }
   .doit a:active{transform:scale(.99)}
   .doit .soon{border:1px dashed var(--line);color:var(--muted);font-weight:600}
   .doit .soon em{font-style:normal;font-size:12px;font-weight:700;color:var(--pink-ink);white-space:nowrap}
@@ -81,7 +93,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
   /* Closing soon: live from this week's data */
   .soon-list{list-style:none;margin:var(--s-5) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
   .role{display:grid;grid-template-columns:76px 1fr;gap:var(--s-3);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s-3);box-shadow:var(--sh-1);text-decoration:none;color:var(--ink);transition:transform .35s var(--spring)}
-  .role:hover{transform:translateY(-2px)}
+  @media (hover:hover) and (pointer:fine){ .role:hover{transform:translateY(-2px)} }
   .role:active{transform:scale(.99)}
   .left{text-align:center;border-right:1px solid var(--line);padding-right:var(--s-2)}
   .left b{display:block;font:800 30px/1 var(--f-display);letter-spacing:-.03em;color:var(--pink-ink)}
@@ -91,10 +103,9 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
   .role .m .lvl{margin-right:6px;vertical-align:1px}
   .empty{margin-top:var(--s-4);color:var(--muted)}
 
-  /* Why BreakIn */
-  .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-5);margin-top:var(--s-5)}
-  .why div{border-top:2px solid var(--ink);padding-top:var(--s-3)}
-  .why p{color:var(--muted);margin-top:var(--s-1)}
+  @media (prefers-reduced-motion:reduce){
+    .where .panel.first,.where .panel.enter > *{animation:fade .2s ease-out both!important}
+  }
 
   /* Weekly band */
   .band{margin-top:var(--s-8);background:radial-gradient(60% 120% at 100% 0%,rgba(216,46,110,.35),transparent 60%),var(--band);color:var(--band-ink)}
@@ -124,7 +135,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
     .stop .short{display:block}
     .panel{padding:var(--s-4) var(--s-3);margin-top:var(--s-4)}
     .doit .soon{flex-direction:column;align-items:flex-start;gap:2px}
-    .why{grid-template-columns:1fr;gap:var(--s-4)}
+    .tether span::after{top:calc(var(--s-4) - 9px)}
     section.blk{padding-block:var(--s-7) 0}
   }
 </style>
@@ -141,7 +152,6 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
         <a href="weekly/">Weekly</a>
         <a href="employers/">Employers</a>
         <a href="tests/">Tests</a>
-        <a href="practice/">Games</a>
         <button class="tgl" id="themeBtn" type="button">Dark</button>
       </nav>
     </header>
@@ -161,6 +171,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
         </ol>
 
         <p class="hint" id="hint">Pick a stage to see what to do next.</p>
+        <div class="tether" id="tether" aria-hidden="true" hidden><span></span></div>
 
         <div class="panel" role="tabpanel" id="p-explore" aria-labelledby="t-explore" hidden>
           <div>
@@ -275,27 +286,6 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
       <ul class="soon-list" id="soonList" aria-live="polite"></ul>
     </div>
   </section>
-
-  <section class="blk" aria-labelledby="whyTitle">
-    <div class="wrap">
-      <h2 id="whyTitle">Built around the employer you're applying to</h2>
-      <p class="sub">General advice only gets you so far. Every employer runs a different process, so BreakIn is organised around them.</p>
-      <div class="why">
-        <div>
-          <h3>Each employer's real process</h3>
-          <p>Their stages, which online test they use and when they close, plus the questions our mentees were actually asked.</p>
-        </div>
-        <div>
-          <h3>Real people, not just AI</h3>
-          <p>BreakIn mentors work with applicants every week, and mentees who've been through each stage share what it was like.</p>
-        </div>
-        <div>
-          <h3>Free, with no account</h3>
-          <p>Nothing to pay and nothing to sign up for. Your practice progress is saved on your own device.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <section class="band" aria-labelledby="weeklyTitle">
@@ -336,10 +326,12 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
 
   /* Journey rail: tabs. Remembers the last stage; #stage-<id> links straight to one. */
   const ids = ['explore', 'find', 'apply', 'test', 'interview'];
-  const rail = document.getElementById('rail'), hint = document.getElementById('hint');
+  const rail = document.getElementById('rail'), hint = document.getElementById('hint'), tether = document.getElementById('tether');
   const tabs = ids.map(id => document.getElementById('t-' + id));
+  let cur = -1;
   const show = (id, focus, animate) => {
     const i = ids.indexOf(id);
+    if (i === cur) { if (focus) tabs[i].focus(); return; }
     tabs.forEach((t, k) => {
       const on = k === i;
       t.setAttribute('aria-selected', on);
@@ -347,9 +339,17 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
       t.parentElement.classList.toggle('past', k < i);
       const p = document.getElementById('p-' + ids[k]);
       p.hidden = !on;
-      if (on && animate) { p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter'); }
+      p.classList.remove('enter', 'first');
+      if (on && animate) {
+        p.style.setProperty('--dx', (i > cur ? 28 : -28) + 'px');
+        void p.offsetWidth;
+        p.classList.add(cur < 0 ? 'first' : 'enter');
+      }
     });
     rail.style.setProperty('--p', i / (ids.length - 1));
+    tether.style.setProperty('--i', i);
+    tether.hidden = false;
+    cur = i;
     hint.hidden = true;
     if (focus) tabs[i].focus();
     try { localStorage.setItem('breakin-stage', id); } catch (e) {}

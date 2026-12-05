@@ -106,8 +106,19 @@
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);padding-block:var(--s-4)}
   .nav{display:flex;align-items:center;gap:var(--s-1)}
   .nav a{font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:999px;transition:opacity .2s}
-  .nav a:hover{color:var(--ink)}
+  .nav a:hover,.nav a[aria-current="page"]{color:var(--ink)}
+  .nav a[aria-current="page"]{background:var(--surface);box-shadow:var(--sh-1)}
   .nav a:active{opacity:.7}
+  /* Where this page sits: under Tests, with jump links to its sections */
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--muted);padding-bottom:var(--s-2)}
+  .crumbs b{color:var(--ink);font-weight:700}
+  .crumbs .up{color:var(--accent-ink);font-weight:600;text-decoration:none;border-radius:6px}
+  .crumbs .up::before{content:"‹ ";font-weight:700}
+  .crumbs .up:hover{text-decoration:underline}
+  .crumbs .jump{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}
+  .crumbs .jump a{color:var(--muted);text-decoration:none;font-weight:600;padding:6px 10px;border-radius:999px;transition:opacity .2s}
+  .crumbs .jump a:hover{color:var(--ink);background:var(--surface)}
+  .crumbs .jump a:active{opacity:.7}
   .tgl{appearance:none;font:600 13px var(--f-body);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:transform .3s var(--spring)}
   .tgl:hover{color:var(--ink)} .tgl:active{transform:scale(.96)}
 
@@ -681,6 +692,13 @@
   footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:var(--s-4);flex-wrap:wrap;padding-block:var(--s-5)}
   footer small{font-size:13px;color:var(--muted);max-width:60ch;line-height:1.6}
 
+  @media (max-width:480px){
+    /* Three links + the theme button don't fit beside the logo: give the menu its own row (as on the other pages) */
+    .topbar{flex-wrap:wrap;row-gap:6px;padding-block:var(--s-3) var(--s-2)}
+    .nav{width:100%;margin-left:-8px}
+    .nav .tgl{margin-left:auto}
+    .lockup .tag{display:none}
+  }
   @media (max-width:920px){
     .pitch{grid-template-columns:1fr}
     .res-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -689,7 +707,9 @@
     .steps li:nth-child(2)::after{display:none}
   }
   @media (max-width:640px){
-    .nav a{display:none}
+    .nav{gap:2px}
+    .nav a{padding:8px 8px}
+    .crumbs .jump{margin-left:-10px;width:100%}
     .ggrid,.prep,.types,.res-grid{grid-template-columns:1fr}
     .sec{grid-template-columns:1fr}
     .emo,.gens,.choices{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -716,21 +736,19 @@
     <header class="topbar">
       <a class="lockup" href="../" id="top" aria-label="BreakIn home">
         <span class="mark" aria-hidden="true"></span>
-        <span class="word"><span class="name">BREAKIN</span><span class="tag">Assessment Playbooks</span></span>
+        <span class="word"><span class="name">BREAKIN</span><span class="tag">Student Apprenticeships</span></span>
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="../">Home</a>
-        <a href="#games">Games</a>
-        <a href="#mock">Mock</a>
-        <a href="#report">Your report</a>
-        <a href="#prepare">Prepare</a>
-        <a href="#faq">FAQ</a>
         <a href="../weekly/">Weekly</a>
         <a href="../employers/">Employers</a>
-        <a href="../tests/">Tests</a>
+        <a href="../tests/" aria-current="page">Tests</a>
         <button class="tgl" id="themeBtn" type="button">Dark</button>
       </nav>
     </header>
+    <nav class="crumbs" aria-label="On this page">
+      <a href="../tests/" class="up">All online tests</a><span aria-hidden="true">/</span><b>Games-based (Arctic Shores)</b>
+      <span class="jump"><a href="#games">Games</a><a href="#mock">Mock</a><a href="#report">Your report</a><a href="#prepare">Prepare</a><a href="#faq">FAQ</a></span>
+    </nav>
 
     <section class="hero" aria-labelledby="heroTitle">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="midGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs></svg>
@@ -765,7 +783,7 @@
   <div class="wrap">
     <p>Arctic Shores is used by employers like</p>
     <ul>
-      <li>Amazon</li><li>PwC</li><li>KPMG</li><li>Deloitte</li><li>Unilever</li><li>NatWest</li><li>Airbus</li><li class="more">and many more</li>
+      <li>Amazon</li><li>Airbus</li><li>Siemens</li><li>Capita</li><li>Thales</li><li>Molson Coors</li><li class="more">and 350+ more</li>
     </ul>
   </div>
 </div>

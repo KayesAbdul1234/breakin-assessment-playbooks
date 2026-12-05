@@ -29,8 +29,6 @@ PRACTICE = {
                           "prep": "Usually a group task, an interview and sometimes a presentation. In the group task, bring quieter people in, keep an eye on the time and build on other people's ideas. Being the loudest doesn't score well."},
 }
 
-# Practice tied to one test provider: only linked once that provider is confirmed for the employer.
-PROVIDER_PRACTICE = {"arctic-shores"}
 
 PRIVATE = {"notes"}
 
@@ -91,12 +89,11 @@ def problems(db):
         for n, s in enumerate(st, 1):
             if not s.get("name") or not s.get("what"):
                 err(f"stage {n} needs a 'name' and a 'what'")
-            if not isinstance(s.get("confirmed"), bool):
-                err(f"stage {n} needs 'confirmed': true or false")
+            if s.get("confirmed") is not True:
+                err(f"stage {n} ('{s.get('name')}') isn't confirmed by the employer's own page or a mentee report: "
+                    "move it to 'notes' until it is, and leave it off the site")
             if s.get("practice") and s["practice"] not in PRACTICE:
                 err(f"stage {n}: practice '{s['practice']}' isn't one of {', '.join(PRACTICE)}")
-            if s.get("practice") in PROVIDER_PRACTICE and not s.get("confirmed"):
-                err(f"stage {n}: '{s['practice']}' practice names a test provider, so the stage must be confirmed first")
         v = p.get("values")
         if v is not None:
             if not v.get("title") or not v.get("intro") or not _url(v.get("url")):
@@ -155,9 +152,7 @@ def publish(db=None):
 if __name__ == "__main__":
     pub = publish()
     profiles = [e for e in pub["employers"] if e.get("profile")]
-    unconfirmed = sum(1 for e in profiles for s in e["profile"]["stages"] if not s["confirmed"])
     waiting = [e["name"] for e in profiles if not e["profile"].get("mentor_checked")]
-    print(f"OK: {len(pub['employers'])} employers, {len(profiles)} with profiles, "
-          f"{unconfirmed} stages still to confirm with mentees.")
+    print(f"OK: {len(pub['employers'])} employers, {len(profiles)} with profiles, every stage confirmed.")
     if waiting:
         print(f"Waiting for a mentor check: {', '.join(waiting)}")

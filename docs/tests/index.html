@@ -7,13 +7,13 @@
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <script>if(/\.vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var s=document.createElement('script');s.defer=1;s.src='/_vercel/insights/script.js';document.head.appendChild(s)}</script>
 <script>try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<title>Online test practice: numerical and situational judgement | BreakIn</title>
-<meta name="description" content="Free practice for the online tests apprenticeship employers send: numerical reasoning and situational judgement, with demos, timed tests in the real format and a feedback report.">
+<title>Online test practice: numerical, situational judgement and games | BreakIn</title>
+<meta name="description" content="Free practice for every online test apprenticeship employers send: numerical reasoning, situational judgement and Arctic Shores-style games, in the real format, with a feedback report.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BreakIn">
 <meta property="og:url" content="https://breakin-practice.vercel.app/tests/">
 <meta property="og:title" content="Practise the online tests employers send">
-<meta property="og:description" content="Numerical reasoning and situational judgement practice in the real format, with a feedback report after every test. Free, from BreakIn.">
+<meta property="og:description" content="Numerical reasoning, situational judgement and games-based practice in the real format, with a feedback report after every test. Free, from BreakIn.">
 <meta property="og:image" content="https://breakin-practice.vercel.app/og-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,18 +22,18 @@
 <link rel="stylesheet" href="../assets/breakin.css">
 <style>
   /* Tests: hub (hero with a live question → one row per test → how we keep it accurate) or the test room (#t/<test>/<mode>): exhibit + question, then the report. */
-  :root{--s1:#6a35b8;--s2:#d82e6e;--s3:#e08a10;--s4:#12867f;--right:#1c7a4d;--wrong:#c0392b;--right-bg:#e8f5ee;--wrong-bg:#fbeceb;--paper:#ffffff}
-  :root[data-theme="dark"]{--s1:#b48af0;--s2:#ff6b9b;--s3:#f5b544;--s4:#35c2b6;--right:#4ac38a;--wrong:#ff8a7a;--right-bg:#12301f;--wrong-bg:#3a1a1a;--paper:#1c1127}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:#b48af0;--s2:#ff6b9b;--s3:#f5b544;--s4:#35c2b6;--right:#4ac38a;--wrong:#ff8a7a;--right-bg:#12301f;--wrong-bg:#3a1a1a;--paper:#1c1127}}
+  :root{--s1:#6a35b8;--s2:#d82e6e;--s3:#e08a10;--s4:#12867f;--s5:#3d6fb6;--right:#1c7a4d;--wrong:#c0392b;--right-bg:#e8f5ee;--wrong-bg:#fbeceb;--paper:#ffffff}
+  :root[data-theme="dark"]{--s1:#b48af0;--s2:#ff6b9b;--s3:#f5b544;--s4:#35c2b6;--s5:#8fb4ee;--right:#4ac38a;--wrong:#ff8a7a;--right-bg:#12301f;--wrong-bg:#3a1a1a;--paper:#1c1127}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:#b48af0;--s2:#ff6b9b;--s3:#f5b544;--s4:#35c2b6;--s5:#8fb4ee;--right:#4ac38a;--wrong:#ff8a7a;--right-bg:#12301f;--wrong-bg:#3a1a1a;--paper:#1c1127}}
   .num{font-variant-numeric:tabular-nums}
 
   /* Hero: words left, a real question right */
-  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:var(--s-6);align-items:center;padding-block:var(--s-4) var(--s-7)}
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-6);align-items:start;padding-block:var(--s-5) var(--s-7)}
   .hero h1{font-size:clamp(40px,5.6vw,68px);font-weight:800;letter-spacing:-.035em;line-height:1;max-width:13ch}
   .hero .intro{font-size:clamp(17px,1.5vw,19px);color:var(--muted);max-width:44ch;margin-top:var(--s-3)}
   .hero .facts{margin:var(--s-4) 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;color:var(--ink)}
-  .hero .facts li{padding-left:22px;position:relative}
-  .hero .facts li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:10px;border-radius:3px;background:var(--btn)}
+  .hero .facts li{padding-left:22px;position:relative;line-height:1.6}
+  .hero .facts li::before{content:"";position:absolute;left:2px;top:calc(.8em - 5px);width:10px;height:10px;border-radius:3px;background:var(--btn)}
   .try{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-3);padding:var(--s-4);position:relative}
   .try .lbl{font-size:13px;font-weight:700;color:var(--pink-ink);margin-bottom:var(--s-2)}
 
@@ -58,7 +58,8 @@
   .opts{display:grid;gap:8px}
   .opt{appearance:none;display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:600 16px/1.35 var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;cursor:pointer;box-shadow:var(--sh-1);transition:transform .25s var(--spring),border-color .2s}
   .opt b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--surface-2);font-size:13px;color:var(--accent-ink)}
-  .opt:hover{border-color:var(--accent-ink);transform:translateY(-1px)}
+  .opt:hover{border-color:var(--accent-ink)}
+  @media (hover:hover) and (pointer:fine){ .opt:hover{transform:translateY(-1px)} }
   .opt:active{transform:scale(.985)}
   .opt[disabled]{cursor:default;transform:none}
   .opt.right{border-color:var(--right);background:var(--right-bg)}
@@ -74,6 +75,44 @@
   .fb ol{margin:6px 0 0;padding-left:20px}
   .fb .btn{margin-top:var(--s-2)}
 
+  /* Typed answers: a box instead of options */
+  .typed{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+  .tin{flex:1 1 220px;display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 14px;box-shadow:var(--sh-1);transition:border-color .2s}
+  .tin:focus-within{border-color:var(--accent-ink);outline:2px solid var(--magenta);outline-offset:2px}
+  .tin span{font:700 18px var(--f-body);color:var(--muted)}
+  .tin input{flex:1;min-width:0;border:0;background:none;outline:none;font:700 20px/1 var(--f-body);font-variant-numeric:tabular-nums;color:var(--ink);padding:13px 0}
+  .tin[aria-invalid="true"]{border-color:var(--wrong)}
+  .typed .btn{flex:none}
+  .th{margin-top:8px}
+  .th.err{color:var(--wrong);font-weight:600}
+  .pick .opt{justify-content:flex-start}
+  .typed-res{font:700 18px var(--f-body);padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface)}
+  .typed-res.right{border-color:var(--right);background:var(--right-bg)} .typed-res.wrong{border-color:var(--wrong);background:var(--wrong-bg)}
+
+  /* Extra time (hub) */
+  .adj{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-2) var(--s-4);align-items:center;margin-top:var(--s-4);padding:var(--s-3) var(--s-4);border:1px dashed var(--line);border-radius:var(--r-lg)}
+  .adj .focus{margin:0}
+  .adj p{font-size:14px;color:var(--muted);max-width:68ch}
+
+  /* "How real was it?" */
+  .rr{border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s-4);background:var(--surface);display:grid;gap:var(--s-2)}
+  .rr p{color:var(--muted);font-size:15px;max-width:62ch}
+  .rr fieldset{border:0;margin:0;padding:0}
+  .rr legend{font-weight:700;font-size:15px;margin-bottom:8px}
+  .rate{display:flex;gap:6px;flex-wrap:wrap}
+  .rate label{display:grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font:700 16px var(--f-body);cursor:pointer;transition:transform .25s var(--spring)}
+  .rate label:hover{border-color:var(--accent-ink)} .rate label:active{transform:scale(.95)}
+  .rate input{position:absolute;opacity:0;pointer-events:none}
+  .rate input:checked+label{background:var(--accent-ink);border-color:var(--accent-ink);color:var(--bg)}
+  .rate input:focus-visible+label{outline:2px solid var(--magenta);outline-offset:3px}
+  .rr .ends{display:flex;justify-content:space-between;max-width:244px;font-size:12.5px;color:var(--muted);margin-top:6px}
+  .rr .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .rr select,.rr input[type=text]{font:500 15px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .rr input[type=text]{flex:1 1 260px}
+  .rr .note{font-size:13.5px}
+  .rr .note.err{color:var(--wrong);font-weight:600}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
   /* Test rows */
   .tests{list-style:none;margin:var(--s-5) 0 0;padding:0;display:grid;gap:var(--s-4)}
   .trow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s-5);padding:var(--s-5);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-2)}
@@ -84,7 +123,8 @@
   .trow .real dd{margin:0;color:var(--muted)}
   .modes{display:grid;gap:8px;align-content:start}
   .mode{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2);text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;transition:transform .25s var(--spring),border-color .2s}
-  .mode:hover{border-color:var(--accent-ink);transform:translateY(-2px)}
+  .mode:hover{border-color:var(--accent-ink)}
+  @media (hover:hover) and (pointer:fine){ .mode:hover{transform:translateY(-2px)} }
   .mode:active{transform:scale(.985)}
   .mode b{display:block;font-size:16px}
   .mode span{display:block;font-size:13.5px;color:var(--muted);line-height:1.4}
@@ -140,6 +180,33 @@
   .sub-row{display:flex;gap:var(--s-2);align-items:center;flex-wrap:wrap;margin-top:var(--s-3)}
   .hint{font-size:14px;color:var(--muted)}
 
+  /* SJT: tip, what the best response shows, rank mode */
+  .tip{margin-top:var(--s-3);font-size:14.5px;line-height:1.6;color:var(--muted);padding:10px 14px;border-left:3px solid var(--magenta);background:var(--surface-2);border-radius:0 var(--r-sm) var(--r-sm) 0;max-width:62ch}
+  .tip b{color:var(--ink)}
+  .vshow{margin-top:var(--s-3);font-size:15px;line-height:1.6;padding:12px 14px;border-left:3px solid var(--magenta);background:var(--surface);border-radius:0 var(--r-sm) var(--r-sm) 0}
+  .vshow b{color:var(--ink)}
+  .rk{appearance:none;font:700 14px var(--f-body);width:40px;height:36px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;cursor:pointer;transition:transform .25s var(--spring)}
+  .rk:hover{color:var(--ink);border-color:var(--accent-ink)}
+  .rk:active{transform:scale(.94)}
+  .rk[aria-pressed="true"]{background:var(--accent-ink);border-color:var(--accent-ink);color:var(--bg)}
+  .rk[disabled]{cursor:default;transform:none}
+  .pickers .rl{font-size:13px;color:var(--muted);align-self:center;margin-right:2px}
+
+  /* Consistency: the same judgement asked twice */
+  .pairs{list-style:none;margin:var(--s-3) 0 0;padding:0;display:grid;gap:var(--s-3)}
+  .pairs>li{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:var(--s-3);box-shadow:var(--sh-1)}
+  .pairs .ph{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2);flex-wrap:wrap;margin-bottom:var(--s-2)}
+  .pairs .ph b{font-size:15px}
+  .pairs .st{font:700 13px var(--f-body);padding:5px 10px;border-radius:999px;background:var(--right-bg);color:var(--right)}
+  .pairs .st.no{background:var(--wrong-bg);color:var(--wrong)}
+  .twin{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--s-2);align-items:stretch}
+  .twin>div{background:var(--bg);border-radius:var(--r-md);padding:12px 14px;font-size:14.5px;line-height:1.55}
+  .twin .tq{color:var(--muted);margin-bottom:6px}
+  .twin .eq{align-self:center;font:800 20px var(--f-display);color:var(--muted)}
+  .twin .same{color:var(--ink);font-weight:700} .twin .diff{color:var(--wrong);font-weight:700}
+  .twin .mk{font:700 12px var(--f-body);color:var(--right);white-space:nowrap}
+  .pairs .fix{margin-top:var(--s-2);font-size:14.5px;color:var(--muted)}
+
   /* Report */
   .rep{padding-block:var(--s-5) var(--s-6);display:grid;gap:var(--s-6)}
   .rep-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-5);align-items:center}
@@ -189,6 +256,10 @@
     .ex th,.ex td{padding:7px 4px;font-size:13px}
     .room-top .t{display:none}
     .leave{white-space:nowrap}
+    .twin{grid-template-columns:minmax(0,1fr)}
+    .twin .eq{display:none}
+    .adj{grid-template-columns:minmax(0,1fr);padding:var(--s-3)}
+    .typed .btn{flex:1 1 100%}
   }
   @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -205,14 +276,13 @@
         <a href="../weekly/">Weekly</a>
         <a href="../employers/">Employers</a>
         <a href="./" aria-current="page">Tests</a>
-        <a href="../practice/">Games</a>
         <button class="tgl" id="themeBtn" type="button">Dark</button>
       </nav>
     </header>
     <div class="hero">
       <div>
         <h1>Practise the online tests employers send</h1>
-        <p class="intro">Most apprenticeship employers send the same few kinds of test. Practise each one in the format you'll actually get, then see exactly what to work on.</p>
+        <p class="intro">Most apprenticeship employers send the same few kinds of test: numerical, situational judgement or games. Practise each one in the format you'll actually get, then see exactly what to work on.</p>
         <ul class="facts">
           <li>A demo that walks you through each kind of question</li>
           <li>Untimed practice with the working shown after every answer</li>
@@ -245,19 +315,31 @@
   const main = document.getElementById('main'), hubHead = document.getElementById('hub-head'), footer = document.querySelector('footer');
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const L = 'ABCDE';
-  let sjt = [], sjtPreview = false, employers = [], stopTimer = null;
+  let sjt = [], sjtPreview = false, employers = [], themes = {}, stopTimer = null;
 
   /* ---------- Test definitions ---------- */
   const NUM_MODES = {
     demo: { name: 'Demo', n: 3, feedback: 'steps', blurb: '3 questions with a step-by-step walkthrough' },
     practice: { name: 'Practice', n: 8, feedback: 'why', blurb: '8 questions, untimed, working shown after each' },
-    standard: { name: 'Timed test', n: 16, mins: 18, real: 20, feedback: 'end', blurb: '16 questions in 18 minutes, five options each' },
+    standard: { name: 'Timed test', n: 16, mins: 18, real: 20, feedback: 'end', multi: .85, blurb: '16 questions in 18 minutes, mostly multi-step' },
     quick: { name: 'Quick-fire', n: 37, mins: 11, real: 12, feedback: 'end', tfc: true, blurb: '37 true / false / cannot say statements in 11 minutes' },
+    // Cappfinity-style: untimed, but time per question counts. Target is about 10% under the SHL-style 75 s a question.
+    typed: { name: 'Type your answer', n: 12, typed: true, pace: 68, feedback: 'end', multi: .85, blurb: '12 questions with no options to pick from. Untimed, but your pace counts' },
   };
+  // Extra time, as an employer would agree it: applies to every timer and to the typed-answer target pace.
+  const EXTRA = [[0, 'None'], [.25, '25% more'], [.5, '50% more'], [1, 'Double time']];
+  const getExtra = () => { try { const v = +localStorage.getItem('bt-extra'); return EXTRA.some(([x]) => x === v) ? v : 0; } catch (e) { return 0; } };
+  const setExtra = v => { try { localStorage.setItem('bt-extra', String(v)); } catch (e) {} };
+  const extraName = x => ({ .25: '25% extra time', .5: '50% extra time', 1: 'double time' }[x] || '');
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
+  const minsText = m => Number.isInteger(m) ? `${m} minutes` : `${Math.floor(m)} min ${Math.round(m % 1 * 60)} s`;
+  // The mode's description with extra time applied, e.g. "16 questions in 22 min 30 s".
+  const blurbFor = (def, x) => def.mins && x ? def.blurb.replace(`${def.mins} minutes`, minsText(def.mins * (1 + x))) : def.typed && x ? `${def.blurb} (target ${Math.round(def.pace * (1 + x))} s each)` : def.blurb;
   const SJT_MODES = {
-    demo: { name: 'Demo', n: 2, feedback: 'key', blurb: '2 scenarios with every answer explained' },
-    practice: { name: 'Practice', n: 6, feedback: 'key', blurb: '6 scenarios, the full answer key after each' },
-    full: { name: 'Full test', n: 16, feedback: 'end', blurb: '16 scenarios, untimed, report at the end' },
+    demo: { name: 'Demo', n: 2, feedback: 'key', blurb: '2 situations with every answer explained' },
+    practice: { name: 'Practice', n: 6, feedback: 'key', blurb: '6 situations, the full answer key after each' },
+    full: { name: 'Full test', n: 16, feedback: 'end', blurb: '16 situations, some asked twice in different words' },
+    rank: { name: 'Ranking test', n: 8, feedback: 'key', rank: true, blurb: '8 situations: put all four responses in order' },
   };
 
   /* ---------- History (this device only) ---------- */
@@ -266,7 +348,7 @@
   const lastText = k => { const h = hist.get(k)[0]; return h ? `Last time: ${h.score}` : ''; };
 
   /* ---------- Exhibits ---------- */
-  const SER = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
+  const SER = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
   function exhibit(d) {
     const head = `<tr><th>${d.kind === 'visitors' ? 'Month' : ''}</th>${d.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
     const val = (v, c) => d.kind === 'offices' && c === 1 ? F.num(v) : d.kind === 'prices' && c === 1 ? v + '%' : d.kind === 'travel' ? F.num(v) : v;
@@ -299,67 +381,102 @@
 
   /* ---------- Hero: one real question ---------- */
   function heroTry() {
-    const box = document.getElementById('try'), [{ data, q }] = N.set(1, 'pctChange');
-    box.innerHTML = `<p class="lbl">Try one now</p>${exhibit(data)}<p class="q" style="margin-top:var(--s-3)">${esc(q.text)}</p>
+    const box = document.getElementById('try');
+    // Keep the taster short: a one-row table (website visitors), shown without its chart.
+    let pick; for (let t = 0; t < 40 && !(pick && pick.data.kind === 'visitors'); t++) [pick] = N.set(1, 'pctChange');
+    const { data, q } = pick;
+    box.innerHTML = `<p class="lbl">Try one now</p>${exhibit({ ...data, chart: 'none' })}<p class="q" style="margin-top:var(--s-3)">${esc(q.text)}</p>
       <div class="opts">${q.opts.map((o, k) => `<button class="opt" type="button" data-k="${k}"><b>${L[k]}</b>${esc(o.s)}</button>`).join('')}</div><div class="fb" id="tryfb"></div>`;
     box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const k = +b.dataset.k, ok = q.opts[k].ok;
       box.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (q.opts[j].ok) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
-      box.querySelector('#tryfb').innerHTML = `<p><span class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</span> ${esc(q.why)}.</p>
+      box.querySelector('#tryfb').innerHTML = `<p><span class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</span>${ok ? '' : mistakeText(q.opts[k].s, q.opts[k].m)} ${esc(q.why)}.</p>
         <a class="btn btn-primary" href="#t/numerical/demo">Try the full demo</a> <button class="btn btn-ghost" type="button" id="another">Another question</button>`;
       box.querySelector('#another').onclick = heroTry;
     });
   }
 
+  // "€174.00 is what you get if you convert without adding the 5% first."
+  const mistakeText = (yours, m) => m ? ` <b>${esc(yours)}</b> is what you get if you ${esc(m)}.` : '';
+
+  /* ---------- Employers ---------- */
+  // A stage confirmed by the employer or a mentee is the only evidence we show.
+  // Numerical and situational judgement are general practice, so they don't list employers (Kayes, Dec 5): with only one
+  // or two confirmed, a list made the test look like it was for those employers only. Games keep theirs.
+  const usedBy = test => employers.filter(e => e.profile && e.profile.stages.some(s => s.confirmed && test === 'games' && s.practice === 'arctic-shores'));
+  const usedLine = (list, what) => list.length ? `<p class="used">BreakIn employers whose online test includes ${what}: ${list.map(e => `<a href="../employers/#${esc(e.id)}">${esc(e.name)}</a>`).join(', ')}.</p>` : '';
+  const themeText = t => (themes[t] || t).toLowerCase();
+
   /* ---------- Hub ---------- */
-  const sjtUsedBy = () => employers.filter(e => e.profile && e.profile.stages.some(s => s.practice === 'strengths' && s.confirmed));
   function hub() {
-    stop(); hubHead.hidden = false; footer.hidden = false; document.title = 'Online test practice: numerical and situational judgement | BreakIn';
+    stop(); hubHead.hidden = false; footer.hidden = false; document.title = 'Online test practice: numerical, situational judgement and games | BreakIn';
     const famOpts = [...new Set(N.FAMS.map(f => N.FAM[f].label))].map(l => `<option value="${esc(N.FAMS.find(f => N.FAM[f].label === l))}">${esc(l)}</option>`).join('');
-    const sjtReady = sjt.length >= 8, used = sjtUsedBy();
-    const modeLink = (test, m, def, main) => `<a class="mode${main ? ' main' : ''}" href="#t/${test}/${m}"><div><b>${def.name}</b><span>${def.blurb}</span></div><em>${esc(lastText(test + '-' + m))}</em></a>`;
+    const sjtReady = sjt.length >= 8;
+    const x = getExtra();
+    const modeLink = (test, m, def, main) => `<a class="mode${main ? ' main' : ''}" href="#t/${test}/${m}" data-test="${test}" data-m="${m}"><div><b>${def.name}</b><span>${blurbFor(def, x)}</span></div><em>${esc(lastText(test + '-' + m))}</em></a>`;
+    const gameLink = (href, name, blurb, main) => `<a class="mode${main ? ' main' : ''}" href="../practice/${href}"><div><b>${name}</b><span>${blurb}</span></div><em></em></a>`;
     main.innerHTML = `<section class="wrap blk" aria-labelledby="tests-h">
       <h2 id="tests-h">Choose a test</h2>
       <p class="sub">Start with the demo if the test is new to you. Do the timed test when you can get most practice questions right.</p>
+      <div class="adj">
+        <div class="focus"><label for="extra">Extra time:</label><select id="extra">${EXTRA.map(([v, l]) => `<option value="${v}"${v === x ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+        <p>If you get extra time in exams, for example for dyslexia or ADHD, ask the employer for it in their online tests too. Employers have to make reasonable adjustments for disabled applicants, and extra time is a common one. Set it here and every timer uses it.</p>
+      </div>
       <ul class="tests">
         <li class="trow" id="numerical">
           <div>
             <h3>Numerical reasoning</h3>
-            <p class="what">Tables and charts of business data, with questions on percentages, ratios, averages, currency and discounts. You can use a calculator.</p>
+            <p class="what">Tables and charts of business data, with questions on percentages, ratios, averages, currency, discounts and budgets. You can use a calculator.</p>
             <dl class="real">
               <dt>What the real test looks like</dt>
-              <dd>The SHL version is up to 16 questions in 20 minutes, with five answers to choose from. Aon's version gives you about 37 true, false or cannot say statements in 12 minutes.</dd>
+              <dd>The SHL version is 16 questions in 20 minutes, with five answers to choose from, and most questions take three or more steps. KPMG's apprentice test is 36 minutes of numerical and logical questions. Aon's version gives you about 37 true, false or cannot say statements in 12 minutes. Some tests, such as Cappfinity's, give no options at all: you type the answer, and how long you take counts.</dd>
             </dl>
             <div class="focus"><label for="fam">Practise one type:</label><select id="fam">${famOpts}</select><a class="btn btn-ghost" id="famgo" href="#">Practise</a></div>
           </div>
-          <div class="modes">${modeLink('numerical', 'demo', NUM_MODES.demo)}${modeLink('numerical', 'practice', NUM_MODES.practice)}${modeLink('numerical', 'standard', NUM_MODES.standard, true)}${modeLink('numerical', 'quick', NUM_MODES.quick)}</div>
+          <div class="modes">${modeLink('numerical', 'demo', NUM_MODES.demo)}${modeLink('numerical', 'practice', NUM_MODES.practice)}${modeLink('numerical', 'standard', NUM_MODES.standard, true)}${modeLink('numerical', 'quick', NUM_MODES.quick)}${modeLink('numerical', 'typed', NUM_MODES.typed)}</div>
         </li>
         ${sjtReady ? `<li class="trow" id="sjt">
           <div>
             <h3>Situational judgement</h3>
-            <p class="what">Work situations a new apprentice could face. For each one, pick the most and least effective of four responses.</p>
+            <p class="what">Work situations a new apprentice could face. Pick the most and least effective responses, or rank all four.</p>
             <dl class="real">
               <dt>What the real test looks like</dt>
-              <dd>Usually untimed. Most tests use four responses per situation and ask for the most and least effective, or ask you to rate or rank each response. Scores are compared with an expert answer key, so a near miss still earns some marks.</dd>
+              <dd>Usually untimed. You pick the most and least effective response, or rank them all: KPMG's apprentice test asks you to rank the answers most like you. Your answers are compared with a key of the most and least effective responses, and the same kind of situation often comes back in different words to check you answer the same way.</dd>
             </dl>
-            ${used.length ? `<p class="used">BreakIn employers whose online test includes this kind of question: ${used.map(e => `<a href="../employers/#${esc(e.id)}">${esc(e.name)}</a>`).join(', ')}.</p>` : ''}
+            <p class="tip"><b>Mentor tip:</b> before your real test, read the values of the employer you're applying to, on their careers site or their <a href="../employers/">BreakIn profile</a>. Keep them in mind as you answer: the best responses usually show them.</p>
             ${sjtPreview ? '<p class="preview">Preview on this computer only: these answer keys haven\'t been checked by Kayes yet.</p>' : ''}
           </div>
-          <div class="modes">${modeLink('sjt', 'demo', SJT_MODES.demo)}${modeLink('sjt', 'practice', SJT_MODES.practice)}${modeLink('sjt', 'full', SJT_MODES.full, true)}</div>
+          <div class="modes">${modeLink('sjt', 'demo', SJT_MODES.demo)}${modeLink('sjt', 'practice', SJT_MODES.practice)}${modeLink('sjt', 'full', SJT_MODES.full, true)}${modeLink('sjt', 'rank', SJT_MODES.rank)}</div>
         </li>` : ''}
+        <li class="trow" id="games">
+          <div>
+            <h3>Games-based (Arctic Shores)</h3>
+            <p class="what">Short tasks instead of questions: memory, attention, risk and how you react to setbacks. Arctic Shores is the games-based test apprenticeship employers send most.</p>
+            <dl class="real">
+              <dt>What the real test looks like</dt>
+              <dd>Up to nine tasks, chosen by the employer for the role, done in one sitting on a laptop. The behavioural tasks have no right answers; the cognitive ones reward accuracy and speed.</dd>
+            </dl>
+            ${usedLine(usedBy('games'), 'Arctic Shores')}
+          </div>
+          <div class="modes">${gameLink('#games', 'All 14 games', 'Real rounds and timing, with hints, then full length')}${gameLink('#mock', 'Full mock assessment', 'A practice round before each game, like the real thing', true)}${gameLink('#report', 'Plan from your feedback report', 'Turn the report employers send into what to practise')}</div>
+        </li>
       </ul>
-      <p class="next">${sjtReady ? 'Verbal, abstract and logical reasoning are being built next.' : 'Situational judgement is being checked by our mentor and arrives next, then verbal, abstract and logical reasoning.'}</p>
+      <p class="next">Verbal, abstract and logical reasoning are being built next.</p>
     </section>
     <section class="wrap blk" aria-labelledby="acc-h">
       <h2 id="acc-h">How we keep these accurate</h2>
       <ul class="why-list">
-        <li><b>The real format</b><p>Question counts, timings and answer types come from what the test providers publish about their own tests, checked against what our mentees saw.</p></li>
+        <li><b>The real format</b><p>Question counts, timings and answer types come from employers' own pages and what test providers publish, checked against what our mentees saw.</p></li>
+        <li><b>As many steps as the real thing</b><p>Real numerical questions usually take three or more steps: add up a column, apply a discount, then compare. The timed test is mostly questions like that.</p></li>
         <li><b>Answers that are worked out, not typed</b><p>Every numerical question is generated from new data and its answer is calculated, then checked again a second way before the page goes live.</p></li>
-        <li><b>A mentor checks the judgement calls</b><p>Situational judgement has no single right answer, so every answer key is checked by a BreakIn mentor before it's published.</p></li>
-        <li><b>A little harder than the real thing</b><p>Timed tests give you about 10% less time than the real one, so the real test feels easier.</p></li>
+        <li><b>The reason behind every answer</b><p>Situational judgement has no single right answer, so every response comes with the reason it ranks where it does, based on what apprenticeship employers look for.</p></li>
+        ${sjtReady ? `<li><b>The same situation, asked twice</b><p>Real tests repeat a judgement in different words. The full test does too, and shows you where your answers didn't match.</p></li>` : ''}
       </ul>
     </section>`;
+    const ex = main.querySelector('#extra');
+    ex.onchange = () => { const v = +ex.value; setExtra(v);
+      main.querySelectorAll('.mode[data-test="numerical"]').forEach(a => a.querySelector('span').textContent = blurbFor(NUM_MODES[a.dataset.m], v)); };
     const sel = main.querySelector('#fam'), go = main.querySelector('#famgo');
     const syncGo = () => go.href = `#t/numerical/practice/${sel.value}`; sel.onchange = syncGo; syncGo();
     heroTry();
@@ -369,75 +486,119 @@
   function stop() { if (stopTimer) { stopTimer(); stopTimer = null; } }
   function room(title, timed) {
     stop(); hubHead.hidden = true; footer.hidden = true; window.scrollTo(0, 0);
-    main.innerHTML = `<div class="room-top"><div class="wrap"><button class="leave" type="button" id="leave">Leave test</button><span class="t">${esc(title)}</span><span class="c" id="count"></span></div><div class="bar${timed ? '' : ' prog'}"><i id="bar"></i></div></div><div id="stage"></div>`;
+    main.innerHTML = `<div class="room-top"><div class="wrap"><button class="leave" type="button" id="leave">Leave test</button><span class="t">${esc(title)}</span><span class="c" id="count"></span></div><div class="bar${timed ? '' : ' prog'}"><i id="bar"></i></div></div><p class="sr-only" id="say" aria-live="assertive"></p><div id="stage"></div>`;
     main.querySelector('#leave').onclick = () => { if (!main.dataset.done && timed && !confirm('Leave this test? Your answers so far won\'t be saved.')) return; location.hash = ''; };
     delete main.dataset.done;
-    return { stage: main.querySelector('#stage'), count: main.querySelector('#count'), bar: main.querySelector('#bar') };
+    return { stage: main.querySelector('#stage'), count: main.querySelector('#count'), bar: main.querySelector('#bar'), say: t => { main.querySelector('#say').textContent = t; } };
   }
   function timer(ui, mins, onEnd) {
-    const end = Date.now() + mins * 60000, total = mins * 60000;
+    const end = Date.now() + mins * 60000, total = mins * 60000, warned = new Set();
     const tick = () => { const left = Math.max(0, end - Date.now()); ui.bar.style.transform = `scaleX(${left / total})`; ui.bar.parentNode.classList.toggle('low', left < 60000);
+      // Screen readers hear the time at 5 minutes and 1 minute left, not every second.
+      for (const w of [5, 1]) if (total > w * 60000 && left <= w * 60000 && !warned.has(w)) { warned.add(w); ui.say(`${w} minute${w > 1 ? 's' : ''} left.`); }
       ui.time = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')} left`; ui.render && ui.render(); if (!left) { stop(); onEnd(); } };
     const id = setInterval(tick, 250); tick(); stopTimer = () => clearInterval(id);
     return () => total - Math.max(0, end - Date.now());
   }
+  // Typed-answer mode: no countdown, but a clock on each question and a bar that fills to the target pace.
+  function paceClock(ui, target, since) {
+    const tick = () => { const s = (Date.now() - since()) / 1000; ui.bar.style.transform = `scaleX(${Math.min(1, s / target)})`; ui.bar.parentNode.classList.toggle('low', s > target);
+      ui.time = `${mmss(s)} on this one (target ${target} s)`; ui.render && ui.render(); };
+    const id = setInterval(tick, 250); tick(); stopTimer = () => clearInterval(id);
+  }
 
   /* ---------- Numerical run ---------- */
   function runNumerical(mode, fam) {
-    const M = NUM_MODES[mode]; if (!M) return hub();
-    const label = fam ? N.FAM[fam].label : null;
+    let M = NUM_MODES[mode]; if (!M) return hub();
+    const label = fam ? N.FAM[fam].label : null, x = M.mins || M.typed ? getExtra() : 0;
+    const mins = M.mins && M.mins * (1 + x), target = M.typed && Math.round(M.pace * (1 + x));
     document.title = `Numerical reasoning ${M.name.toLowerCase()} | BreakIn`;
-    const ui = room(`Numerical reasoning · ${label || M.name}`, !!M.mins);
+    const ui = room(`Numerical reasoning · ${label || M.name}${x ? ' · ' + extraName(x) : ''}`, !!(M.mins || M.typed));
     // The demo always walks through three different types; everything else is a fresh random set.
-    const items = M.tfc ? N.tfcSet(M.n) : mode === 'demo' && !fam ? ['pctChange', 'reverse', 'convert'].map(f => N.set(1, f)[0]) : N.set(M.n, fam);
+    const items = M.tfc ? N.tfcSet(M.n) : mode === 'demo' && !fam ? ['pctChange', 'reverse', 'biggestRise'].map(f => N.set(1, f)[0]) : N.set(M.n, fam, M.multi || 0);
+    if (items.length < M.n) M = { ...M, n: items.length }; // never show a question that wasn't generated
     const res = []; let i = 0, t0 = Date.now(), finished = false, start = Date.now();
-    ui.render = () => { ui.count.innerHTML = `<b>Question ${Math.min(i + 1, M.n)} of ${M.n}</b>${ui.time ? ' · ' + ui.time : ''}`; if (!M.mins) ui.bar.style.transform = `scaleX(${i / M.n})`; };
-    const elapsed = M.mins ? timer(ui, M.mins, () => done()) : () => Date.now() - start;
+    ui.render = () => { ui.count.innerHTML = `<b>Question ${Math.min(i + 1, M.n)} of ${M.n}</b>${ui.time ? ' · ' + ui.time : ''}`; if (!M.mins && !M.typed) ui.bar.style.transform = `scaleX(${i / M.n})`; };
+    const elapsed = mins ? timer(ui, mins, () => done()) : () => Date.now() - start;
+    if (M.typed) paceClock(ui, target, () => t0);
     function show() {
       if (finished) return; if (i >= M.n) return done();
       const { data, q } = items[i]; t0 = Date.now(); ui.render();
-      const opts = M.tfc ? ['True', 'False', 'Cannot say'].map(s => ({ s, ok: s === q.ans })) : q.opts;
+      const sp = M.typed ? N.spec(q) : null;
+      const opts = M.tfc ? ['True', 'False', 'Cannot say'].map(s => ({ s, ok: s === q.ans }))
+        : sp && sp.kind === 'pick' ? data.rows.map(r => ({ s: r.name, ok: r.name === q.ans })) : q.opts;
+      const input = sp && sp.kind !== 'pick'
+        ? `<form class="typed" id="tf" novalidate><label class="tin" id="tin">${sp.pre ? `<span aria-hidden="true">${sp.pre}</span>` : ''}<span class="sr-only">Your answer</span><input id="ta" autocomplete="off" spellcheck="false" inputmode="${sp.kind === 'ratio' || sp.signed ? 'text' : 'decimal'}" aria-describedby="th">${sp.suf ? `<span aria-hidden="true">${sp.suf}</span>` : ''}</label><button class="btn btn-primary" type="submit">Submit answer</button></form><p class="hint th" id="th" aria-live="polite">${esc(sp.hint)}</p>`
+        : `<div class="opts${M.tfc ? ' tfc' : ''}${sp ? ' pick' : ''}">${opts.map((o, k) => `<button class="opt" type="button" data-k="${k}">${M.tfc ? '' : `<b>${sp ? k + 1 : L[k]}</b>`}${esc(o.s)}</button>`).join('')}</div>`;
       ui.stage.innerHTML = `<div class="wrap room">${exhibit(data)}<div>
         ${mode === 'demo' ? '<p class="hint" style="margin-bottom:8px">Demo: answer, then see the method step by step.</p>' : ''}
         ${M.tfc ? '<p class="hint" style="margin-bottom:8px">Is the statement true, false, or can\'t you tell from the data?</p>' : ''}
-        <p class="q">${esc(q.text)}</p>
-        <div class="opts${M.tfc ? ' tfc' : ''}">${opts.map((o, k) => `<button class="opt" type="button" data-k="${k}">${M.tfc ? '' : `<b>${L[k]}</b>`}${esc(o.s)}</button>`).join('')}</div>
-        <div class="fb" id="fb"></div></div></div>`;
+        <p class="q" id="qq" tabindex="-1">${esc(q.text)}</p>
+        ${input}
+        <div class="fb" id="fb" aria-live="polite"></div></div></div>`;
       ui.stage.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.k, opts));
+      const tf = ui.stage.querySelector('#tf');
+      if (tf) tf.onsubmit = e => { e.preventDefault(); const v = tf.querySelector('#ta').value, ok = N.checkTyped(q, v), th = ui.stage.querySelector('#th');
+        if (ok === null) { tf.querySelector('#tin').setAttribute('aria-invalid', 'true'); tf.querySelector('#ta').setAttribute('aria-invalid', 'true'); th.classList.add('err');
+          th.textContent = v.trim() ? `That isn't ${sp.kind === 'ratio' ? 'a ratio' : 'a number'} we can read. ${sp.hint}` : `Type an answer first. ${sp.hint}`; tf.querySelector('#ta').focus(); return; }
+        // Shown back in the report with its unit, e.g. 12.5%.
+        const t = v.trim(); record(ok, sp.kind === 'num' ? (/[£€$]/.test(t) || !sp.pre ? '' : sp.pre) + t + (/[%kK]$/.test(t) || !sp.suf ? '' : sp.suf) : t, t); };
+      // Keyboard and screen-reader users start at the question (or the answer box), not the top of the page.
+      if (i > 0 || M.typed) (ui.stage.querySelector('#ta') || ui.stage.querySelector('#qq')).focus({ preventScroll: true });
+    }
+    const rightText = q => typeof q.ans === 'string' ? q.ans : q.fmt(q.ans);
+    function record(ok, yours, raw) {
+      const { q } = items[i];
+      res.push({ ok, t: Date.now() - t0, fam: q.fam, label: q.label, q: q.text, yours, right: rightText(q), why: q.why, mis: ok ? null : N.typedMistake(q, raw == null ? yours : raw) });
+      i++; show();
     }
     function answer(k, opts) {
       if (finished) return;
+      if (M.typed) return record(opts[k].ok, opts[k].s);
       const { q } = items[i], ok = opts[k].ok, right = opts.find(o => o.ok).s;
-      res.push({ ok, t: Date.now() - t0, fam: q.fam, label: q.label, q: q.text, yours: opts[k].s, right, why: q.why });
+      res.push({ ok, t: Date.now() - t0, fam: q.fam, label: q.label, q: q.text, yours: opts[k].s, right, why: q.why, mis: ok ? null : opts[k].m });
       if (M.feedback === 'end') { i++; return show(); }
       const btns = ui.stage.querySelectorAll('.opt'); btns.forEach((x, j) => { x.disabled = true; if (opts[j].ok) x.classList.add('right'); }); if (!ok) btns[k].classList.add('wrong');
       const explain = M.feedback === 'steps' ? `<ol>${q.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ` ${esc(q.why)}.`;
-      ui.stage.querySelector('#fb').innerHTML = `<p><span class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : `Not quite: the answer is ${esc(right)}.`}</span>${M.feedback === 'steps' ? ' Here\'s the method:' : ''}${explain}</p>
+      ui.stage.querySelector('#fb').innerHTML = `<p><span class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : `Not quite: the answer is ${esc(right)}.`}</span>${ok ? '' : mistakeText(opts[k].s, opts[k].m)}${M.feedback === 'steps' ? ' Here\'s the method:' : ''}${explain}</p>
         <button class="btn btn-primary" type="button" id="nx">${i + 1 < M.n ? 'Next question' : 'See your report'}</button>`;
       const nx = ui.stage.querySelector('#nx'); nx.focus({ preventScroll: true }); nx.onclick = () => { i++; show(); };
     }
     function done() {
       if (finished) return; finished = true; stop(); main.dataset.done = 1;
-      numericalReport(mode, M, res, elapsed(), fam);
+      numericalReport(mode, M, res, elapsed(), fam, { x, target });
     }
     keys(k => { const b = ui.stage.querySelectorAll('.opt')[k]; if (b && !b.disabled) b.click(); });
     show();
   }
 
-  function numericalReport(mode, M, res, ms, fam) {
+  function numericalReport(mode, M, res, ms, fam, { x = 0, target = 0 } = {}) {
     document.getElementById('leave').textContent = 'All tests';
     const ok = res.filter(r => r.ok).length, n = M.n, answered = res.length, pct = Math.round(ok / n * 100);
-    const avg = answered ? Math.round(res.reduce((s, r) => s + r.t, 0) / answered / 1000) : 0, pace = M.real ? Math.round(M.real * 60 / n) : null;
+    const avg = answered ? Math.round(res.reduce((s, r) => s + r.t, 0) / answered / 1000) : 0, pace = M.real ? Math.round(M.real * 60 / n * (1 + x)) : null;
+    const slow = M.typed ? res.filter(r => r.t > target * 1000).length : 0;
     const groups = {}; res.forEach(r => { const g = groups[r.label] = groups[r.label] || { n: 0, ok: 0, fam: r.fam }; g.n++; if (r.ok) g.ok++; });
     const weak = Object.entries(groups).filter(([, g]) => g.ok < g.n).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n)[0];
     if (mode !== 'demo') hist.add('numerical-' + mode, { score: `${ok} of ${n}`, date: Date.now() });
     let verdict;
-    if (mode === 'demo') verdict = 'You\'ve seen the method for each type. Practice is next: same questions, no walkthrough, and the working shown after you answer.';
+    if (mode === 'demo') verdict = 'You\'ve seen the method for each type. Practice is next: new questions of the same kinds, no walkthrough, and the working shown after each answer.';
+    else if (M.typed && pct >= 70 && slow > n / 3) verdict = `Accurate, but ${slow} of ${n} answers took longer than the ${target} s target. In tests like this, speed is scored too: practise the slow types until the steps are quick.`;
     else if (answered < n) verdict = `You ran out of time with ${n - answered} question${n - answered === 1 ? '' : 's'} left. In the real test, an unanswered question scores nothing, so if you're stuck, make your best estimate and move on.`;
-    else if (pct >= 80) verdict = 'Strong. Keep this up under the timer, and practise any type below where you\'d like it.';
+    else if (pct >= 80) verdict = M.typed ? 'Strong. With no options to check against, that\'s real accuracy. Now keep it while getting faster.' : 'Strong. Keep this up under the timer, and practise any type below where you\'d like it.';
     else if (pct >= 60) verdict = 'Getting there. Most mistakes come from one or two question types: focus on those first.';
     else verdict = 'Slow down and learn the methods first. Do the demo and untimed practice until the steps feel automatic, then try the timer again.';
     const head = mode === 'demo' ? 'Demo finished' : `${ok} of ${n} correct`;
+    // One clear next step. After a perfect round, move up to something harder rather than repeating it.
+    const tookTimed = hist.get('numerical-standard').length > (mode === 'standard' ? 1 : 0), csWrong = M.tfc && groups['Spotting "cannot say"'] && groups['Spotting "cannot say"'].ok < groups['Spotting "cannot say"'].n;
+    const next = mode === 'demo' ? { say: 'Untimed practice next, then the timed test when you\'re getting most right.', href: '#t/numerical/practice', btn: 'Start practice' }
+      : M.tfc ? (csWrong ? { say: '"Cannot say" caught you out. Only use what\'s in the table, never what seems likely: if the table doesn\'t show customers, profit, months or last year, you can\'t tell.', href: '#t/numerical/quick', btn: 'Do another quick-fire round' }
+        : weak ? { say: 'Your mistakes were in the calculations. Slow down on "more than X%" and "more than a quarter" statements: work them out, don\'t eyeball them.', href: '#t/numerical/quick', btn: 'Do another quick-fire round' }
+        : { say: 'Every statement right. Now try the standard format, where most questions take three or more steps.', href: '#t/numerical/standard', btn: tookTimed ? 'Take the timed test again' : 'Take the timed test' })
+      : answered < n && !weak ? { say: 'Everything you answered was right, but you didn\'t finish. Speed is the next step: practise until each method takes under a minute, and guess rather than leave a question blank.', href: `#t/numerical/${mode}`, btn: 'Try again' }
+      : weak ? { say: `Your weakest type was <b>${esc(weak[0])}</b> (${weak[1].ok} of ${weak[1].n}). Do a round of just that type, with the working shown after each answer.`, href: `#t/numerical/practice/${esc(weak[1].fam)}`, btn: `Practise ${esc(weak[0].toLowerCase())}` }
+      : mode === 'standard' ? { say: 'Every answer right. Move up: in the type-your-answer test there are no options to work backwards from, and your speed counts.', href: '#t/numerical/typed', btn: 'Try type your answer' }
+      : M.typed ? { say: slow ? `Every answer right, but ${slow} took longer than the target. Do another round and aim to beat it.` : 'Every answer right, and within the target time. You\'re ready for the real thing: keep sharp with a timed test a few days before yours.', href: slow ? '#t/numerical/typed' : '#t/numerical/standard', btn: slow ? 'Do another round' : (tookTimed ? 'Take the timed test again' : 'Take the timed test') }
+      : { say: 'Every answer right. You\'re ready for the timed test.', href: '#t/numerical/standard', btn: tookTimed ? 'Take the timed test again' : 'Take the timed test' };
     const wrongs = res.filter(r => !r.ok);
     const stage = document.getElementById('stage'); document.getElementById('count').innerHTML = '<b>Your report</b>'; document.getElementById('bar').style.transform = 'scaleX(1)';
     stage.innerHTML = `<div class="wrap rep">
@@ -446,51 +607,137 @@
       <dl class="stats">
         <div><dt>Answered</dt><dd>${answered} of ${n}<small>${answered < n ? 'Ran out of time' : 'All answered'}</small></dd></div>
         <div><dt>Accuracy on answered</dt><dd>${answered ? Math.round(ok / answered * 100) : 0}%<small>${ok} right, ${answered - ok} wrong</small></dd></div>
-        <div><dt>Time per question</dt><dd>${avg} s<small>${pace ? `The real test allows about ${pace} s` : 'Untimed here'}</small></dd></div>
+        <div><dt>Time per question</dt><dd>${avg} s<small>${M.typed ? `Target ${target} s. ${slow ? `${slow} took longer` : 'All within it'}` : pace ? `The real test allows about ${pace} s${x ? ' with your extra time' : ''}` : 'Untimed here'}</small></dd></div>
       </dl>
       ${M.tfc ? '' : `<div><h3>By question type</h3><ul class="brk">${Object.entries(groups).map(([l, g]) => `<li><span>${esc(l)}</span><span class="track"><i style="transform:scaleX(${g.ok / g.n})"></i></span><span class="n">${g.ok} of ${g.n}</span></li>`).join('')}</ul></div>`}
       ${M.tfc ? `<div><h3>By statement type</h3><ul class="brk">${Object.entries(groups).map(([l, g]) => `<li><span>${esc(l)}</span><span class="track"><i style="transform:scaleX(${g.ok / g.n})"></i></span><span class="n">${g.ok} of ${g.n}</span></li>`).join('')}</ul></div>` : ''}
       <div class="todo"><h3>What to practise next</h3>
-        <p>${weak && !M.tfc ? `Your weakest type was <b>${esc(weak[0])}</b> (${weak[1].ok} of ${weak[1].n}). Do a round of just that type, with the working shown after each answer.` : mode === 'demo' ? 'Untimed practice, then the timed test when you\'re getting most right.' : M.tfc ? 'If "Cannot say" caught you out, remember: only use what\'s in the data, never what seems likely.' : 'Try the timed test again, or switch to the quick-fire format.'}</p>
-        <div class="row">${weak && !M.tfc ? `<a class="btn btn-light" href="#t/numerical/practice/${esc(weak[1].fam)}">Practise ${esc(weak[0].toLowerCase())}</a>` : `<a class="btn btn-light" href="#t/numerical/${mode === 'demo' ? 'practice' : 'standard'}">${mode === 'demo' ? 'Start practice' : 'Take the timed test'}</a>`}
+        <p>${next.say}</p>
+        <div class="row"><a class="btn btn-light" href="${next.href}">${next.btn}</a>
           <a class="btn btn-ghost" href="#t/numerical/${mode}${fam ? '/' + fam : ''}" id="again">Do this again</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
-      ${wrongs.length ? `<div><h3>Your mistakes, worked through</h3><ul class="mist">${wrongs.map(r => `<li><p class="mq">${esc(r.q)}</p><p class="ma">You answered <b class="yours">${esc(r.yours)}</b>. The answer is <b class="corr">${esc(r.right)}</b>. ${esc(r.why)}.</p></li>`).join('')}</ul></div>` : ''}
+      ${mode === 'demo' ? '' : rateBlock(M.typed ? 'numerical test where you type the answer' : M.tfc ? 'true / false / cannot say numerical test' : 'numerical test')}
+      ${wrongs.length ? `<div><h3>Your mistakes, worked through</h3><ul class="mist">${wrongs.map(r => `<li><p class="mq">${esc(r.q)}</p><p class="ma">You answered <b class="yours">${esc(r.yours)}</b>${r.mis ? `, which is what you get if you ${esc(r.mis)}` : ''}. The answer is <b class="corr">${esc(r.right)}</b>. ${esc(r.why)}.</p></li>`).join('')}</ul></div>` : ''}
     </div>`;
     stage.querySelector('#again').onclick = e => { e.preventDefault(); route(true); };
+    initRate(stage, `Numerical, ${M.name.toLowerCase()}${x ? ', ' + extraName(x) : ''}: ${ok} of ${n}`);
+  }
+
+  /* ---------- "How real was it?" (accuracy standard, item 6) ----------
+     Goes to Kayes through the share-your-experience endpoint (newsletter/weekly-signup.gs), so it
+     lands in the Experiences tab with "How real was BreakIn's" at the start of the test column. */
+  function rateBlock(what, empId) {
+    if (!BI.formsReady()) return '';
+    const emps = employers.filter(e => e.profile).map(e => `<option value="${esc(e.id)}"${e.id === empId ? ' selected' : ''}>${esc(e.name)}</option>`).join('');
+    return `<form class="rr" id="rr" data-what="${esc(what)}" novalidate>
+      <h3>Sat the real test?</h3>
+      <p>If an employer has sent you a test like this one, tell us how close our practice was. Kayes reads every answer, and anything that scores under 4 gets reworked.</p>
+      <fieldset><legend>How close was this practice to the real test?</legend>
+        <div class="rate">${[1, 2, 3, 4, 5].map(v => `<input type="radio" name="rate" id="rate${v}" value="${v}"><label for="rate${v}">${v}</label>`).join('')}</div><p class="ends" aria-hidden="true"><span>Nothing like it</span><span>Just like it</span></p></fieldset>
+      <div class="row"><label class="sr-only" for="rrEmp">Which employer sent it?</label><select id="rrEmp" name="employer"><option value="">Which employer sent it?</option>${emps}<option value="other">Another employer</option></select>
+        <label class="sr-only" for="rrNote">What was different? (optional)</label><input type="text" id="rrNote" name="note" maxlength="200" autocomplete="off" placeholder="What was different? (optional)"></div>
+      <div class="su-hp" aria-hidden="true" hidden><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="row"><button class="btn btn-ghost" type="submit">Send</button><span class="note" aria-live="polite">No names, please.</span></div>
+    </form>`;
+  }
+  function initRate(root, result) {
+    const f = root.querySelector('#rr'); if (!f) return;
+    const note = f.querySelector('.note'), btn = f.querySelector('button');
+    const say = (m, err) => { note.textContent = m; note.classList.toggle('err', !!err); };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const r = f.querySelector('input[name=rate]:checked'), sel = f.employer;
+      if (!r) { f.querySelector('#rate1').focus(); return say('Pick a number from 1 to 5 first.', true); }
+      if (!sel.value) { sel.focus(); return say('Choose the employer that sent the real test.', true); }
+      const d = new Date(), y = d.getFullYear(), season = d.getMonth() >= 7 ? `${y}-${String(y + 1).slice(2)}` : `${y - 1}-${String(y).slice(2)}`;
+      const name = sel.value === 'other' ? 'Another employer' : sel.options[sel.selectedIndex].text;
+      btn.disabled = true; btn.textContent = 'Sending…'; say('');
+      try {
+        const out = await BI.send({ kind: 'experience', employer: name, employer_id: sel.value, programme: '', season, stage: 'Did the online test',
+          test: `How real was BreakIn's ${f.dataset.what}? ${r.value}/5. ${f.note.value.trim()} (Their BreakIn result: ${result})`.slice(0, 300), questions: '', advice: '', website: f.website.value });
+        if (!out.ok) throw new Error(out.error || 'failed');
+        f.innerHTML = `<p role="status" tabindex="-1"><b>Thank you.</b> That helps make this practice closer to the real thing.${out.preview ? ' <i>(Preview on this Mac: nothing was sent.)</i>' : ''}</p>`;
+        f.querySelector('p').focus();
+      } catch (err) { btn.disabled = false; btn.textContent = 'Send'; say('Couldn\'t send it just now. Check your connection and try again.', true); }
+    };
   }
 
   /* ---------- SJT run ---------- */
+  const byId = id => sjt.find(s => s.id === id);
+  const keyRank = (s, k) => s.options[k].rank;
+  // One scenario from each reworded pair, so practice rounds don't repeat themselves.
+  function oneOfEach(list) { const seen = new Set(); return list.filter(s => { if (!s.twin || !byId(s.twin)) return true; if (seen.has(s.twin)) return false; seen.add(s.id); return true; }); }
+  // Full test: up to 4 reworded pairs, the first half of each early in the test and its twin late, so they're far apart.
+  function fullOrder(n) {
+    const pairs = [], seen = new Set();
+    for (const s of shuffleArr(sjt)) if (s.twin && byId(s.twin) && !seen.has(s.id)) { seen.add(s.id); seen.add(s.twin); pairs.push(Math.random() < .5 ? [s, byId(s.twin)] : [byId(s.twin), s]); }
+    const singlesAll = oneOfEach(shuffleArr(sjt));
+    const total = Math.min(n, pairs.length * 2 + singlesAll.length), half = Math.floor(total / 2);
+    const k = Math.min(4, pairs.length, half - 1, total - half - 1), chosen = pairs.slice(0, Math.max(0, k)), used = new Set(chosen.flat().map(s => s.id));
+    const singles = singlesAll.filter(s => !used.has(s.id) && !used.has(s.twin));
+    const out = new Array(total).fill(null);
+    const aSlots = shuffleArr([...Array(Math.max(0, half - 1)).keys()]), bSlots = shuffleArr([...Array(Math.max(0, total - half - 1)).keys()].map(x => x + half + 1));
+    chosen.forEach(([a, b], i) => { out[aSlots[i]] = a; out[bSlots[i]] = b; });
+    for (let i = 0; i < total; i++) if (!out[i]) out[i] = singles.shift();
+    return out.filter(Boolean);
+  }
+  function sjtPool(mode, n) {
+    if (mode === 'demo') return oneOfEach(sjt).slice(0, n);
+    if (mode === 'full') return fullOrder(n);
+    return oneOfEach(shuffleArr(sjt)).slice(0, n);
+  }
+  const ORD = ['1st', '2nd', '3rd', '4th'];
+  // What the best response shows, so students can match it to the values of the employer they're applying to.
+  function valueNote(s) {
+    return s.values && s.values.length ? `<p class="vshow">The best response here shows ${s.values.map(t => `<b>${esc(themeText(t))}</b>`).join(', ')}. Look for the same qualities in the values of the employer you're applying to.</p>` : '';
+  }
+
+
   function runSJT(mode) {
     const M = SJT_MODES[mode]; if (!M || sjt.length < 8) return hub();
+    const rank = !!M.rank;
     document.title = `Situational judgement ${M.name.toLowerCase()} | BreakIn`;
     const ui = room(`Situational judgement · ${M.name}`, false);
-    const pool = mode === 'demo' ? sjt.slice(0, 2) : shuffleArr(sjt).slice(0, Math.min(M.n, sjt.length));
+    const pool = sjtPool(mode, M.n);
     const n = pool.length, res = []; let i = 0, t0 = Date.now(), start = Date.now();
     ui.render = () => { ui.count.innerHTML = `<b>Situation ${Math.min(i + 1, n)} of ${n}</b>`; ui.bar.style.transform = `scaleX(${i / n})`; };
     function show() {
       if (i >= n) return done();
-      const s = pool[i], order = shuffleArr(s.options.map((o, k) => k)); let most = null, least = null; t0 = Date.now(); ui.render();
+      const s = pool[i], order = shuffleArr(s.options.map((o, k) => k)); let most = null, least = null; const given = {}; t0 = Date.now(); ui.render();
+      const pickers = rank
+        ? `<div class="pickers" role="group" aria-label="Your rank for this response"><span class="rl">Rank:</span>${[1, 2, 3, 4].map(r => `<button class="rk" type="button" aria-pressed="false" data-r="${r}" aria-label="${ORD[r - 1]}">${r}</button>`).join('')}</div>`
+        : `<div class="pickers"><button class="pk most" type="button" aria-pressed="false" data-r="most">Most effective</button><button class="pk least" type="button" aria-pressed="false" data-r="least">Least effective</button></div>`;
       ui.stage.innerHTML = `<div class="wrap room one"><div>
         ${sjtPreview ? '<p class="preview">Preview: answer key not yet checked by Kayes.</p>' : ''}
         <p class="scen-meta">${esc(s.setting)}</p><p class="scen">${esc(s.text)}</p>
-        <p class="ask">Choose the <b>most effective</b> and the <b>least effective</b> response.</p>
-        <ul class="resp">${order.map(k => `<li data-k="${k}"><p>${esc(s.options[k].text)}</p><div class="pickers"><button class="pk most" type="button" aria-pressed="false" data-r="most">Most effective</button><button class="pk least" type="button" aria-pressed="false" data-r="least">Least effective</button></div><div class="key-r" hidden></div></li>`).join('')}</ul>
-        <div class="sub-row"><button class="btn btn-primary" type="button" id="go" disabled>${M.feedback === 'end' ? (i + 1 < n ? 'Next situation' : 'Finish') : 'Check my answer'}</button><span class="hint" id="hint">Pick one of each.</span></div></div></div>`;
+        <p class="ask">${rank ? 'Rank the responses from <b>1, most effective</b>, to <b>4, least effective</b>. Some real tests word this as "most like you": answer as you at your best at work.' : 'Choose the <b>most effective</b> and the <b>least effective</b> response.'}</p>
+        <ul class="resp">${order.map(k => `<li data-k="${k}"><p>${esc(s.options[k].text)}</p>${pickers}<div class="key-r" hidden></div></li>`).join('')}</ul>
+        <div class="sub-row"><button class="btn btn-primary" type="button" id="go" disabled>${M.feedback === 'end' ? (i + 1 < n ? 'Next situation' : 'Finish') : 'Check my answer'}</button><span class="hint" id="hint">${rank ? 'Give each response a different number.' : 'Pick one of each.'}</span></div>
+        <div id="vnote"></div></div></div>`;
       const go = ui.stage.querySelector('#go'), hint = ui.stage.querySelector('#hint');
+      const complete = () => rank ? Object.keys(given).length === 4 : most !== null && least !== null;
       const sync = () => { ui.stage.querySelectorAll('.resp li').forEach(li => { const k = +li.dataset.k;
-          li.querySelector('.most').setAttribute('aria-pressed', most === k); li.querySelector('.least').setAttribute('aria-pressed', least === k); });
-        go.disabled = most === null || least === null; hint.textContent = go.disabled ? 'Pick one of each.' : ''; };
-      ui.stage.querySelectorAll('.pk').forEach(b => b.onclick = () => { const k = +b.closest('li').dataset.k;
+          if (rank) li.querySelectorAll('.rk').forEach(b => b.setAttribute('aria-pressed', given[k] === +b.dataset.r));
+          else { li.querySelector('.most').setAttribute('aria-pressed', most === k); li.querySelector('.least').setAttribute('aria-pressed', least === k); } });
+        go.disabled = !complete(); hint.textContent = go.disabled ? (rank ? 'Give each response a different number.' : 'Pick one of each.') : ''; };
+      if (rank) ui.stage.querySelectorAll('.rk').forEach(b => b.onclick = () => { const k = +b.closest('li').dataset.k, r = +b.dataset.r;
+        // Giving a number that's already used swaps it, so the four stay different.
+        const holder = Object.keys(given).find(x => given[x] === r && +x !== k);
+        if (holder !== undefined) { if (given[k]) given[holder] = given[k]; else delete given[holder]; }
+        if (given[k] === r) delete given[k]; else given[k] = r; sync(); });
+      else ui.stage.querySelectorAll('.pk').forEach(b => b.onclick = () => { const k = +b.closest('li').dataset.k;
         if (b.dataset.r === 'most') { most = most === k ? null : k; if (least === k) least = null; } else { least = least === k ? null : k; if (most === k) most = null; } sync(); });
       go.onclick = () => {
-        const rank = k => s.options[k].rank, m = rank(most), l = rank(least);
-        const pts = (m === 1 ? 1 : m === 2 ? .5 : 0) + (l === 4 ? 1 : l === 3 ? .5 : 0);
-        res.push({ s, most, least, pts, t: Date.now() - t0 });
+        let pts, max;
+        if (rank) { pts = 0; max = 4; for (const k in given) { const d = Math.abs(given[k] - keyRank(s, k)); pts += d === 0 ? 1 : d === 1 ? .5 : 0; } }
+        else { const m = keyRank(s, most), l = keyRank(s, least); pts = (m === 1 ? 1 : m === 2 ? .5 : 0) + (l === 4 ? 1 : l === 3 ? .5 : 0); max = 2; }
+        res.push({ s, most, least, given: { ...given }, pts, max, t: Date.now() - t0 });
         if (M.feedback === 'end') { i++; return show(); }
-        ui.stage.querySelectorAll('.pk').forEach(b => b.disabled = true);
-        ui.stage.querySelectorAll('.resp li').forEach(li => { const o = s.options[+li.dataset.k]; li.classList.add('k' + o.rank);
-          const kr = li.querySelector('.key-r'); kr.hidden = false; kr.innerHTML = `<b>${['Most effective', 'Second best', 'Third', 'Least effective'][o.rank - 1]}.</b> ${esc(o.why)}`; });
-        go.textContent = i + 1 < n ? 'Next situation' : 'See your report'; hint.innerHTML = `<b>${pts} of 2 marks.</b> ${pts === 2 ? 'Spot on.' : 'Read why each response sits where it does.'}`;
+        ui.stage.querySelectorAll('.pk,.rk').forEach(b => b.disabled = true);
+        ui.stage.querySelectorAll('.resp li').forEach(li => { const k = +li.dataset.k, o = s.options[k]; li.classList.add('k' + o.rank);
+          const kr = li.querySelector('.key-r'); kr.hidden = false;
+          kr.innerHTML = `<b>${['Most effective', 'Second best', 'Third', 'Least effective'][o.rank - 1]}.</b>${rank ? ` You put it ${ORD[given[k] - 1]}.` : ''} ${esc(o.why)}`; });
+        go.textContent = i + 1 < n ? 'Next situation' : 'See your report'; hint.innerHTML = `<b>${pts} of ${max} marks.</b> ${pts === max ? 'Spot on.' : 'Read why each response sits where it does.'}`;
+        ui.stage.querySelector('#vnote').innerHTML = valueNote(s);
         go.onclick = () => { i++; show(); }; go.focus({ preventScroll: true });
       };
     }
@@ -498,33 +745,68 @@
     keys(null); show();
   }
 
+  function consistency(res) {
+    const at = {}; res.forEach(r => at[r.s.id] = r);
+    const out = [];
+    res.forEach(r => { const t = r.s.twin && at[r.s.twin]; if (!t || out.some(p => p[1] === r)) return; out.push([r, t]); });
+    return out.map(([a, b]) => {
+      const pick = (r, which) => r[which] === null ? null : keyRank(r.s, r[which]);
+      const mostSame = pick(a, 'most') === pick(b, 'most'), leastSame = pick(a, 'least') === pick(b, 'least');
+      const keyed = pick(a, 'most') === 1 && pick(b, 'most') === 1 && pick(a, 'least') === 4 && pick(b, 'least') === 4;
+      return { a, b, mostSame, leastSame, ok: mostSame && leastSame, keyed };
+    });
+  }
+
   function sjtReport(mode, M, res, ms) {
     document.getElementById('leave').textContent = 'All tests';
-    const max = res.length * 2, got = res.reduce((s, r) => s + r.pts, 0), pct = Math.round(got / max * 100);
-    const comp = {}; res.forEach(r => { const c = comp[r.s.competency] = comp[r.s.competency] || { got: 0, max: 0 }; c.got += r.pts; c.max += 2; });
+    const max = res.reduce((s, r) => s + r.max, 0), got = res.reduce((s, r) => s + r.pts, 0), pct = max ? Math.round(got / max * 100) : 0;
+    const comp = {}; res.forEach(r => { const c = comp[r.s.competency] = comp[r.s.competency] || { got: 0, max: 0 }; c.got += r.pts; c.max += r.max; });
+    const pairs = M.rank ? [] : consistency(res), inconsistent = pairs.filter(p => !p.ok);
     const weak = Object.entries(comp).filter(([, c]) => c.got < c.max).sort((a, b) => a[1].got / a[1].max - b[1].got / b[1].max)[0];
     if (mode !== 'demo') hist.add('sjt-' + mode, { score: `${pct}%`, date: Date.now() });
     const mins = Math.round(ms / 60000);
     const verdict = pct >= 80 ? 'Strong judgement. Your choices mostly match what employers look for.' : pct >= 60 ? 'Mostly sound. Look at the situations below where your choice differed from the key: there\'s usually a pattern.' : 'Read the reasons below carefully. Employers usually prefer the response that deals with the problem directly, honestly and early, without going over people\'s heads.';
     const stage = document.getElementById('stage'); document.getElementById('count').innerHTML = '<b>Your report</b>'; document.getElementById('bar').style.transform = 'scaleX(1)';
     const nm = (r, k) => esc(r.s.options[k].text);
+    const q = (r, rank) => nm(r, r.s.options.findIndex(o => o.rank === rank)).replace(/\.$/, ''); // quoted inside a sentence
+    const bar = (label, g, m) => `<li><span>${label}</span><span class="track"><i style="transform:scaleX(${m ? g / m : 0})"></i></span><span class="n">${g} of ${m}</span></li>`;
+    // Where the marks went: on most-effective picks or least-effective ones? (Most and least only.)
+    const lost = M.rank ? null : res.reduce((o, r) => { const m = keyRank(r.s, r.most), l = keyRank(r.s, r.least);
+      o.most += 1 - (m === 1 ? 1 : m === 2 ? .5 : 0); o.least += 1 - (l === 4 ? 1 : l === 3 ? .5 : 0); return o; }, { most: 0, least: 0 });
+    const side = lost && lost.least >= 1 && lost.least >= lost.most * 2 ? 'least' : lost && lost.most >= 1 && lost.most >= lost.least * 2 ? 'most' : null;
+    const sideNote = side ? ` Most of the marks you lost (${lost[side]} of ${lost.most + lost.least}) were on your <b>${side} effective</b> picks: in the list below, compare yours with the key's and read why.` : '';
+    const todo = (inconsistent.length ? `You answered ${inconsistent.length} of the repeated situations differently the second time. Real tests notice this, so read those pairs above first.`
+      : weak ? `Your lowest skill was <b>${esc(weak[0])}</b>. Read the reasons for those situations below, then try another practice round.` : 'Every pick matched. Try the full test with situations you haven\'t seen.') + sideNote;
+    const nextMode = mode === 'practice' ? 'full' : mode === 'full' ? 'rank' : 'practice';
     stage.innerHTML = `<div class="wrap rep">
       <div class="rep-head"><div class="score" style="--p:${pct}"><span>${pct}%<small>${got} of ${max} marks</small></span></div>
         <div><h2>${mode === 'demo' ? 'Demo finished' : `${got} of ${max} marks`}</h2><p class="lead">${verdict}</p></div></div>
       <dl class="stats">
-        <div><dt>Situations</dt><dd>${res.length}<small>2 marks each</small></dd></div>
-        <div><dt>Both picks right</dt><dd>${res.filter(r => r.pts === 2).length}<small>Most and least both matched the key</small></dd></div>
+        <div><dt>Situations</dt><dd>${res.length}<small>${M.rank ? '4 marks each, half a mark when one place out' : '2 marks each'}</small></dd></div>
+        ${pairs.length ? `<div><dt>Same answer both times</dt><dd>${pairs.length - inconsistent.length} of ${pairs.length}<small>Situations that came up twice in different words</small></dd></div>`
+          : `<div><dt>${M.rank ? 'Ranked exactly right' : 'Both picks right'}</dt><dd>${res.filter(r => r.pts === r.max).length}<small>${M.rank ? 'All four in the key\'s order' : 'Most and least both matched the key'}</small></dd></div>`}
         <div><dt>Time taken</dt><dd>${mins < 1 ? 'Under 1 min' : mins + ' min'}<small>Real tests are usually untimed</small></dd></div>
       </dl>
-      <div><h3>By skill</h3><ul class="brk">${Object.entries(comp).map(([c, v]) => `<li><span>${esc(c)}</span><span class="track"><i style="transform:scaleX(${v.got / v.max})"></i></span><span class="n">${v.got} of ${v.max}</span></li>`).join('')}</ul></div>
-      <div class="todo"><h3>What to practise next</h3><p>${weak ? `Your lowest skill was <b>${esc(weak[0])}</b>. Read the reasons for those situations below, then try another practice round.` : 'Every pick matched. Try the full test with situations you haven\'t seen.'}</p>
-        <div class="row"><a class="btn btn-light" href="#t/sjt/${mode === 'practice' ? 'full' : 'practice'}" id="next">${mode === 'practice' ? 'Take the full test' : 'Do a practice round'}</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
+      <div><h3>By skill</h3><ul class="brk">${Object.entries(comp).map(([c, v]) => bar(esc(c), v.got, v.max)).join('')}</ul></div>
+      ${pairs.length ? `<div><h3>Did you answer the same way both times?</h3>
+        <p class="past">These situations test the same judgement in different words: a senior colleague instead of a fellow apprentice, a shop instead of an office. The key is the same both times, so your answers should match.</p>
+        <ul class="pairs">${pairs.map(p => `<li><div class="ph"><b>${esc(p.a.s.competency)}</b><span class="st${p.ok ? '' : ' no'}">${p.ok ? 'Same answer both times' : 'Different answers'}</span></div>
+          <div class="twin">${[p.a, p.b].map(r => `<div><p class="tq">${esc(r.s.text)}</p>
+            <p>Most effective: <span class="${p.mostSame ? 'same' : 'diff'}">${nm(r, r.most)}</span>${keyRank(r.s, r.most) === 1 ? ' <small class="mk">matches the key</small>' : ''}</p>
+            <p>Least effective: <span class="${p.leastSame ? 'same' : 'diff'}">${nm(r, r.least)}</span>${keyRank(r.s, r.least) === 4 ? ' <small class="mk">matches the key</small>' : ''}</p></div>`).join('<span class="eq" aria-hidden="true">=</span>')}</div>
+          ${p.keyed ? '' : `<p class="fix">${p.ok ? 'Consistent, but not the key\'s answer. ' : ''}The key for both: most effective is "${q(p.a, 1)}" and least effective is "${q(p.a, 4)}". Who is involved, and where, doesn't change the right call.</p>`}</li>`).join('')}</ul></div>` : ''}
+      <div class="todo"><h3>What to practise next</h3><p>${todo}</p>
+        <div class="row"><a class="btn btn-light" href="#t/sjt/${nextMode}" id="next">${{ full: 'Take the full test', rank: 'Try the ranking test', practice: 'Do a practice round' }[nextMode]}</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
+      ${mode === 'demo' ? '' : rateBlock(M.rank ? 'situational judgement test where you rank the answers' : 'situational judgement test')}
       <div><h3>Every situation, explained</h3><ul class="mist">${res.map(r => { const best = r.s.options.findIndex(o => o.rank === 1), worst = r.s.options.findIndex(o => o.rank === 4);
+        if (M.rank) return `<li><p class="mq">${esc(r.s.text)}</p><ol class="ma">${[1, 2, 3, 4].map(rk => { const k = r.s.options.findIndex(o => o.rank === rk);
+          return `<li><b class="${r.given[k] === rk ? 'corr' : 'yours'}">${nm(r, k)}</b> You put it ${ORD[r.given[k] - 1]}. ${esc(r.s.options[k].why)}</li>`; }).join('')}</ol></li>`;
         return `<li><p class="mq">${esc(r.s.text)}</p>
           <p class="ma">Your most effective: <b class="${r.most === best ? 'corr' : 'yours'}">${nm(r, r.most)}</b>${r.most === best ? '' : `<br>Key: <b class="corr">${nm(r, best)}</b> ${esc(r.s.options[best].why)}`}</p>
           <p class="ma">Your least effective: <b class="${r.least === worst ? 'corr' : 'yours'}">${nm(r, r.least)}</b>${r.least === worst ? '' : `<br>Key: <b class="corr">${nm(r, worst)}</b> ${esc(r.s.options[worst].why)}`}</p></li>`; }).join('')}</ul></div>
     </div>`;
     stage.querySelector('#next').onclick = e => { if (location.hash === e.currentTarget.getAttribute('href')) { e.preventDefault(); route(true); } };
+    initRate(stage, `Situational judgement, ${M.name.toLowerCase()}: ${pct}%`);
   }
 
   /* ---------- Keys, routing, data ---------- */
@@ -538,16 +820,17 @@
   function shuffleArr(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function route() {
     keys(null);
-    const m = location.hash.match(/^#t\/(numerical|sjt)\/(\w+)(?:\/(\w+))?/);
+    const m = location.hash.match(/^#t\/(numerical|sjt)\/(\w+)(?:\/([\w-]+))?/);
     if (!m) { hub(); const id = location.hash.slice(1); if (id && document.getElementById(id)) document.getElementById(id).scrollIntoView(); return; }
-    if (m[1] === 'numerical') runNumerical(m[2], m[3] && N.FAM[m[3]] ? m[3] : null); else runSJT(m[2]);
+    if (m[1] === 'numerical') runNumerical(m[2], m[3] && N.FAM[m[3]] ? m[3] : null); else runSJT(m[2], m[3]);
   }
   window.addEventListener('hashchange', () => route());
 
   const getJSON = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
   Promise.all([getJSON('../data/tests/sjt.json'), LOCAL ? getJSON('../data/tests/sjt-preview.json') : null, getJSON('../data/employers.json')]).then(([live, prev, emp]) => {
     sjt = (live && live.scenarios) || [];
-    if (LOCAL && prev && prev.scenarios && prev.scenarios.length > sjt.length) { sjt = prev.scenarios; sjtPreview = !prev.scenarios.every(s => s.checked); }
+    themes = (live && live.themes) || {};
+    if (LOCAL && prev && prev.scenarios && prev.scenarios.length > sjt.length) { sjt = prev.scenarios; themes = prev.themes || themes; sjtPreview = !prev.scenarios.every(s => s.checked); }
     employers = (emp && emp.employers) || [];
     route();
   });
