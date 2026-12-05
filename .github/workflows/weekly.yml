@@ -1,0 +1,42 @@
+# Builds BreakIn Weekly every Sunday morning and publishes the web edition.
+# The email to subscribers is sent later on Sunday by newsletter/weekly-signup.gs
+# (Google Apps Script), which reads data/weekly/latest.json from the live site.
+# Needs one repository secret: FAA_API_KEY (Settings > Secrets and variables > Actions).
+name: BreakIn Weekly
+
+on:
+  schedule:
+    - cron: "0 7 * * 0"   # Sundays 07:00 UTC
+  workflow_dispatch: {}     # "Run workflow" button for a manual run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: breakin-weekly
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build this week's edition from gov.uk
+        env:
+          FAA_API_KEY: ${{ secrets.FAA_API_KEY }}
+        run: python3 newsletter/build_weekly.py
+
+      - name: Rebuild the site
+        run: python3 build.py
+
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data docs
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -m "BreakIn Weekly: $(date -u +%F)"
+          git push
+          echo "Web edition: https://breakin-practice.vercel.app/weekly/" >> "$GITHUB_STEP_SUMMARY"

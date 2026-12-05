@@ -1,0 +1,70 @@
+/* Shared by every BreakIn page except the practice games (which carry their own copy).
+   Theme toggle: the saved choice ('as-theme') is shared with the practice page. */
+(() => {
+  const root = document.documentElement, tb = document.getElementById('themeBtn');
+  try { const s = localStorage.getItem('as-theme'); if (s) root.setAttribute('data-theme', s); } catch (e) {}
+  if (!tb) return;
+  const sysDark = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const curDark = () => { const t = root.getAttribute('data-theme'); return t ? t === 'dark' : sysDark(); };
+  const sync = () => tb.textContent = curDark() ? 'Light' : 'Dark';
+  sync();
+  tb.addEventListener('click', () => {
+    const nx = curDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', nx);
+    try { localStorage.setItem('as-theme', nx); } catch (e) {}
+    sync();
+  });
+})();
+
+/* Helpers for pages that render role data */
+window.BI = {
+  // The Google Apps Script web app URL (newsletter/weekly-signup.gs, ends in /exec). It receives
+  // BreakIn Weekly sign-ups and "share your experience" reports. Until it's set, both forms stay hidden.
+  formsEndpoint: '',
+  esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+  today: () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); },
+  date: s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); },
+  daysLeft: s => Math.round((BI.date(s) - BI.today()) / 864e5),
+  short: s => BI.date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+  long: s => BI.date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+};
+
+/* Forms post JSON to the Apps Script web app. On this Mac's preview (localhost) with no endpoint
+   yet, forms show and pretend to work, saving nothing. */
+BI.formsPreview = () => !BI.formsEndpoint && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+BI.formsReady = () => !!BI.formsEndpoint || BI.formsPreview();
+BI.send = async payload => BI.formsPreview()
+  ? new Promise(r => setTimeout(() => r({ ok: true, preview: true }), 600))
+  : (await fetch(BI.formsEndpoint, { method: 'POST', body: JSON.stringify(payload) })).json();
+
+/* BreakIn Weekly sign-up: every <form data-signup> */
+BI.initSignup = () => document.querySelectorAll('form[data-signup]').forEach(f => {
+  if (!BI.formsReady() || f.dataset.ready) return;
+  f.dataset.ready = '1';
+  f.hidden = false;
+  const input = f.querySelector('input[type=email]'), btn = f.querySelector('button'), note = f.querySelector('.su-note');
+  const idle = note.textContent, label = btn.textContent;
+  const say = (msg, err) => { note.textContent = msg; note.classList.toggle('err', !!err); };
+  input.addEventListener('input', () => { if (note.classList.contains('err')) say(idle); input.removeAttribute('aria-invalid'); });
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const email = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      input.setAttribute('aria-invalid', 'true'); input.focus();
+      return say('That email doesn\'t look right. Check for a typo and try again.', true);
+    }
+    btn.disabled = true; btn.textContent = 'Signing you up…'; say(idle);
+    try {
+      const out = await BI.send({ email, source: f.dataset.signup, website: f.website.value });
+      if (!out.ok) throw new Error(out.error || 'failed');
+      f.classList.add('done');
+      f.innerHTML = `<p class="su-done" role="status" tabindex="-1"><b>${out.already ? 'You\'re already on the list.' : 'You\'re in.'}</b> ` +
+        `${out.already ? 'BreakIn Weekly comes to' : 'This week\'s list is on its way to'} ${BI.esc(email)}${out.already ? ' every Sunday.' : '. Then it\'s every Sunday.'}${out.preview ? ' <i>(Preview on this Mac: nothing was saved or sent.)</i>' : ''}</p>`;
+      f.querySelector('.su-done').focus();
+    } catch (e) {
+      btn.disabled = false; btn.textContent = label;
+      say('Couldn\'t sign you up just now. Check your connection and try again.', true);
+    }
+  });
+});
+BI.initSignup();

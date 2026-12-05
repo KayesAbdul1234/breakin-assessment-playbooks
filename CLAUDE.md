@@ -1,71 +1,28 @@
-# CLAUDE.md — Frontend Website Rules
+# CLAUDE.md: BreakIn project map
 
-## Always Do First
-- **Invoke the `frontend-design` skill** before writing any frontend code, every session, no exceptions.
+Free help for students applying to higher and degree apprenticeships. This root file holds only the map and the publishing steps. Each work area has its own `CLAUDE.md` with its rules: **read the one for the area you're working in before you start**, and stay inside that folder unless the task needs another.
 
-## Reference Images
-- If a reference image is provided: match layout, spacing, typography, and color exactly. Swap in placeholder content (images via `https://placehold.co/`, generic copy). Do not improve or add to the design.
-- If no reference image: design from scratch with high craft (see guardrails below).
-- Screenshot your output, compare against reference, fix mismatches, re-screenshot. Do at least 2 comparison rounds. Stop only when no visible differences remain or user says so.
+| Folder | What lives there | Rules |
+|---|---|---|
+| `site/` | The website: home, the Arctic Shores practice games / mock / report planner (`site/practice/`), BreakIn Weekly page (`site/weekly/`), employer profiles (`site/employers/`), shared CSS/JS (`site/assets/`) | `site/CLAUDE.md` (design rules, local server, screenshots) |
+| `employers/` | The employer database (`employers.json`): each employer's stages, test, values, tips and Weekly listing, plus the checker that publishes it | `employers/CLAUDE.md` |
+| `newsletter/` | BreakIn Weekly: gov.uk pipeline and the Apps Script that runs sign-ups, experience reports and the Sunday email | `newsletter/CLAUDE.md` |
+| `private/` | Business plan, old drafts, raw video. Git-ignored, never published | `private/CLAUDE.md` |
+| `Brand_assets/` | Logo/emblem and brand images. `build.py` takes the favicon from here | (use from `site/`) |
+| `docs/` | **Generated** copy of `site/` that GitHub Pages and Vercel serve. Never edit by hand; hidden in the editor sidebar | n/a |
+| `.github/workflows/` | Sunday Weekly automation | `newsletter/CLAUDE.md` |
+| `temporary screenshots/` | Output of `screenshot.py`. Disposable, git-ignored, hidden in the sidebar | n/a |
 
-## Local Server
-- **Always serve on localhost** — never screenshot a `file:///` URL.
-- Start the dev server: `python3 serve.py` (serves the project root at `http://localhost:3000`; the landing page is `http://localhost:3000/site/`)
-- `serve.py` lives in the project root and needs only the Python standard library. Start it in the background before taking any screenshots.
-- Pages written in Artifact format (no `<!doctype>`) are wrapped in the same skeleton the Artifact host adds, so local renders match the published page.
-- If the server is already running, do not start a second instance. Check with `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/site/` (200 = running).
+Root files: `build.py` (builds `docs/` from `site/`), `serve.py` + `screenshot.py` (local preview tools), `vercel.json`, `README.md`.
 
-## Screenshot Workflow
-- No Node or Puppeteer on this Mac. `screenshot.py` drives the installed Google Chrome (`/Applications/Google Chrome.app`) headless via the DevTools protocol, standard library only.
-- **Always screenshot from localhost:** `python3 screenshot.py http://localhost:3000/site/`
-- Screenshots are saved automatically to `./temporary screenshots/screenshot-N.png` (auto-incremented, never overwritten). Captures are full-page by default.
-- Optional label suffix: `python3 screenshot.py http://localhost:3000/site/ label` → saves as `screenshot-N-label.png`
-- Options (combine freely):
-  - `--mobile` — true 390px phone width with mobile emulation (don't rely on window size; headless Chrome won't go below ~500px)
-  - `--dark` — `prefers-color-scheme: dark` (default is light, regardless of the Mac's system theme)
-  - `--width N` — custom viewport width
-  - `--top N` — capture only the first N CSS px (e.g. `--top 900` for the hero)
-  - `--from Y` — start the capture at Y CSS px; use with `--top` to slice long pages (e.g. `--mobile --from 1400 --top 2600`)
-  - `--eval JS` — run JavaScript in the page before capturing (promises are awaited, return value is printed). Use it to click through interactive states (e.g. play the hero game to its finished state) and screenshot the result.
-- Each run prints the page height and flags horizontal overflow (`⚠ HORIZONTAL OVERFLOW`) with the elements wider than the viewport, plus any uncaught JavaScript exceptions or console errors (`⚠ N JS/console error(s)`). Treat either as a bug.
-- The practice games open in an on-page player via `#play-<id>` links (e.g. `http://localhost:3000/site/#play-security`). Use `--eval` to click through a game and screenshot its play or results state.
-- Check every change at desktop, `--mobile`, and `--dark`. Long mobile pages are easier to read in `--from`/`--top` slices.
-- `screenshot.py` lives in the project root. Use it as-is.
-- After screenshotting, read the PNG from `temporary screenshots/` with the Read tool — Claude can see and analyze the image directly.
-- When comparing, be specific: "heading is 32px but reference shows ~24px", "card gap is 16px but should be 24px"
-- Check: spacing/padding, font size/weight/line-height, colors (exact hex), alignment, border-radius, shadows, image sizing
+## Keeping it tidy
+- New work goes into the folder it belongs to. Nothing new loose in the root.
+- A new work area gets its own folder **with its own `CLAUDE.md`**, a row in the table above, and a row in `README.md` if it's public.
+- Private or unpublished material goes in `private/`.
+- `docs/` and `temporary screenshots/` are hidden in VS Code (`.vscode/settings.json`). They still exist, so use the terminal to look inside them.
 
-## Output Defaults
-- Single `index.html` file, all styles inline, unless user says otherwise
-- Tailwind CSS via CDN: `<script src="https://cdn.tailwindcss.com"></script>`
-- Placeholder images: `https://placehold.co/WIDTHxHEIGHT`
-- Mobile-first responsive
-
-## Brand Assets
-- Always check the `brand_assets/` folder before designing. It may contain logos, color guides, style guides, or images.
-- If assets exist there, use them. Do not use placeholders where real assets are available.
-- If a logo is present, use it. If a color palette is defined, use those exact values — do not invent brand colors.
-
-## Anti-Generic Guardrails
-- **Colors:** Never use default Tailwind palette (indigo-500, blue-600, etc.). Pick a custom brand color and derive from it.
-- **Shadows:** Never use flat `shadow-md`. Use layered, color-tinted shadows with low opacity.
-- **Typography:** Never use the same font for headings and body. Pair a display/serif with a clean sans. Apply tight tracking (`-0.03em`) on large headings, generous line-height (`1.7`) on body.
-- **Gradients:** Layer multiple radial gradients. Add grain/texture via SVG noise filter for depth.
-- **Animations:** Only animate `transform` and `opacity`. Never `transition-all`. Use spring-style easing.
-- **Interactive states:** Every clickable element needs hover, focus-visible, and active states. No exceptions.
-- **Images:** Add a gradient overlay (`bg-gradient-to-t from-black/60`) and a color treatment layer with `mix-blend-multiply`.
-- **Spacing:** Use intentional, consistent spacing tokens — not random Tailwind steps.
-- **Depth:** Surfaces should have a layering system (base → elevated → floating), not all sit at the same z-plane.
-
-## Hard Rules
-- Do not add sections, features, or content not in the reference
-- Do not "improve" a reference design — match it
-- Do not stop after one screenshot pass
-- Do not use `transition-all`
-- Do not use default Tailwind blue/indigo as primary color
-
-## Deploy (GitHub Pages)
+## Publishing (GitHub Pages + Vercel)
 - Repo: https://github.com/KayesAbdul1234/breakin-assessment-playbooks (branch `main`). Live site: https://kayesabdul1234.github.io/breakin-assessment-playbooks/
-- Pages serves the `docs/` folder. Edit `site/index.html` (Artifact format), then run `python3 build.py` to regenerate `docs/index.html`. Never edit `docs/` by hand.
-- Vercel is also connected to the repo and deploys every push to `main` (https://breakin-practice.vercel.app/; the old breakin-assessment-playbooks.vercel.app redirects there). `vercel.json` tells it to serve the prebuilt `docs/` folder with no build step, so always commit the rebuilt `docs/`.
+- Pages serves the `docs/` folder, which must stay at the repo root (Pages can only publish from `/` or `/docs`). Edit `site/`, then run `python3 build.py`, which mirrors `site/` into `docs/` and wraps each page. `CLAUDE.md` files are never copied into `docs/`.
+- Vercel deploys every push to `main` (https://breakin-practice.vercel.app/; the old breakin-assessment-playbooks.vercel.app redirects there). `vercel.json` serves the prebuilt `docs/` with no build step, so always commit the rebuilt `docs/`.
 - Publish: `python3 build.py && git add -A && git commit -m "..." && git push`. This folder's git uses a repo-scoped deploy key (`~/.ssh/breakin_deploy_ed25519`, set via `core.sshCommand`). Pages rebuilds in about a minute.
