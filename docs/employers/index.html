@@ -74,8 +74,8 @@
   .prac{display:inline-block;margin-top:var(--s-2);font-size:14px;font-weight:700;color:var(--accent-ink);text-underline-offset:4px;border-radius:6px}
   .prac:hover{color:var(--pink-ink)}
   .prac:active{opacity:.7}
-  .prep{margin-top:var(--s-2);font-size:14px;line-height:1.6;color:var(--muted)}
-  .prep b{color:var(--ink)}
+  .prac.off{color:var(--muted);font-weight:600}
+  .prac.off em{font-style:normal;color:var(--pink-ink);margin-left:6px;font-size:12px;font-weight:700;white-space:nowrap}
 
   .two{display:grid;grid-template-columns:1.2fr 1fr;gap:var(--s-6);margin-top:var(--s-5)}
   .vals{list-style:none;margin:var(--s-3) 0 0;padding:0;display:grid;gap:0}
@@ -175,8 +175,7 @@
       <nav class="nav" aria-label="Main">
         <a href="../weekly/">Weekly</a>
         <a href="./" aria-current="page">Employers</a>
-        <a href="../tests/">Tests</a>
-        <a href="../practice/">Games</a>
+        <a href="../practice/">Practice</a>
         <button class="tgl" id="themeBtn" type="button">Dark</button>
       </nav>
     </header>
@@ -318,7 +317,7 @@
     const pr = s.practice && db.practice[s.practice];
     if (!pr) return '';
     return pr.url ? `<a class="prac" href="../${esc(pr.url)}">${esc(pr.label)}</a>`
-      : pr.prep ? `<p class="prep"><b>How to prepare.</b> ${esc(pr.prep)}</p>` : '';
+      : `<span class="prac off">${esc(pr.label)}<em>Coming soon</em></span>`;
   };
   const when = r => {
     const d = daysLeft(r.closes);
@@ -359,7 +358,7 @@
                 <p class="more"><a href="${esc(p.values.url)}" target="_blank" rel="noopener">Read them on ${esc(e.name)}'s site</a></p>`
               : `<p class="sub">${esc(e.name)} doesn't publish a short values list for apprentices. Read the "about you" part of the advert: that's what they score.</p>`}
             </div>
-            ${p.tips.length ? `<div class="tips"><h3>${p.mentor_checked ? 'Mentor tips' : 'Tips'}</h3><ul>${p.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+            ${p.tips.length ? `<div class="tips"><h3>Mentor tips</h3><ul>${p.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
           </div>
         </section>
         <section class="blk" aria-labelledby="qTitle">

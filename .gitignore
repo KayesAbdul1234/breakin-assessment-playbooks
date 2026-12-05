@@ -8,6 +8,3 @@ private/
 # Local secrets
 .env
 .env.*
-
-# Generated preview of unchecked SJT keys (localhost only; source is assessments/sjt.json)
-site/data/tests/sjt-preview.json
