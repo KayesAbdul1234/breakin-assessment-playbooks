@@ -20,7 +20,7 @@
 window.BI = {
   // The Google Apps Script web app URL (newsletter/weekly-signup.gs, ends in /exec). It receives
   // BreakIn Weekly sign-ups and "share your experience" reports. Until it's set, both forms stay hidden.
-  formsEndpoint: '',
+  formsEndpoint: 'https://script.google.com/macros/s/AKfycbzUMQOOV-kRDn01BT6Ws9ZXB0FzLYMF5HFVALkia8EnokB-AdurHk7f51RNanxiY7TZ/exec',
   esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   today: () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); },
   date: s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); },
