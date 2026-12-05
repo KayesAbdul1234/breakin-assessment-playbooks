@@ -4,7 +4,8 @@ Free help for students applying to higher and degree apprenticeships. This root 
 
 | Folder | What lives there | Rules |
 |---|---|---|
-| `site/` | The website: home, the Arctic Shores practice games / mock / report planner (`site/practice/`), BreakIn Weekly page (`site/weekly/`), employer profiles (`site/employers/`), shared CSS/JS (`site/assets/`) | `site/CLAUDE.md` (design rules, local server, screenshots) |
+| `site/` | The website: home, online test practice (`site/tests/`), the Arctic Shores practice games / mock / report planner (`site/practice/`), BreakIn Weekly page (`site/weekly/`), employer profiles (`site/employers/`), shared CSS/JS (`site/assets/`) | `site/CLAUDE.md` (design rules, local server, screenshots) |
+| `assessments/` | Online test practice (numerical, situational judgement; verbal, abstract, logical next): the accuracy standard, format specs with sources, the SJT scenario bank and its checker | `assessments/CLAUDE.md` |
 | `employers/` | The employer database (`employers.json`): each employer's stages, test, values, tips and Weekly listing, plus the checker that publishes it | `employers/CLAUDE.md` |
 | `newsletter/` | BreakIn Weekly: gov.uk pipeline and the Apps Script that runs sign-ups, experience reports and the Sunday email | `newsletter/CLAUDE.md` |
 | `private/` | Business plan, old drafts, raw video. Git-ignored, never published | `private/CLAUDE.md` |

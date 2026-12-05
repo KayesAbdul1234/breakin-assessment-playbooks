@@ -1,0 +1,265 @@
+{
+  "about": "BreakIn situational judgement scenarios. Written by BreakIn, never copied. Each option's rank: 1 = most effective, 4 = least effective. A scenario publishes only once Kayes has checked its key (\"checked\": true). See assessments/CLAUDE.md.",
+  "scenarios": [
+    {
+      "id": "deadline-favour",
+      "competency": "Prioritising",
+      "setting": "Finance office",
+      "text": "You're an apprentice in a finance team. Your manager needs a spreadsheet from you by 3pm today for a client meeting. At 1pm, a colleague from another team asks you to help them with something urgent that will take about an hour.",
+      "options": [
+        {"text": "Explain that you have a 3pm deadline, and offer to help them straight after, or suggest someone else who might be free now.", "rank": 1, "why": "You protect a commitment your manager is relying on and still help, without leaving your colleague with nothing."},
+        {"text": "Message your manager to ask which task should come first.", "rank": 2, "why": "Reasonable, but you already know the 3pm deadline is fixed. You can usually solve this yourself without pulling your manager in."},
+        {"text": "Help your colleague now and rush the spreadsheet afterwards.", "rank": 3, "why": "Being helpful is good, but rushing work for a client meeting risks mistakes on the task you were actually given."},
+        {"text": "Don't reply to your colleague until after 3pm.", "rank": 4, "why": "Ignoring someone with an urgent problem damages trust, and they lose an hour they could have used to find other help."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "mistake-sent",
+      "competency": "Integrity",
+      "setting": "Office",
+      "text": "You realise that a report you prepared, which has already been sent to a client, has a wrong figure in it. Nobody else has noticed.",
+      "options": [
+        {"text": "Tell your manager straight away, explain the error and suggest a corrected version.", "rank": 1, "why": "Owning the mistake quickly, with a fix ready, is exactly what employers want. Your manager can decide how to tell the client."},
+        {"text": "Email the client a corrected version yourself and copy your manager in.", "rank": 2, "why": "Honest and quick, but contacting a client about an error is usually your manager's call, not yours."},
+        {"text": "Quietly correct the file and send the client a new version without mentioning the change.", "rank": 3, "why": "The client may already be using the wrong figure, and hiding the change looks dishonest if it's spotted."},
+        {"text": "Wait to see whether anyone notices.", "rank": 4, "why": "The error could cause real problems later, and it will look much worse when it's found."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "teammate-behind",
+      "competency": "Teamwork",
+      "setting": "Engineering project",
+      "text": "You're working with three other apprentices on a project due in two days. One of them hasn't started their part and hasn't replied to messages in the group chat.",
+      "options": [
+        {"text": "Speak to them privately to find out what's going on, and agree what they can finish and by when.", "rank": 1, "why": "There may be a good reason. Talking first is fair, and you leave with a clear plan."},
+        {"text": "Suggest at the next team catch-up that the group shares out the unfinished work.", "rank": 2, "why": "Practical and keeps the project on track, but skips finding out why your teammate is stuck."},
+        {"text": "Do their part yourself without telling anyone.", "rank": 3, "why": "The work gets done, but you hide the problem, risk your own tasks and nobody learns anything."},
+        {"text": "Tell your supervisor that they aren't pulling their weight.", "rank": 4, "why": "Going over someone's head before talking to them damages the team, and you don't yet know the full story."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "angry-customer-order",
+      "competency": "Customer focus",
+      "setting": "Customer service",
+      "text": "A customer phones, very annoyed that their order is a week late. You can't see why it's been delayed.",
+      "options": [
+        {"text": "Apologise, take their details, find out what's happened and promise to call back by a specific time.", "rank": 1, "why": "The customer feels heard and gets a clear next step, and you only promise what you can deliver."},
+        {"text": "Transfer them to your manager straight away.", "rank": 2, "why": "They may get an answer, but you haven't tried to help and they have to explain everything again."},
+        {"text": "Give them a delivery date based on how long delays usually last, to calm them down.", "rank": 3, "why": "A guess can turn into a broken promise, which makes the customer angrier next time."},
+        {"text": "Tell them delays happen and there's nothing you can do.", "rank": 4, "why": "Dismissive and not true: you can find out what happened."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "skipped-safety-check",
+      "competency": "Safety",
+      "setting": "Engineering site",
+      "text": "On site, you see an experienced technician skip a required safety check because they're running late for another job.",
+      "options": [
+        {"text": "Politely point it out and ask them to do the check. If they refuse, tell your supervisor.", "rank": 1, "why": "Safety comes before seniority. Speaking up directly first is respectful, and escalating if needed keeps people safe."},
+        {"text": "Tell your supervisor straight away without speaking to the technician.", "rank": 2, "why": "It deals with the risk, but a quick word might have fixed it on the spot."},
+        {"text": "Mention it to the other apprentices at lunch.", "rank": 3, "why": "Talking about it doesn't make anyone safer and can turn into gossip."},
+        {"text": "Say nothing, because they know the job better than you.", "rank": 4, "why": "Skipped safety checks cause accidents. Being new doesn't mean staying quiet about safety."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "public-feedback",
+      "competency": "Learning from feedback",
+      "setting": "Office",
+      "text": "After your first presentation, your manager gives you critical feedback in front of the team. You think some of it is unfair.",
+      "options": [
+        {"text": "Thank them, then ask for a short chat later to understand the points you disagree with.", "rank": 1, "why": "You show you can take feedback, and you still get to understand or discuss it calmly."},
+        {"text": "Accept all of it and say nothing, even the parts you disagree with.", "rank": 2, "why": "Professional, but you miss the chance to understand the feedback properly."},
+        {"text": "Explain there and then why some points are wrong.", "rank": 3, "why": "Arguing in front of the team looks defensive, even if you have a point."},
+        {"text": "Complain to a colleague afterwards about how it was handled.", "rank": 4, "why": "Nothing improves, and it can get back to your manager."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "unclear-task",
+      "competency": "Communication",
+      "setting": "Office",
+      "text": "In your first week, your manager gives you a task you don't fully understand, then goes into meetings for the rest of the day.",
+      "options": [
+        {"text": "Send your manager a short message with your specific questions, and start on the parts you do understand.", "rank": 1, "why": "You keep moving, and your manager can answer between meetings."},
+        {"text": "Ask a colleague who has done similar work, and note anything they can't answer for your manager.", "rank": 2, "why": "Good use of the team. Just make sure the answers match what your manager wants."},
+        {"text": "Make your best guess and do the whole task.", "rank": 3, "why": "Shows initiative, but you could spend the day doing the wrong thing."},
+        {"text": "Wait until your manager is free and do nothing in the meantime.", "rank": 4, "why": "You lose a whole day and look passive."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "senior-wrong-figures",
+      "competency": "Communication",
+      "setting": "Online meeting",
+      "text": "In an online meeting, a senior colleague presents figures that you're fairly sure are wrong. You worked on the data last week.",
+      "options": [
+        {"text": "After the meeting, message them privately with what you spotted and where the correct figure comes from.", "rank": 1, "why": "Respectful and useful: they can correct it without being put on the spot, and you give them the evidence."},
+        {"text": "Ask a question in the meeting about how the figure was worked out.", "rank": 2, "why": "Raises the issue politely, though it can still put them on the spot in front of others."},
+        {"text": "Interrupt to say the figures are wrong.", "rank": 3, "why": "Right to speak up, but blunt in public, and you might be the one who's mistaken."},
+        {"text": "Say nothing, because they're senior.", "rank": 4, "why": "Decisions could be made on wrong numbers. You worked on the data, so you can help."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "missed-opportunity",
+      "competency": "Resilience",
+      "setting": "Any workplace",
+      "text": "You applied for a place on a project you really wanted to join, and you've just heard you weren't chosen.",
+      "options": [
+        {"text": "Ask for feedback on your application and make a plan for next time.", "rank": 1, "why": "Turns a setback into something you can learn from."},
+        {"text": "Talk it through with your mentor and look for other ways to build the same skills.", "rank": 2, "why": "Positive and practical, but feedback from the people who decided would tell you more."},
+        {"text": "Apply for the next opportunity straight away without changing anything.", "rank": 3, "why": "Good persistence, but you may make the same mistakes again."},
+        {"text": "Decide these things aren't for you and stop applying.", "rank": 4, "why": "One no shouldn't stop you. Employers look for people who keep going."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "friend-lookup",
+      "competency": "Integrity",
+      "setting": "Customer service",
+      "text": "A friend asks you to look up a customer's address on your company's system as a favour. They say it's harmless.",
+      "options": [
+        {"text": "Refuse, and explain that you can only use the system for work.", "rank": 1, "why": "Customer data is protected by law. A clear, friendly no is the right answer."},
+        {"text": "Refuse, and tell your manager in case your friend asks someone else.", "rank": 2, "why": "Also right, though telling your manager may be more than the situation needs unless your friend keeps trying."},
+        {"text": "Look it up but don't tell your friend.", "rank": 3, "why": "Looking up data without a work reason is still a breach, even if you don't share it."},
+        {"text": "Look it up and tell them, since it's only an address.", "rank": 4, "why": "A serious data protection breach that could cost you your job."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "new-starter-left-out",
+      "competency": "Teamwork",
+      "setting": "Office",
+      "text": "A new member of your team keeps getting left out of lunch plans and team chat.",
+      "options": [
+        {"text": "Invite them to join you and introduce them to others.", "rank": 1, "why": "Simple, kind and in your control. Small actions like this build a team."},
+        {"text": "Mention to your manager that the new starter seems left out.", "rank": 2, "why": "Helpful if it continues, but you could do something yourself first."},
+        {"text": "Leave it. They'll settle in eventually.", "rank": 3, "why": "Some people do, but feeling left out can make a new starter unhappy and slow."},
+        {"text": "Go along with the group, since you're new too.", "rank": 4, "why": "Joining in with excluding someone damages the team and reflects badly on you."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "three-tasks-friday",
+      "competency": "Prioritising",
+      "setting": "Office",
+      "text": "Three people have each given you a task due on Friday. You realise you can't finish all three properly in time.",
+      "options": [
+        {"text": "List the tasks with how long each will take, and ask your manager to help agree what comes first.", "rank": 1, "why": "Shows good planning, raises the problem early and lets the right person decide."},
+        {"text": "Tell each person honestly what you can finish by Friday and agree new dates.", "rank": 2, "why": "Honest and early, though without your manager the most important task might not come first."},
+        {"text": "Work late every day to try to finish them all, without telling anyone.", "rank": 3, "why": "Good effort, but you might still miss deadlines with no warning, and you'll wear yourself out."},
+        {"text": "Do the tasks you enjoy most first.", "rank": 4, "why": "Priorities should come from what matters to the business, not what you prefer."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "refund-no-receipt",
+      "competency": "Customer focus",
+      "setting": "Shop",
+      "text": "A customer wants a refund on an item but has no receipt. Your shop's policy only allows an exchange or a credit note without one. They're getting louder.",
+      "options": [
+        {"text": "Stay calm, explain the policy and offer what you can: an exchange or a credit note.", "rank": 1, "why": "Fair to the customer and the business. You stay polite and give them real options."},
+        {"text": "Call your manager over to deal with it.", "rank": 2, "why": "Sensible if it escalates, but try to resolve it yourself first."},
+        {"text": "Give them the refund to avoid an argument.", "rank": 3, "why": "Ends the argument, but breaks the policy and teaches customers that shouting works."},
+        {"text": "Tell them the rules are the rules and turn to the next customer.", "rank": 4, "why": "Correct on policy, but rude, and it will make the situation worse."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "live-bug",
+      "competency": "Integrity",
+      "setting": "Tech team",
+      "text": "You find a small bug in code you wrote that is already live. Nobody has noticed it yet.",
+      "options": [
+        {"text": "Log the bug, tell your team lead and suggest a fix.", "rank": 1, "why": "Open and responsible. Your team can judge how serious it is."},
+        {"text": "Fix it and mention it at the next team stand-up.", "rank": 2, "why": "Honest, but the team should know before you change live code."},
+        {"text": "Fix it quietly in the next update without telling anyone.", "rank": 3, "why": "The bug goes away, but nobody can check whether it affected anything."},
+        {"text": "Leave it, because it's small.", "rank": 4, "why": "Small bugs can grow or hide bigger ones, and you knew about it."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "late-train",
+      "competency": "Communication",
+      "setting": "Any workplace",
+      "text": "Your train is cancelled on the morning of an important meeting. You're going to be about 30 minutes late.",
+      "options": [
+        {"text": "Message the person running the meeting as soon as you know, with your new arrival time.", "rank": 1, "why": "Early, direct and useful: they can plan around you."},
+        {"text": "Ask a colleague to pass on that you'll be late.", "rank": 2, "why": "The message gets there, but less reliably than telling the organiser yourself."},
+        {"text": "Arrive late and apologise when you get there.", "rank": 3, "why": "Polite, but people wait with no idea where you are."},
+        {"text": "Skip the meeting and explain afterwards.", "rank": 4, "why": "Missing an important meeting without warning looks unreliable."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "overheard-restructure",
+      "competency": "Integrity",
+      "setting": "Office",
+      "text": "You overhear two managers talking about possible job cuts. Later, a colleague asks if you've heard any news about the team.",
+      "options": [
+        {"text": "Say you can't comment on rumours, and suggest they ask their manager if they're worried.", "rank": 1, "why": "Honest without passing on confidential, unconfirmed information."},
+        {"text": "Say you haven't heard anything.", "rank": 2, "why": "Keeps the information private, but it isn't quite true."},
+        {"text": "Hint that they might want to update their CV.", "rank": 3, "why": "Leaks unconfirmed information and could cause panic."},
+        {"text": "Tell them exactly what you heard, because they deserve to know.", "rank": 4, "why": "Spreads confidential, possibly wrong information and breaks trust with your managers."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "slow-process",
+      "competency": "Initiative",
+      "setting": "Office",
+      "text": "Each week your team copies the same figures by hand from one spreadsheet into another. You can see a quicker way to do it.",
+      "options": [
+        {"text": "Write down your idea, how much time it could save, and suggest it to your manager.", "rank": 1, "why": "Initiative with evidence, through the right person."},
+        {"text": "Ask a teammate what they think before raising it.", "rank": 2, "why": "A good way to test the idea, as long as it then reaches your manager."},
+        {"text": "Keep doing it the usual way, because you're new.", "rank": 3, "why": "Safe, but employers want apprentices who spot improvements."},
+        {"text": "Change the process yourself for the whole team.", "rank": 4, "why": "Changing a shared process without agreement can break things other people rely on."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "college-and-work",
+      "competency": "Resilience",
+      "setting": "Apprenticeship",
+      "text": "You're falling behind with your college assignments because work has been very busy for a few weeks.",
+      "options": [
+        {"text": "Talk to your line manager or apprenticeship coordinator early and agree a plan.", "rank": 1, "why": "Your study time is part of the apprenticeship. Raising it early means it can be fixed."},
+        {"text": "Ask your college tutor for an extension and let your manager know.", "rank": 2, "why": "Helps this time, but doesn't fix the busy weeks that caused it."},
+        {"text": "Keep quiet and work weekends to catch up.", "rank": 3, "why": "Shows commitment, but isn't sustainable and nobody can help you."},
+        {"text": "Skip some college sessions to keep up at work.", "rank": 4, "why": "Missing college puts your qualification, and your apprenticeship, at risk."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "credit-taken",
+      "competency": "Teamwork",
+      "setting": "Office",
+      "text": "A colleague has twice presented your ideas in team meetings as their own.",
+      "options": [
+        {"text": "Speak to them privately and calmly explain how it comes across.", "rank": 1, "why": "Gives them a chance to fix it and keeps the working relationship."},
+        {"text": "Share future ideas by email to the team, so it's clear where they came from.", "rank": 2, "why": "Sensible protection, though it doesn't deal with what already happened."},
+        {"text": "Call them out in the next meeting.", "rank": 3, "why": "You may be right, but doing it in public creates conflict."},
+        {"text": "Stop sharing ideas.", "rank": 4, "why": "Your team loses your ideas and you lose chances to show what you can do."}
+      ],
+      "checked": false
+    },
+    {
+      "id": "station-question",
+      "competency": "Customer focus",
+      "setting": "Transport",
+      "text": "On a placement at a busy station, a passenger asks you about a connection you don't know anything about.",
+      "options": [
+        {"text": "Say you're not sure, then check the official information with them or find a colleague who knows.", "rank": 1, "why": "Honest, and the passenger leaves with the right answer."},
+        {"text": "Point them to the information desk.", "rank": 2, "why": "Gets them to the right place, but you could have helped more yourself."},
+        {"text": "Tell them to look it up online.", "rank": 3, "why": "Not wrong, but unhelpful, especially for someone who's lost or in a hurry."},
+        {"text": "Give them your best guess so they aren't kept waiting.", "rank": 4, "why": "A wrong answer could make them miss their connection."}
+      ],
+      "checked": false
+    }
+  ]
+}

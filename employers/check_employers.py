@@ -15,13 +15,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "employers", "employers.json")
 OUT = os.path.join(ROOT, "site", "data", "employers.json")
 
-# Practice a stage can point to. 'url' is relative to the site root; no url = not built yet.
+# Practice a stage can point to. 'url' is relative to the site root. Until a practice is built, the
+# page shows its 'prep' advice instead (no "Coming soon" dead ends). Give a key a 'url' once it's live.
 PRACTICE = {
     "arctic-shores": {"label": "Practise the Arctic Shores games", "url": "practice/"},
-    "strengths": {"label": "Strengths and situational test practice"},
-    "video-interview": {"label": "Video interview practice"},
-    "interview": {"label": "Interview packs with real questions"},
-    "assessment-centre": {"label": "Assessment centre practice"},
+    "strengths": {"label": "Situational judgement practice",
+                  "prep": "These tests show you work situations and ask how you'd respond. Read the employer's values first: the best answers usually deal with the problem directly, honestly and early. Answer as yourself, and check whether each question asks for the most or the least effective response."},
+    "video-interview": {"label": "Video interview practice",
+                        "prep": "You record answers to questions on screen, often with about 30 seconds to think and a minute or two to answer. Write 6 to 8 short stories (the situation, what you did, the result) and practise answering out loud on your phone's camera. Look at the camera, not the screen."},
+    "interview": {"label": "Interview practice",
+                  "prep": "Expect questions on why this employer, why this apprenticeship, and times you've shown their values. Prepare one short story for each value, and two questions to ask them."},
+    "assessment-centre": {"label": "Assessment centre practice",
+                          "prep": "Usually a group task, an interview and sometimes a presentation. In the group task, bring quieter people in, keep an eye on the time and build on other people's ideas. Being the loudest doesn't score well."},
 }
 
 # Practice tied to one test provider: only linked once that provider is confirmed for the employer.

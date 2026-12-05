@@ -17,7 +17,7 @@ OUT_DIR = os.path.join(ROOT, "docs")
 # Sources that are never published: the og-card design source (root only) and the
 # per-folder CLAUDE.md instructions (any depth).
 SKIP = {"og-card.html"}
-NEVER_PUBLISH = {"CLAUDE.md"}
+NEVER_PUBLISH = {"CLAUDE.md", "sjt-preview.json"}  # sjt-preview.json: unchecked SJT keys, localhost only
 
 BASE_CSS = (":root{color-scheme:light;box-sizing:border-box;"
             "padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}"
@@ -47,6 +47,10 @@ def build():
     sys.path.insert(0, os.path.join(ROOT, "employers"))
     import check_employers
     check_employers.publish()
+    # Situational judgement bank: check assessments/sjt.json and refresh site/data/tests/.
+    sys.path.insert(0, os.path.join(ROOT, "assessments"))
+    import check_tests
+    check_tests.publish()
     if os.path.isdir(OUT_DIR):
         shutil.rmtree(OUT_DIR)
     os.makedirs(OUT_DIR)

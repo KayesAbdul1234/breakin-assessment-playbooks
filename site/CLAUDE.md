@@ -1,6 +1,6 @@
 # CLAUDE.md: Website (`site/`)
 
-Every page of the BreakIn site lives here: home (`index.html`), the Arctic Shores practice games, mock and report planner (`practice/`), BreakIn Weekly (`weekly/`) and employer profiles (`employers/`, one page; `#<id>` opens a profile). Shared styles and scripts are in `assets/`. `data/` is generated, so don't hand-edit it: `weekly/` and `live.json` come from the newsletter pipeline (`newsletter/CLAUDE.md`), and `employers.json` from `employers/employers.json` via `build.py` (`employers/CLAUDE.md`).
+Every page of the BreakIn site lives here: home (`index.html`), online test practice (`tests/`: numerical and situational judgement; content rules and the accuracy standard are in `assessments/CLAUDE.md`), the Arctic Shores practice games, mock and report planner (`practice/`), BreakIn Weekly (`weekly/`) and employer profiles (`employers/`, one page; `#<id>` opens a profile). Shared styles and scripts are in `assets/`. `data/` is generated, so don't hand-edit it: `weekly/` and `live.json` come from the newsletter pipeline (`newsletter/CLAUDE.md`), and `employers.json` from `employers/employers.json` via `build.py` (`employers/CLAUDE.md`), and `tests/` from `assessments/sjt.json` (`assessments/CLAUDE.md`).
 
 Run every command below from the project root (`/Users/kayes/Desktop/BreakIn`), not from inside `site/`.
 
