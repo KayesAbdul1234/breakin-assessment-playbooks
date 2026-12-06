@@ -20,7 +20,7 @@ Run every command below from the project root (`/Users/kayes/Desktop/BreakIn`), 
 - If the server is already running, do not start a second instance. Check with `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/site/` (200 = running).
 
 ## Screenshot Workflow
-- No Node or Puppeteer on this Mac. `screenshot.py` drives the installed Google Chrome (`/Applications/Google Chrome.app`) headless via the DevTools protocol, standard library only.
+- `screenshot.py` (standard library only, no Node or Puppeteer needed) drives the installed Google Chrome (`/Applications/Google Chrome.app`) headless via the DevTools protocol.
 - **Always screenshot from localhost:** `python3 screenshot.py http://localhost:3000/site/`
 - Screenshots are saved automatically to `./temporary screenshots/screenshot-N.png` (auto-incremented, never overwritten). Captures are full-page by default. The folder is disposable and hidden in the editor; clear it out when it gets big.
 - Optional label suffix: `python3 screenshot.py http://localhost:3000/site/ label` → saves as `screenshot-N-label.png`

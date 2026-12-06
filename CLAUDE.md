@@ -29,13 +29,14 @@ A static site with no framework, no npm and no Node: every script is Python stan
 - **Outside the repo:** `newsletter/weekly-signup.gs` runs in Google Apps Script (Kayes pastes and redeploys it), behind `formsEndpoint` in `site/assets/site.js`. The Sunday GitHub Action runs `build_weekly.py` then `build.py` and pushes.
 
 ## Commands
-Run from the project root. There's no linter or test runner: the checkers and `selfTest()` are the tests.
+Run from the project root. There's no linter or test runner: the checkers, `selfTest()` and the click-through test are the tests.
 ```sh
 python3 serve.py                                         # http://localhost:3000/site/ (check first: curl the URL; don't start a second one)
 python3 screenshot.py http://localhost:3000/site/tests/ --mobile   # also --dark, --top N, --from Y, --eval JS (see site/CLAUDE.md)
 python3 employers/check_employers.py                     # check + publish the employer database
 python3 assessments/check_tests.py                       # check + publish the SJT bank (--review rewrites private/sjt-review.md)
 python3 screenshot.py http://localhost:3000/site/tests/ selftest --eval "BTNum.selfTest(5000)"   # numerical: must print ok
+python3 assessments/clickthrough.py                      # plays every test mode and checks the reports (before publishing tests changes)
 python3 newsletter/build_weekly.py --relink              # re-apply employers.json to this week's edition, no API call
 FAA_API_KEY=... python3 newsletter/build_weekly.py       # fetch a fresh edition (--raw FILE to test from saved data)
 python3 build.py                                         # checkers + site/ -> docs/

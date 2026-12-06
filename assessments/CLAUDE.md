@@ -6,6 +6,7 @@ The page is `site/tests/` (design rules in `site/CLAUDE.md`). It is the one **Te
 
 ## Files
 - `sjt.json`: the situational judgement scenarios. **Edit by hand.** `themes` names the behaviours a best response can show; each scenario has a full answer key (rank 1–4), a reason for every option, `values` (the themes its best response shows) and, for reworded pairs, `twin`.
+- `clickthrough.py` + `clickthrough.js`: the click-through test (see Checking). The page exposes each numerical question's answer to it through `window.BTQA`, on localhost only.
 - `check_tests.py`: checks `sjt.json` and writes `site/data/tests/sjt.json` (with `themes`). `build.py` runs it, so a broken scenario stops the build. Only scenarios with `"checked": true` (Kayes has approved the key) are published; unchecked ones are written to `site/data/tests/sjt-preview.json`, which the page loads only on localhost.
 - Numerical questions aren't stored: `site/tests/numerical.js` generates them from random data and computes every answer. `selfTest()` in that file regenerates thousands of questions and recomputes each answer a second, independent way. Run it after any change (see below).
 
@@ -65,7 +66,9 @@ Every report after a demo has a short form: 1–5, which employer sent the real 
 - `python3 assessments/check_tests.py`: checks the SJT bank and publishes it (also run by `build.py`).
 - Numerical self-test, with the local server running (`python3 serve.py`):
   `python3 screenshot.py http://localhost:3000/site/tests/ selftest --eval "BTNum.selfTest(5000)"` must print `ok`.
-- Then click through each mode at desktop and `--mobile` (see `site/CLAUDE.md`). In `--eval` scripts, select test buttons with `#stage .opt`: the hidden hero question also has `.opt` buttons.
+- **Click-through test, before every publish that touches `site/tests/`** (server running): `python3 assessments/clickthrough.py` (about 10 s; `--quick` for desktop only). It plays every mode like a student, with planned right and wrong answers, extra time and running out of time, and checks each report adds up: score, breakdown, mistakes list, timer, half marks, repeated-pair consistency, saved history and the "How real was it?" form (its send is swapped for a recorder, so nothing reaches Kayes's Sheet). Desktop, phone, and phone in dark mode; any JavaScript error or page wider than the screen fails. Report screenshots: `temporary screenshots/clickthrough/`. Every failure must be fixed before publishing.
+- **A new test type (verbal, abstract, logical) isn't finished until it has a driver function in `clickthrough.js` and scenarios in `clickthrough.py`**, and was checked by planting a scoring bug and seeing the test fail.
+- In `--eval` scripts, select test buttons with `#stage .opt`: the hidden hero question also has `.opt` buttons.
 
 ## Kayes's SJT spot-check
 All keys are approved by Claude under Kayes's delegation (5 Dec 2026). `private/sjt-review.md` lists every scenario with its key and reasons so he can spot-check; regenerate it for new or unchecked scenarios with `python3 assessments/check_tests.py --review`. If he disagrees with a key, change the ranks and reasons as he says, keep any twin's ranks in line, and re-run the checker.

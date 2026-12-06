@@ -536,6 +536,8 @@
         const t = v.trim(); record(ok, sp.kind === 'num' ? (/[£€$]/.test(t) || !sp.pre ? '' : sp.pre) + t + (/[%kK]$/.test(t) || !sp.suf ? '' : sp.suf) : t, t); };
       // Keyboard and screen-reader users start at the question (or the answer box), not the top of the page.
       if (i > 0 || M.typed) (ui.stage.querySelector('#ta') || ui.stage.querySelector('#qq')).focus({ preventScroll: true });
+      // Localhost only: lets the click-through test (assessments/clickthrough.py) see the right answer.
+      if (LOCAL) window.BTQA = { mode, i, n: M.n, text: q.text, kind: sp ? sp.kind : 'opts', opts: opts && opts.map(o => ({ s: o.s, ok: !!o.ok })), right: rightText(q) };
     }
     const rightText = q => typeof q.ans === 'string' ? q.ans : q.fmt(q.ans);
     function record(ok, yours, raw) {

@@ -1,0 +1,225 @@
+/* Click-through test driver for site/tests/, injected by assessments/clickthrough.py.
+   Plays a test the way a student would (clicks, typing, keyboard), with a planned mix of right and
+   wrong answers, then checks the report against what it did. Numerical answers come from the
+   localhost-only window.BTQA hook in site/tests/index.html; SJT keys come from the published bank.
+   Nothing is ever sent: BI.send is swapped for a recorder before any form is touched. */
+window.QA = (() => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const txt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+  async function waitFor(fn, what, ms = 4000) {
+    const t = performance.now();
+    while (performance.now() - t < ms) { const v = fn(); if (v) return v; await sleep(15); }
+    throw new Error('timed out waiting for ' + what);
+  }
+
+  // The clock can be moved forward to run a timed test out without waiting 18 minutes.
+  const realNow = Date.now.bind(Date); let skew = 0; Date.now = () => realNow() + skew;
+  // Forms: record what would have been sent; never touch the network.
+  const sent = []; BI.send = async p => { sent.push(p); await sleep(5); return { ok: true, preview: true }; };
+
+  let fails, where;
+  const check = (cond, msg) => { if (!cond) fails.push(`${where}: ${msg}`); return !!cond; };
+  const eq = (got, want, what) => check(got === want, `${what} is "${got}", expected "${want}"`);
+  const fitCheck = () => { const w = document.documentElement.scrollWidth; if (w > innerWidth + 1) check(false, `page is ${w}px wide on a ${innerWidth}px screen`); };
+
+  async function open(hash, extra) {
+    localStorage.setItem('bt-extra', String(extra || 0));
+    window.BTQA = null; skew = 0;
+    if (location.hash) { location.hash = ''; await waitFor(() => $('a.mode'), 'the hub'); }
+    location.hash = hash;
+    await waitFor(() => $('#stage .q, #stage .scen'), 'the first question');
+  }
+  const secs = t => { const m = t.match(/(\d+):(\d\d) left/); return m ? +m[1] * 60 + +m[2] : null; };
+  // "3 of 4" lines in a report breakdown, summed.
+  const sumBrk = () => $$('.brk .n').map(e => txt(e).split(' of ').map(Number)).reduce((a, [g, m]) => [a[0] + g, a[1] + m], [0, 0]);
+
+  async function rateForm(expectWhat, expectResult) {
+    const f = $('#rr'); if (!check(f, 'no "How real was it?" form on the report')) return;
+    f.querySelector('button').click();
+    eq(txt(f.querySelector('.note')), 'Pick a number from 1 to 5 first.', 'empty form message');
+    check(!sent.length, 'an empty form was sent');
+    f.querySelector('#rate4').click(); f.querySelector('button').click();
+    eq(txt(f.querySelector('.note')), 'Choose the employer that sent the real test.', 'no-employer message');
+    const sel = f.querySelector('#rrEmp'); sel.value = sel.options[1] ? sel.options[1].value : 'other';
+    f.querySelector('#rrNote').value = 'click-through test';
+    f.querySelector('button').click();
+    await waitFor(() => txt($('#rr')).startsWith('Thank you'), 'the form thank-you');
+    const p = sent.pop();
+    check(p && p.kind === 'experience', 'form sent the wrong kind of report');
+    check(p && p.test.startsWith(`How real was BreakIn's ${expectWhat}? 4/5.`), `form's test line is "${p && p.test}"`);
+    check(p && p.test.includes(`(Their BreakIn result: ${expectResult})`), `form doesn't carry the result "${expectResult}"`);
+  }
+
+  /* ---------- Numerical ---------- */
+  const NUM = { demo: { n: 3, fb: 'steps' }, practice: { n: 8, fb: 'why' }, standard: { n: 16, mins: 18, real: 20 },
+    quick: { n: 37, mins: 11, real: 12, tfc: true }, typed: { n: 12, typed: true, pace: 68 } };
+  const NAME = { practice: 'practice', standard: 'timed test', quick: 'quick-fire', typed: 'type your answer' };
+  const WHAT = { standard: 'numerical test', practice: 'numerical test', quick: 'true / false / cannot say numerical test', typed: 'numerical test where you type the answer' };
+
+  async function numerical(mode, { extra = 0, wrongEvery = 3, runOut = 0 } = {}) {
+    fails = []; where = `numerical ${mode}${extra ? ` +${extra * 100}%` : ''}${runOut ? ' (time runs out)' : ''}`;
+    const D = NUM[mode], n = D.n;
+    await open('#t/numerical/' + mode, extra);
+    const mins = D.mins && D.mins * (1 + extra), target = D.typed && Math.round(D.pace * (1 + extra));
+    const xname = { .25: '25% extra time', .5: '50% extra time', 1: 'double time' }[extra];
+    if (xname && (D.mins || D.typed)) check(txt($('.room-top .t')).endsWith(xname), `title "${txt($('.room-top .t'))}" doesn't say ${xname}`);
+    if (mins) { const s = secs(txt($('#count'))); check(s !== null && s <= mins * 60 && s >= mins * 60 - 3, `timer starts at "${txt($('#count'))}", expected ${mins * 60} s`); }
+    if (target) check(txt($('#count')).includes(`(target ${target} s)`), `pace target "${txt($('#count'))}", expected ${target} s`);
+
+    let ok = 0, answered = 0; const wrongs = [];
+    for (let i = 0; i < n; i++) {
+      if (runOut && i === runOut) { skew = mins * 60000 + 1500; break; }
+      const Q = await waitFor(() => window.BTQA && window.BTQA.i === i && window.BTQA, `question ${i + 1}`);
+      check(txt($('#count')).startsWith(`Question ${i + 1} of ${n}`), `counter says "${txt($('#count'))}" on question ${i + 1}`);
+      fitCheck();
+      const right = i % wrongEvery !== wrongEvery - 1;
+      if (Q.kind === 'num' || Q.kind === 'ratio') {
+        const box = $('#ta'), form = $('#tf');
+        if (i === 0) { // an unreadable answer is refused, not marked wrong
+          box.value = 'abc'; form.requestSubmit();
+          check($('#th').classList.contains('err') && window.BTQA.i === 0, 'typing "abc" wasn\'t refused');
+        }
+        const yours = right ? Q.right : Q.kind === 'ratio' ? '1:997' : '999999';
+        box.value = yours; form.requestSubmit();
+        if (!right) wrongs.push({ text: Q.text, right: Q.right, yours });
+      } else {
+        const k = right ? Q.opts.findIndex(o => o.ok) : Q.opts.findIndex(o => !o.ok);
+        const btns = $$('#stage .opt'); eq(btns.length, Q.opts.length, `number of options on question ${i + 1}`);
+        if (i === 1 && !D.fb) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: String(k + 1), bubbles: true })); // keyboard: 1-5
+        else btns[k].click();
+        if (!right) wrongs.push({ text: Q.text, right: Q.right, yours: Q.opts[k].s });
+        if (D.fb) {
+          const fb = txt($('#fb .verdict'));
+          if (right) eq(fb, 'Correct.', `feedback after a right answer on question ${i + 1}`);
+          else check(fb === `Not quite: the answer is ${Q.right}.`, `feedback after a wrong answer is "${fb}", expected the answer ${Q.right}`);
+          eq(txt($('#stage .opt.right')).replace(/^[A-E]/, ''), Q.right, `highlighted right option on question ${i + 1}`);
+          if (D.fb === 'steps') check($$('#fb ol li').length > 1, `no worked steps on demo question ${i + 1}`);
+          fitCheck();
+          eq(txt($('#nx')), i + 1 < n ? 'Next question' : 'See your report', `button after question ${i + 1}`);
+          $('#nx').click();
+        }
+      }
+      answered++; if (right) ok++;
+    }
+    await waitFor(() => $('.rep'), 'the report', runOut ? 3000 : 4000);
+    fitCheck();
+    const pct = Math.round(ok / n * 100);
+    eq(txt($('.rep h2')), mode === 'demo' ? 'Demo finished' : `${ok} of ${n} correct`, 'report heading');
+    eq(txt($('.score small')), `${ok} of ${n}`, 'score ring');
+    check(txt($('.score span')).startsWith(pct + '%'), `score ring shows "${txt($('.score span'))}", expected ${pct}%`);
+    const st = $$('.stats dd').map(txt);
+    check(st[0].startsWith(`${answered} of ${n}`), `"Answered" says "${st[0]}", expected ${answered} of ${n}`);
+    check(st[1].startsWith(`${answered ? Math.round(ok / answered * 100) : 0}%`), `"Accuracy on answered" says "${st[1]}"`);
+    if (runOut) check(txt($('.rep .lead')).includes(`ran out of time with ${n - answered} question`), `verdict doesn't say time ran out: "${txt($('.rep .lead'))}"`);
+    if (target) check(st[2].includes(`Target ${target} s`), `time per question doesn't show the ${target} s target: "${st[2]}"`);
+    if (D.real) check(st[2].includes(`about ${Math.round(D.real * 60 / n * (1 + extra))} s`) && (!extra || st[2].includes('with your extra time')), `time per question: "${st[2]}"`);
+    const [bg, bm] = sumBrk(); eq(`${bg} of ${bm}`, `${ok} of ${answered}`, 'breakdown by type (summed)');
+    const mist = $$('.mist li'); eq(mist.length, wrongs.length, 'number of mistakes listed');
+    wrongs.forEach((w, j) => { const li = mist[j]; if (!li) return;
+      eq(txt(li.querySelector('.mq')), w.text, `mistake ${j + 1} question`);
+      eq(txt(li.querySelector('.corr')), w.right, `mistake ${j + 1} right answer`);
+      check(txt(li.querySelector('.yours')).includes(w.yours), `mistake ${j + 1} shows "${txt(li.querySelector('.yours'))}", expected "${w.yours}"`); });
+    if (mode !== 'demo') {
+      const h = (JSON.parse(localStorage.getItem('bt-hist') || '{}')['numerical-' + mode] || [])[0];
+      eq(h && h.score, `${ok} of ${n}`, 'saved history');
+      await rateForm(WHAT[mode], `Numerical, ${NAME[mode]}${xname && (D.mins || D.typed) ? ', ' + xname : ''}: ${ok} of ${n}`);
+    } else check(!$('#rr'), 'the demo report shouldn\'t ask "How real was it?"');
+    return { fails, summary: `${ok} of ${n} right, ${answered} answered` };
+  }
+
+  /* ---------- Situational judgement ---------- */
+  const SJT = { demo: { n: 2, key: true }, practice: { n: 6, key: true }, full: { n: 16 }, rank: { n: 8, key: true, rank: true } };
+  let bank = null;
+  async function loadBank() {
+    if (bank) return bank;
+    const get = u => fetch(u).then(r => r.ok ? r.json() : { scenarios: [] }).catch(() => ({ scenarios: [] }));
+    const [a, b] = await Promise.all([get('../data/tests/sjt.json'), get('../data/tests/sjt-preview.json')]);
+    bank = new Map([...a.scenarios, ...b.scenarios].map(s => [s.text, s]));
+    return bank;
+  }
+  // Plans: 0 = the key's answer, 1 = second best and third (half marks), 2 = wrong way round.
+  const PLAN_ML = [[1, 4], [2, 3], [3, 1]], PLAN_RANK = [[1, 2, 3, 4], [2, 1, 3, 4], [4, 3, 2, 1]];
+  const scoreRank = (given) => given.reduce((p, g, r) => { const d = Math.abs(g - (r + 1)); return p + (d === 0 ? 1 : d === 1 ? .5 : 0); }, 0);
+
+  async function sjt(mode) {
+    fails = []; where = `situational judgement ${mode}`;
+    const D = SJT[mode], B = await loadBank();
+    await open('#t/sjt/' + mode, 0);
+    const n = +txt($('#count')).match(/of (\d+)/)[1]; eq(n, D.n, 'number of situations');
+    let got = 0, max = 0, prev = '', pairs = 0, firstPair = null; const planOf = {};
+    for (let i = 0; i < n; i++) {
+      const text = await waitFor(() => { const t = txt($('#stage .scen')); return t && t !== prev && t; }, `situation ${i + 1}`); prev = text;
+      const s = B.get(text); if (!check(s, `situation ${i + 1} isn't in the published bank`)) return { fails };
+      eq(txt($('#count')), `Situation ${i + 1} of ${n}`, `counter on situation ${i + 1}`);
+      fitCheck();
+      const lis = $$('#stage .resp li'), liOfRank = r => lis.find(li => s.options[+li.dataset.k].rank === r);
+      eq(lis.length, 4, `responses on situation ${i + 1}`);
+      // Twins get the same plan (consistent), except the first pair's second half (inconsistent on purpose).
+      let plan = i % 3;
+      if (s.twin && planOf[s.twin] !== undefined) { pairs++; plan = planOf[s.twin]; if (!firstPair) { firstPair = s.id; plan = (plan + 1) % 3; } }
+      planOf[s.id] = plan;
+      const go = $('#go'); check(go.disabled, `"${txt(go)}" works before answering situation ${i + 1}`);
+      let pts;
+      if (D.rank) {
+        const want = PLAN_RANK[plan]; // want[r-1] = the number given to the key's rank-r response
+        [1, 2, 3, 4].forEach(r => liOfRank(r).querySelector(`.rk[data-r="${want[r - 1]}"]`).click());
+        pts = scoreRank(want); max += 4;
+      } else {
+        const [m, l] = PLAN_ML[plan];
+        if (i === 0) { // picking "least" then "most" on one response moves it, and the button stays off until both are picked
+          liOfRank(m).querySelector('.least').click(); liOfRank(m).querySelector('.most').click();
+          check(liOfRank(m).querySelector('.least').getAttribute('aria-pressed') === 'false', 'one response can be both most and least');
+          check(go.disabled, 'the button works with only "most" picked');
+        } else liOfRank(m).querySelector('.most').click();
+        liOfRank(l).querySelector('.least').click();
+        pts = (m === 1 ? 1 : m === 2 ? .5 : 0) + (l === 4 ? 1 : l === 3 ? .5 : 0); max += 2;
+      }
+      check(!go.disabled, `can't submit situation ${i + 1} after answering`);
+      got += pts; go.click();
+      if (D.key) {
+        eq(txt($('#hint b')), `${pts} of ${D.rank ? 4 : 2} marks.`, `marks shown for situation ${i + 1}`);
+        lis.forEach(li => check(li.classList.contains('k' + s.options[+li.dataset.k].rank), `key colours wrong on situation ${i + 1}`));
+        fitCheck();
+        $('#go').click();
+      }
+    }
+    await waitFor(() => $('.rep'), 'the report');
+    fitCheck();
+    const pct = max ? Math.round(got / max * 100) : 0;
+    eq(txt($('.rep h2')), mode === 'demo' ? 'Demo finished' : `${got} of ${max} marks`, 'report heading');
+    eq(txt($('.score small')), `${got} of ${max} marks`, 'score ring');
+    check(txt($('.score span')).startsWith(pct + '%'), `score ring shows "${txt($('.score span'))}", expected ${pct}%`);
+    eq($$('.stats dd')[0].firstChild.textContent.trim(), String(n), '"Situations" count');
+    const [bg, bm] = sumBrk(); eq(`${bg} of ${bm}`, `${got} of ${max}`, 'breakdown by skill (summed)');
+    if (mode === 'full') {
+      check(pairs > 0, 'the full test had no repeated situations');
+      eq($$('.pairs > li').length, pairs, 'repeated situations listed');
+      eq($$('.pairs .st.no').length, firstPair ? 1 : 0, '"Different answers" pairs');
+      check(txt($$('.stats dd')[1]).startsWith(`${pairs - (firstPair ? 1 : 0)} of ${pairs}`), `"Same answer both times" says "${txt($$('.stats dd')[1])}"`);
+    }
+    eq($$('.mist > li').length, n, 'situations explained');
+    if (mode !== 'demo') {
+      const h = (JSON.parse(localStorage.getItem('bt-hist') || '{}')['sjt-' + mode] || [])[0];
+      eq(h && h.score, `${pct}%`, 'saved history');
+      await rateForm(D.rank ? 'situational judgement test where you rank the answers' : 'situational judgement test',
+        `Situational judgement, ${{ practice: 'practice', full: 'full test', rank: 'ranking test' }[mode]}: ${pct}%`);
+    }
+    return { fails, summary: `${got} of ${max} marks${pairs ? `, ${pairs} repeated pair${pairs > 1 ? 's' : ''}` : ''}` };
+  }
+
+  /* ---------- Hub ---------- */
+  async function hub() {
+    fails = []; where = 'hub';
+    if (location.hash) location.hash = '';
+    await waitFor(() => $('a.mode'), 'the hub');
+    eq($$('a.mode[data-test=numerical]').length, Object.keys(NUM).length, 'numerical modes listed');
+    eq($$('a.mode[data-test=sjt]').length, Object.keys(SJT).length, 'situational judgement modes listed');
+    fitCheck();
+    return { fails, summary: 'all modes listed' };
+  }
+
+  const run = async (fn, ...a) => { try { return await fn(...a); } catch (e) { (fails = fails || []).push(`${where}: ${e.message}`); return { fails }; } };
+  return { hub: () => run(hub), numerical: (m, o) => run(numerical, m, o), sjt: m => run(sjt, m), sent };
+})();
+'ready';
