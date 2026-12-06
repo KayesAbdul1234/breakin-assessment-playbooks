@@ -8,7 +8,7 @@ Run every command below from the project root (`/Users/kayes/Desktop/BreakIn`), 
 - **Invoke the `frontend-design` skill** before writing any frontend code, every session, no exceptions.
 
 ## Reference Images
-- If a reference image is provided: match layout, spacing, typography, and color exactly. Swap in placeholder content (images via `https://placehold.co/`, generic copy). Do not improve or add to the design.
+- If a reference image is provided: match its layout, spacing, typography and colour exactly, built with BreakIn's tokens. Fill it with BreakIn's real content and data, never placeholder images or generic copy. Do not improve or add to the design.
 - If no reference image: design from scratch with high craft (see guardrails below).
 - Screenshot your output, compare against reference, fix mismatches, re-screenshot. Do at least 2 comparison rounds. Stop only when no visible differences remain or user says so.
 
@@ -40,10 +40,11 @@ Run every command below from the project root (`/Users/kayes/Desktop/BreakIn`), 
 - Check: spacing/padding, font size/weight/line-height, colors (exact hex), alignment, border-radius, shadows, image sizing
 
 ## Output Defaults
-- Single `index.html` file, all styles inline, unless user says otherwise
-- Tailwind CSS via CDN: `<script src="https://cdn.tailwindcss.com"></script>`
-- Placeholder images: `https://placehold.co/WIDTHxHEIGHT`
-- Mobile-first responsive
+- One `index.html` per page folder (`site/<page>/index.html`), in Artifact format: no `<!doctype>`/`<head>`; the page's own `<style>` comes first, because `build.py` puts everything up to the first `</style>` into `<head>`.
+- Link the shared stylesheet and script (`assets/breakin.css`, `assets/site.js`, with `../` from a subfolder) and use its tokens: colours (`--plum`, `--magenta`, `--ink`, `--muted`, `--surface`, `--line`…), fonts (`--f-display`, `--f-body`, `--f-brand`), spacing (`--s-1`…`--s-8`), radii (`--r-sm/md/lg`), shadows (`--sh-1/2/3`), easing (`--spring`, `--ease-out`). Every token has a dark-mode value, so don't hard-code colours. Page-specific CSS goes in the page's `<style>`. (`practice/` predates the shared file and copies the same tokens inline.)
+- **No Tailwind, no CSS frameworks, no build step.** Plain CSS and vanilla JS only.
+- **No placeholder images or copy on a published page** (no `placehold.co`, no lorem ipsum). If there's no real asset, show real data (see the taste rules).
+- Mobile-first responsive: works at 390px, in dark mode and with reduced motion.
 
 ## Brand Assets
 - Always check the `Brand_assets/` folder (project root) before designing. It may contain logos, color guides, style guides, or images.
@@ -51,14 +52,14 @@ Run every command below from the project root (`/Users/kayes/Desktop/BreakIn`), 
 - If a logo is present, use it. If a color palette is defined, use those exact values; do not invent brand colors.
 
 ## Anti-Generic Guardrails
-- **Colors:** Never use default Tailwind palette (indigo-500, blue-600, etc.). Pick a custom brand color and derive from it.
-- **Shadows:** Never use flat `shadow-md`. Use layered, color-tinted shadows with low opacity.
+- **Colors:** Only the brand tokens in `breakin.css` (plum and magenta, derived from `Brand_assets/`). Never generic framework blues and indigos.
+- **Shadows:** Use `--sh-1/2/3` (layered, plum-tinted, low opacity), never a single flat drop shadow.
 - **Typography:** Never use the same font for headings and body. Pair a display/serif with a clean sans. Apply tight tracking (`-0.03em`) on large headings, generous line-height (`1.7`) on body.
 - **Gradients:** Layer multiple radial gradients. Add grain/texture via SVG noise filter for depth.
 - **Animations:** Only animate `transform` and `opacity`. Never `transition-all`. Use spring-style easing.
 - **Interactive states:** Every clickable element needs hover, focus-visible, and active states. No exceptions.
-- **Images:** Add a gradient overlay (`bg-gradient-to-t from-black/60`) and a color treatment layer with `mix-blend-multiply`.
-- **Spacing:** Use intentional, consistent spacing tokens, not random Tailwind steps.
+- **Images:** Real images only. If text sits on an image, add a gradient overlay so it stays readable (check contrast).
+- **Spacing:** Use the `--s-1`…`--s-8` tokens, not one-off pixel values.
 - **Depth:** Surfaces should have a layering system (base → elevated → floating), not all sit at the same z-plane.
 
 ## Taste rules (from scroll-craft)
