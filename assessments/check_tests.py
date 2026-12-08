@@ -23,7 +23,7 @@ MAX_LONGEST_BEST = 1 / 3
 LEVELS = {"moderate", "hard"}
 # Balance: every skill has enough situations for a student doing several rounds, none dominates,
 # and the Hard setting has plenty to draw on.
-SKILL_MIN, SKILL_MAX, HARD_MIN = 8, 14, 0.35
+SKILL_MIN, SKILL_MAX, HARD_MIN = 8, 17, 0.35
 # Rate-each-response format (Civil Service Judgement Test style): every response is rated on its own,
 # so two can share a rating, but a better-ranked response never gets a lower rating than a worse one.
 RATINGS = ["effective", "fairly effective", "ineffective", "counterproductive"]

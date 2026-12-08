@@ -135,10 +135,10 @@
       "twin": "peer-wrong-slide",
       "text": "In an online team update, a senior colleague presents figures that you're fairly sure are wrong. You worked on the data last week. No decisions are being made in this meeting.",
       "options": [
-        {"rank": 1, "rating": "effective", "text": "After the meeting, message them privately with what you spotted and the correct source.", "why": "Respectful and useful: they can correct it without being put on the spot, and you give them the evidence. Nothing is being decided today, so it can wait an hour."},
-        {"rank": 2, "rating": "fairly effective", "text": "Ask a polite question in the meeting about how that particular figure was worked out.", "why": "Raises the issue politely, though it can still put them on the spot in front of others."},
+        {"rank": 1, "rating": "effective", "text": "Once the meeting is over, send them a private note saying what you found and where the right figure is.", "why": "Respectful and useful: they can correct it without being put on the spot, and you give them the evidence. Nothing is being decided today, so it can wait an hour."},
+        {"rank": 2, "rating": "fairly effective", "text": "In the meeting, politely ask how that figure was calculated and which data it came from.", "why": "Raises the issue politely, though it can still put them on the spot in front of others."},
         {"rank": 3, "rating": "ineffective", "text": "Interrupt the presentation to point out that the figures on the slide are wrong.", "why": "Right to speak up, but blunt in public, and you might be the one who's mistaken."},
-        {"rank": 4, "rating": "counterproductive", "text": "Check your own figures again after the meeting, in case they've used newer data than you.", "why": "Checking is sensible, but if yours are right, nobody tells the presenter and the wrong figures get passed on. You worked on the data, so you can help."}
+        {"rank": 4, "rating": "counterproductive", "text": "Recheck your own numbers later on, in case their figure comes from a more recent source.", "why": "Checking is sensible, but if yours are right, nobody tells the presenter and the wrong figures get passed on. You worked on the data, so you can help."}
       ],
       "checked": true
     },
@@ -166,7 +166,7 @@
       "twin": "cousin-salary-check",
       "text": "A friend asks you to look up a customer's address on your company's system as a favour. They say it's harmless.",
       "options": [
-        {"rank": 1, "rating": "effective", "text": "Refuse, and explain that you can only use the system for work reasons.", "why": "Customer data is protected by law. A clear, friendly no is the right answer."},
+        {"rank": 1, "rating": "effective", "text": "Say no, and explain that you're only allowed to use the system for work.", "why": "Customer data is protected by law. A clear, friendly no is the right answer."},
         {"rank": 2, "rating": "effective", "text": "Refuse, and tell your manager in case your friend asks someone else.", "why": "Also right, though telling your manager may be more than the situation needs unless your friend keeps trying."},
         {"rank": 3, "rating": "counterproductive", "text": "Look it up to check it's harmless, but don't pass the address on.", "why": "Looking up data without a work reason is still a breach, even if you don't share it."},
         {"rank": 4, "rating": "counterproductive", "text": "Look it up and give them just the address, without sharing anything else from the account.", "why": "Even one detail is a serious data protection breach that could cost you your job. Sharing less doesn't make it allowed."}
@@ -437,7 +437,7 @@
       "options": [
         {"rank": 1, "rating": "effective", "text": "Message the person leading the visit as soon as you know, with your new arrival time.", "why": "Early, direct and useful: they can plan around you."},
         {"rank": 2, "rating": "fairly effective", "text": "Ask a teammate who's already there to let everyone know you're running late.", "why": "The message gets there, but less reliably than telling the lead yourself."},
-        {"rank": 3, "rating": "ineffective", "text": "Get there as quickly as you can and apologise to everyone when you arrive.", "why": "Polite, but people wait with no idea where you are."},
+        {"rank": 3, "rating": "ineffective", "text": "Get there as fast as possible, and say sorry to everyone once you arrive.", "why": "Polite, but people wait with no idea where you are."},
         {"rank": 4, "rating": "counterproductive", "text": "Skip the visit rather than turn up late, and ask the visit lead for a catch-up afterwards.", "why": "Turning up late feels awkward, but your team may be waiting for you. Missing a client visit without warning looks unreliable to them and the client."}
       ],
       "checked": true
@@ -1109,7 +1109,7 @@
         {"rank": 1, "rating": "effective", "text": "Agree, hand over your unfinished work clearly, and ask your new team what they need first.", "why": "You make the move work for both teams: nothing is left hanging, and you start helping where you're needed."},
         {"rank": 2, "rating": "fairly effective", "text": "Agree, but ask whether you can finish your last piece of work first, since you're so close to the end.", "why": "Reasonable to ask, but the shortage is now, and a clear handover may get both jobs done faster."},
         {"rank": 3, "rating": "ineffective", "text": "Agree, then keep checking on your old work in your spare time.", "why": "Well meant, but it can confuse whoever took it over, and your attention is split."},
-        {"rank": 4, "rating": "ineffective", "text": "Ask whether someone who hasn't been moved before could go instead this time.", "why": "It may sound fair, but it pushes the problem onto a colleague, and suggests your preferences come before what the business needs."}
+        {"rank": 4, "rating": "ineffective", "text": "Ask if a colleague who has never been moved could take your place this time.", "why": "It may sound fair, but it pushes the problem onto a colleague, and suggests your preferences come before what the business needs."}
       ],
       "checked": true,
       "added": "2026-12-08"
@@ -1652,7 +1652,7 @@
       "text": "For the third time, the colleague you share a client account with hasn't updated the shared tracker after their calls. You've spent the morning finding out what was agreed.",
       "options": [
         {"rank": 1, "rating": "effective", "text": "Talk to them about what you need from the tracker, and suggest a simple checklist.", "why": "You raise it directly and make it easy to fix, which usually works better than complaining."},
-        {"rank": 2, "rating": "fairly effective", "text": "Tell your manager it keeps happening.", "why": "Fair after three times, but going over their head first can damage the working relationship."},
+        {"rank": 2, "rating": "fairly effective", "text": "Let your manager know it has happened again.", "why": "Fair after three times, but going over their head first can damage the working relationship."},
         {"rank": 3, "rating": "ineffective", "text": "Leave a comment on the tracker pointing out that it's now the third time it has happened.", "why": "Gets the point across, but a written comment can come across as a telling-off and may make things worse."},
         {"rank": 4, "rating": "counterproductive", "text": "Keep your own tracker updates short until theirs improve, so they see what it's like.", "why": "Tit for tat makes things worse for everyone, including the client."}
       ],
@@ -2045,6 +2045,390 @@
         {"rank": 2, "rating": "effective", "text": "Check whether the expenses system lets you claim without a receipt, and explain why there isn't one.", "why": "Also honest, and may well work, but your manager approves claims and might rather hear it from you."},
         {"rank": 3, "rating": "ineffective", "text": "Don't claim the £14 at all: it's not worth the hassle.", "why": "Honest, but you lose money you're owed, and you don't learn how to handle it next time."},
         {"rank": 4, "rating": "counterproductive", "text": "Upload a receipt from a different meal, since you really did spend the money.", "why": "Submitting a false receipt is dishonest, even for a real cost, and could cost you your job."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "onboarding-checklist-changed",
+      "competency": "Adaptability",
+      "setting": "Bank",
+      "level": "hard",
+      "values": ["adaptability", "ownership", "customer"],
+      "text": "New rules mean the checklist you use to set up new clients changed overnight. You have three client set-ups today, and the guidance on what's changed is 20 pages long.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Read the summary of changes, then use the new checklist, asking compliance about anything unclear first.", "why": "You follow the new rules from the start, and you clear up doubts before they affect a client."},
+        {"rank": 2, "rating": "fairly effective", "text": "Use the new checklist and work through it line by line during each set-up, without reading the guidance first.", "why": "You follow the new rules, but each set-up will be slow, and you may miss a change the checklist doesn't explain."},
+        {"rank": 3, "rating": "ineffective", "text": "Ask your manager to move all three set-ups to next week, so you have time to read all 20 pages properly.", "why": "It delays three clients when a short read and a few questions would have been enough."},
+        {"rank": 4, "rating": "counterproductive", "text": "Use the old checklist for today's three, which you know well, and switch to the new one tomorrow.", "why": "The rules have already changed, so today's set-ups wouldn't meet them and might have to be redone or reported."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "hot-desking",
+      "competency": "Adaptability",
+      "setting": "Insurance company",
+      "level": "moderate",
+      "values": ["adaptability", "teamwork"],
+      "text": "Your office has moved to hot-desking, so nobody has a fixed desk any more. You're finding it hard to settle, and to find the people you need.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Book desks near your team, and suggest everyone shares where they're sitting each morning.", "why": "You make the new system work for you, and the chat idea helps the whole team find each other."},
+        {"rank": 2, "rating": "fairly effective", "text": "Try a different area each day for a week, to work out where you settle best.", "why": "A sensible way to adjust, but it doesn't solve finding the people you need."},
+        {"rank": 3, "rating": "ineffective", "text": "Arrive very early each day so you can sit at the desk you always used before.", "why": "It works around the change instead of adapting to it, and it won't last."},
+        {"rank": 4, "rating": "counterproductive", "text": "Work from home on more days than your team has agreed, so you can have a fixed desk there.", "why": "Breaking the team's agreement makes you harder to reach and can cause trouble with your manager."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "unclear-minutes-deadline",
+      "competency": "Communication",
+      "setting": "Consulting firm",
+      "level": "hard",
+      "values": ["communication", "ownership", "honesty"],
+      "text": "You're writing up the notes of a client meeting. Two people mentioned different dates for the next deadline, and you're not sure which one was agreed.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Check with your manager, who ran the meeting, which date was agreed before sending.", "why": "The notes become the record, so a quick check makes sure the client gets the right date."},
+        {"rank": 2, "rating": "fairly effective", "text": "Send the notes with both dates, and ask everyone to confirm which one is right.", "why": "It's honest, but it shows the client your team wasn't clear, and replies may still disagree."},
+        {"rank": 3, "rating": "ineffective", "text": "Send the notes without the deadline, and let people raise it if they think it's missing.", "why": "The most important point of the meeting goes missing, and nobody may notice until it's late."},
+        {"rank": 4, "rating": "counterproductive", "text": "Put in the date that came up last, which is probably the one people settled on.", "why": "A guess written into the notes becomes the official deadline, and may be the wrong one."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "connection-dropping",
+      "competency": "Communication",
+      "setting": "Accountancy firm",
+      "level": "moderate",
+      "values": ["communication", "customer", "honesty"],
+      "text": "On a video call with a client, your internet keeps cutting out. You've just missed most of a question they asked you.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Tell them your connection dropped and ask them to repeat the question.", "why": "It's honest and quick, and you can then answer what they actually asked."},
+        {"rank": 2, "rating": "fairly effective", "text": "Answer the part you heard, and say you'll follow up by email on anything you missed.", "why": "Better than guessing, but the client may have to wait for an answer they wanted now."},
+        {"rank": 3, "rating": "ineffective", "text": "Message a colleague on the call to ask what the client said, and answer once they reply.", "why": "It leaves the client waiting in silence, and your colleague may have missed part of it too."},
+        {"rank": 4, "rating": "counterproductive", "text": "Give a general answer that covers what they probably asked, so the call keeps moving.", "why": "If you've guessed wrong, the client gets an answer to the wrong question and may act on it."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "first-team-update",
+      "competency": "Communication",
+      "setting": "Engineering firm",
+      "level": "moderate",
+      "values": ["communication", "courage"],
+      "text": "You've been asked to give a two-minute update on your project at tomorrow's team meeting. Senior engineers will be there, and you're nervous about speaking.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Plan three main points, practise them out loud, and keep short notes to glance at.", "why": "Preparing the key points makes you clearer and calmer, and notes stop you losing your place."},
+        {"rank": 2, "rating": "fairly effective", "text": "Write the whole update out word for word and read it from the page.", "why": "You won't forget anything, but reading aloud is harder to follow and makes questions harder."},
+        {"rank": 3, "rating": "ineffective", "text": "Ask your manager if you could send a written update this time instead.", "why": "It avoids the nerves for now, but you miss the chance to practise a skill you'll need."},
+        {"rank": 4, "rating": "counterproductive", "text": "Rely on knowing the project well, and keep tonight free so you go in feeling fresh.", "why": "It sounds relaxed, but without a plan, nerves can make you ramble or freeze in front of senior people."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "repair-guarantee",
+      "competency": "Customer focus",
+      "setting": "Housing association",
+      "level": "hard",
+      "values": ["customer", "honesty", "communication"],
+      "text": "A tenant calls asking you to promise their repair will be done this week. It's booked for Thursday, but the contractor often reschedules.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Tell them it's booked for Thursday, that it can sometimes move, and that they'll hear from you straight away if it does.", "why": "They get the real date and an honest picture, plus a promise you can keep."},
+        {"rank": 2, "rating": "fairly effective", "text": "Tell them it's booked for Thursday, and give them the number to call if nobody turns up.", "why": "Honest about the date, but it doesn't warn them it may move, so a change could still catch them out."},
+        {"rank": 3, "rating": "ineffective", "text": "Say you can't promise anything about when the contractor will come.", "why": "True, but the tenant leaves without the date you could have given them."},
+        {"rank": 4, "rating": "counterproductive", "text": "Promise them it will definitely be done on Thursday, to put their mind at rest.", "why": "If the contractor reschedules, the tenant has been given a promise that's broken."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "complaint-about-colleague",
+      "competency": "Customer focus",
+      "setting": "Bank",
+      "level": "moderate",
+      "values": ["customer", "ownership", "respect"],
+      "text": "A client phones to complain that one of your colleagues was rude to them on a call yesterday. They want you to sort it out.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Listen, apologise for how the call felt, log the complaint, and tell them what happens next.", "why": "The client feels heard and knows what will happen, and the complaint is handled fairly."},
+        {"rank": 2, "rating": "fairly effective", "text": "Apologise, and put them through to your manager, who deals with complaints about the team.", "why": "The right person may handle it, but the client has to explain it all again."},
+        {"rank": 3, "rating": "ineffective", "text": "Explain that your colleague has been under a lot of pressure this week, and ask them to give it another chance.", "why": "It sounds like an excuse, and nothing is done about the complaint itself."},
+        {"rank": 4, "rating": "counterproductive", "text": "Agree with them that your colleague can be quite abrupt with people on the phone.", "why": "Criticising a colleague to a client is unprofessional and makes the firm look worse."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "meeting-moved-prayers",
+      "competency": "Inclusion",
+      "setting": "Civil Service department",
+      "level": "hard",
+      "values": ["respect", "courage", "teamwork"],
+      "text": "Your team's weekly meeting is moving to 1pm on Fridays. A colleague tells you quietly that this clashes with Friday prayers, but they don't want to make a fuss.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Tell them a change like this is usually easy to make, and offer to raise it with the organiser if they'd like you to.", "why": "They stay in control of what's shared, and they know you'll back them if they want help."},
+        {"rank": 2, "rating": "fairly effective", "text": "Suggest to the organiser that another time might suit more people, without saying who or why.", "why": "It may well fix it and keeps their reason private, but you've acted without asking them first."},
+        {"rank": 3, "rating": "ineffective", "text": "Tell them they can catch up from the meeting notes each week.", "why": "It leaves them out of every meeting when a simple change could include them."},
+        {"rank": 4, "rating": "counterproductive", "text": "Raise it at the next team meeting, explaining that the time clashes with their prayers.", "why": "You'd be sharing their religion with the team without asking, which they clearly didn't want."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "always-takes-notes",
+      "competency": "Inclusion",
+      "setting": "Law firm",
+      "level": "moderate",
+      "values": ["respect", "courage", "teamwork"],
+      "text": "In your project team's meetings, the same colleague, the only woman in the team, is always asked to take the notes. It isn't part of her role.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Suggest the team takes turns writing the notes, and offer to go first.", "why": "It fixes the unfair pattern for everyone without singling her out."},
+        {"rank": 2, "rating": "fairly effective", "text": "Offer to take the notes yourself at the next meeting.", "why": "It helps for one meeting, but the pattern is likely to come back."},
+        {"rank": 3, "rating": "ineffective", "text": "Tell her privately that you've noticed it and think it's unfair.", "why": "It may make her feel less alone, but nothing changes in the meetings."},
+        {"rank": 4, "rating": "counterproductive", "text": "Make a light-hearted comment in the meeting about her being the team's secretary.", "why": "A joke draws attention to her and can make the situation more uncomfortable."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "meetings-no-agenda",
+      "competency": "Initiative",
+      "setting": "Tech company",
+      "level": "hard",
+      "values": ["initiative", "communication", "respect"],
+      "text": "Your team's weekly meeting often overruns by half an hour because there's no agenda. Your manager runs the meeting, and you're the newest person in the team.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Ask your manager after the meeting if an agenda would help, and offer to write one.", "why": "You suggest the fix to the person who runs the meeting, and offer to do the work."},
+        {"rank": 2, "rating": "fairly effective", "text": "Say at the end of the next meeting that an agenda might help, and see if anyone picks it up.", "why": "A fair idea, but it's easy for everyone to agree and for nobody to act on it."},
+        {"rank": 3, "rating": "ineffective", "text": "Prepare your own points before each meeting, so at least your part is quick.", "why": "Your part gets shorter, but the meeting still overruns."},
+        {"rank": 4, "rating": "ineffective", "text": "Write an agenda and send it to the whole team before the next meeting, without checking first.", "why": "Well meant, but it oversteps your manager, who runs the meeting and may have their own plans."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "old-address-template",
+      "competency": "Initiative",
+      "setting": "Law firm",
+      "level": "moderate",
+      "values": ["initiative", "ownership"],
+      "text": "You notice the firm's standard client letter still shows the office address from before the move last year.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Tell the person who looks after the templates, and fix the address in your letters for now.", "why": "The template gets fixed properly, and your letters are right in the meantime."},
+        {"rank": 2, "rating": "fairly effective", "text": "Post in the team chat so everyone knows to correct the address by hand for now.", "why": "It stops more wrong letters going out, but the template itself still needs fixing."},
+        {"rank": 3, "rating": "ineffective", "text": "Correct the address in your own letters, and leave the template for whoever owns it to spot.", "why": "Your letters are right, but everyone else's still go out wrong."},
+        {"rank": 4, "rating": "counterproductive", "text": "Use the letter unchanged, and let any returned post show the owner it needs fixing.", "why": "Clients get the wrong address in the meantime, and some post may be lost."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "praise-for-colleagues-work",
+      "competency": "Integrity",
+      "setting": "Energy company",
+      "level": "hard",
+      "values": ["honesty", "teamwork", "respect"],
+      "text": "In a team meeting, your manager praises you for a spreadsheet that a colleague mostly built. You only added the final charts.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Thank them, and say that your colleague built most of it.", "why": "Honest, and it gives credit where it's due in front of the people who heard the praise."},
+        {"rank": 2, "rating": "fairly effective", "text": "Tell your manager privately after the meeting that your colleague did most of the work.", "why": "Honest, but the rest of the team still think the work was yours."},
+        {"rank": 3, "rating": "ineffective", "text": "Thank your colleague afterwards and tell them you'll make sure they get credit next time.", "why": "It's kind, but the wrong person still has the credit for this work."},
+        {"rank": 4, "rating": "counterproductive", "text": "Accept the praise, then mention your colleague's part if anyone asks about the spreadsheet.", "why": "Taking credit for someone else's work is dishonest and unfair on your colleague."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "training-record-module",
+      "competency": "Integrity",
+      "setting": "Insurance company",
+      "level": "hard",
+      "values": ["honesty", "ownership"],
+      "text": "Your training record is due today, and it asks you to confirm you've completed every module. You realise you skipped one weeks ago. It takes about half an hour.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Do the missed module now, then sign the record.", "why": "Honest and simple: there's time today to finish it before you confirm."},
+        {"rank": 2, "rating": "effective", "text": "Tell your manager you missed it, and ask whether to send the record now or after you've done it.", "why": "Also honest, but it needs a decision you could have made yourself with time to spare."},
+        {"rank": 3, "rating": "ineffective", "text": "Send the record with that box left unticked, without any explanation.", "why": "Not dishonest, but nobody knows why, and the module still isn't done."},
+        {"rank": 4, "rating": "counterproductive", "text": "Tick the box, and do the module over the next few days before anyone checks.", "why": "Confirming something that isn't true is dishonest, even if you plan to fix it later."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "emails-too-long",
+      "competency": "Learning from feedback",
+      "setting": "Accountancy firm",
+      "level": "moderate",
+      "values": ["learning", "communication"],
+      "text": "Your manager tells you a client has said your emails are too long and hard to follow.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Ask your manager for an example, and agree what a good email to this client looks like.", "why": "You understand exactly what to change, and you can check you've got it right."},
+        {"rank": 2, "rating": "fairly effective", "text": "Make your next emails to the client much shorter, and see if they say anything.", "why": "A good start, but you may cut the wrong things without knowing what they found hard."},
+        {"rank": 3, "rating": "ineffective", "text": "Ask a colleague to send your emails to that client for a while.", "why": "The client is happier for now, but you don't improve, and your colleague does your work."},
+        {"rank": 4, "rating": "counterproductive", "text": "Tell your manager the client's questions needed long answers, and keep writing the same way.", "why": "Defending yourself and not changing makes the same complaint more likely."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "portfolio-reflection",
+      "competency": "Learning from feedback",
+      "setting": "Apprenticeship",
+      "level": "hard",
+      "values": ["learning", "ownership"],
+      "text": "Your apprenticeship coach says your portfolio needs more reflection on what you learned, not just what you did. You're not sure what they mean by reflection.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Ask your coach for an example of what they look for, then redo one piece and check it with them.", "why": "You find out exactly what's wanted before you rewrite everything."},
+        {"rank": 2, "rating": "fairly effective", "text": "Read guidance on reflective writing online, then rework one piece before your next session.", "why": "Sensible, but you might still miss what your coach in particular is looking for."},
+        {"rank": 3, "rating": "ineffective", "text": "Add a sentence about what you learned to the end of each piece.", "why": "It looks like a change but probably isn't the depth your coach means."},
+        {"rank": 4, "rating": "counterproductive", "text": "Borrow the reflection sections from another apprentice's portfolio, and change the details to match your own work.", "why": "Copying someone else's reflection is dishonest and teaches you nothing."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "when-you-get-a-chance",
+      "competency": "Prioritising",
+      "setting": "Council office",
+      "level": "moderate",
+      "values": ["communication", "ownership"],
+      "text": "Your manager asks for some figures \"when you get a chance\". You're in the middle of a report that's due tomorrow.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Ask your manager when they need the figures, then plan both pieces of work around that.", "why": "One quick question tells you which to do first, so neither deadline is missed."},
+        {"rank": 2, "rating": "fairly effective", "text": "Finish your report today, then do the figures first thing tomorrow.", "why": "Reasonable, but if the figures were needed today, your manager is let down."},
+        {"rank": 3, "rating": "ineffective", "text": "Stop the report and do the figures straight away, just to be safe.", "why": "The figures may not be urgent, and it puts tomorrow's report at risk."},
+        {"rank": 4, "rating": "counterproductive", "text": "Add the figures to the end of your list, to do once the rest of this week's work is done.", "why": "Your manager could be waiting days for something they needed sooner."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cover-phones-deadline",
+      "competency": "Prioritising",
+      "setting": "Law firm",
+      "level": "hard",
+      "values": ["teamwork", "communication", "ownership"],
+      "text": "At 11am a colleague has to leave for a family emergency and asks you to cover the team phone for an hour. Nobody else is in. You're due to send a client a bundle of documents at noon.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Agree, tell your manager the bundle may be a little late, and work on it between calls.", "why": "The phone is covered, and your manager can decide what to tell the client."},
+        {"rank": 2, "rating": "fairly effective", "text": "Agree, and email the client yourself to ask whether the bundle could arrive an hour later.", "why": "Both jobs are handled, but your manager may want to know, or decide, before the client is asked."},
+        {"rank": 3, "rating": "ineffective", "text": "Ask your colleague to switch the phone to voicemail for the hour.", "why": "Callers may need a person, and your colleague leaves worrying about it."},
+        {"rank": 4, "rating": "counterproductive", "text": "Say you can't help, so you can send the bundle on time.", "why": "Your colleague is left stuck in an emergency, and the phone goes unanswered."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "covered-in-corrections",
+      "competency": "Resilience",
+      "setting": "Law firm",
+      "level": "moderate",
+      "values": ["learning", "adaptability"],
+      "text": "Your first piece of client work comes back from a senior lawyer covered in corrections. A colleague says that's normal, but you feel you're not good enough.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Go through the corrections, note which come up most, and ask to talk them through.", "why": "You learn from the feedback and turn a knock into a plan."},
+        {"rank": 2, "rating": "fairly effective", "text": "Make all the corrections, and move on to your next piece of work.", "why": "The work gets fixed, but you might repeat the same mistakes next time."},
+        {"rank": 3, "rating": "ineffective", "text": "Stay late every night this week, redoing your older pieces of work to make them perfect.", "why": "It wears you out without telling you what actually needs to improve."},
+        {"rank": 4, "rating": "counterproductive", "text": "Ask your manager to move you off client work until you're more confident.", "why": "Avoiding the work stops you building the confidence you're missing."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "no-permanent-role",
+      "competency": "Resilience",
+      "setting": "Engineering firm",
+      "level": "hard",
+      "values": ["learning", "adaptability", "ownership"],
+      "text": "You applied for a permanent job at the end of your apprenticeship and were told you weren't chosen this time. Your apprenticeship runs for four more months.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Ask for feedback, then agree with your manager what to work on in the next four months.", "why": "You learn why, and you use the time to become a stronger candidate here or elsewhere."},
+        {"rank": 2, "rating": "fairly effective", "text": "Start applying to other employers, while keeping up your work for the next four months.", "why": "Sensible planning, but without feedback you may make the same mistakes in new applications."},
+        {"rank": 3, "rating": "ineffective", "text": "Tell your team how disappointed you are, and ask them why they think you weren't chosen.", "why": "Your team may not know, and it can make things awkward for everyone."},
+        {"rank": 4, "rating": "counterproductive", "text": "Do the minimum for the last four months, as there's no job here at the end of it.", "why": "Your references and reputation depend on how you finish, wherever you go next."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "screen-on-train",
+      "competency": "Safety and security",
+      "setting": "Bank",
+      "level": "moderate",
+      "values": ["safety", "ownership"],
+      "text": "You're working on a client's financial report on your laptop on the train. You notice the person next to you seems to be reading your screen.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Close the report and do work that isn't confidential until you're off the train.", "why": "Client information stays private, and you can still get other work done."},
+        {"rank": 2, "rating": "fairly effective", "text": "Tilt the screen away from them and carry on working on the report.", "why": "Better than nothing, but other people nearby may still see it."},
+        {"rank": 3, "rating": "ineffective", "text": "Politely ask them to stop looking at your screen, then keep going.", "why": "They may stop, but the report is still on show to anyone nearby."},
+        {"rank": 4, "rating": "counterproductive", "text": "Make the text smaller so it's harder to read, and finish the report before your stop.", "why": "Small text is still readable, and you keep confidential data on show."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "helpdesk-call-code",
+      "competency": "Safety and security",
+      "setting": "Tech company",
+      "level": "hard",
+      "values": ["safety", "courage"],
+      "text": "Someone calls saying they're from the IT helpdesk and need your login code to fix a problem on your account. They know your name and your manager's name.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Refuse, end the call, and report it to IT security using the number on the intranet.", "why": "Real IT staff never need your code, and reporting it helps protect your colleagues."},
+        {"rank": 2, "rating": "fairly effective", "text": "Refuse, and ask them to email you from their work address about the problem.", "why": "You keep your code safe, but emails can be faked too, and the call isn't reported."},
+        {"rank": 3, "rating": "ineffective", "text": "Say you'll call them back, then ring the number they give you.", "why": "A scammer can give you their own number, so it proves nothing."},
+        {"rank": 4, "rating": "counterproductive", "text": "Ask them something only IT would know, like your desk number, then give the code if they're right.", "why": "Scammers can find details like that, and the code should never be given to anyone."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "tasks-marked-done",
+      "competency": "Teamwork",
+      "setting": "Insurance company",
+      "level": "moderate",
+      "values": ["teamwork", "communication", "respect"],
+      "text": "Your team tracks client tasks on a shared board. A colleague often marks tasks as done before they're finished, and you've twice had to explain delays to clients.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Talk to your colleague privately about the client delays, and agree when a task counts as done.", "why": "You deal with it directly and kindly, and agreeing a rule stops it happening again."},
+        {"rank": 2, "rating": "fairly effective", "text": "Tell your manager what's been happening, with the two examples.", "why": "It may get sorted, but your colleague hasn't had the chance to fix it first."},
+        {"rank": 3, "rating": "ineffective", "text": "Check every task they mark as done before telling a client it's finished.", "why": "Clients are protected, but you take on extra work and the problem doesn't go away."},
+        {"rank": 4, "rating": "counterproductive", "text": "Add a comment on each of their tasks on the board, pointing out which parts are still unfinished.", "why": "Calling them out where everyone can see is embarrassing and damages the team."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "teammate-overloaded",
+      "competency": "Teamwork",
+      "setting": "Consulting firm",
+      "level": "hard",
+      "values": ["teamwork", "initiative", "communication"],
+      "text": "A teammate is clearly overloaded and has a deadline tomorrow. You have a few spare hours today, but nobody has asked you to help.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Offer to take a part you can do, and let your manager know you're helping.", "why": "Your teammate gets help today, and your manager knows where your time is going."},
+        {"rank": 2, "rating": "fairly effective", "text": "Tell your manager you have time, and ask whether you should help your teammate.", "why": "It's thoughtful, but waiting for an answer costs time your teammate doesn't have."},
+        {"rank": 3, "rating": "ineffective", "text": "Offer to stay late tonight and do the whole piece for them.", "why": "Kind, but you may not know the work well enough, and it can undermine your teammate."},
+        {"rank": 4, "rating": "counterproductive", "text": "Mention at the team stand-up that your teammate seems to be struggling.", "why": "Saying it in front of everyone can embarrass them, and it doesn't offer any help."}
+      ],
+      "checked": true,
+      "added": "2026-12-08"
+    },
+    {
+      "id": "waiting-on-data",
+      "competency": "Teamwork",
+      "setting": "Data team",
+      "level": "moderate",
+      "values": ["teamwork", "communication", "initiative"],
+      "text": "Your team has split up a piece of analysis. Halfway through, you realise your part needs data a teammate won't finish until the day before the deadline.",
+      "options": [
+        {"rank": 1, "rating": "effective", "text": "Tell your teammate now, and agree which parts of their data could come to you early.", "why": "Raising it early gives you both time to change the order and meet the deadline."},
+        {"rank": 2, "rating": "fairly effective", "text": "Raise it with the whole team at the next stand-up, so the plan can be changed together.", "why": "It will get sorted, but waiting for the stand-up loses time you could have used."},
+        {"rank": 3, "rating": "ineffective", "text": "Plan to work late the day before the deadline to fit your part in.", "why": "It puts the whole analysis at risk if anything goes wrong on that last day."},
+        {"rank": 4, "rating": "counterproductive", "text": "Ask your manager to move the deadline, without mentioning it to your teammate.", "why": "Going over your teammate's head damages trust, and moving the deadline may not be needed."}
       ],
       "checked": true,
       "added": "2026-12-08"
