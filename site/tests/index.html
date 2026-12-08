@@ -126,6 +126,20 @@
   .focus{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:14px;color:var(--muted)}
   .focus select{font:600 14px var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 12px}
   .focus .btn{padding:10px 16px;font-size:14px}
+  /* Your mistakes: saved wrong answers on this device, with the way back to them */
+  .mine{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2) var(--s-3);flex-wrap:wrap;margin-top:var(--s-3);padding:12px 14px 12px 16px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--wrong);border-radius:0 var(--r-md) var(--r-md) 0}
+  .mine p{font-size:14px;color:var(--muted);line-height:1.5;flex:1 1 240px;text-wrap:pretty}
+  .mine p b{color:var(--ink)}
+  .mine .btn{padding:10px 16px;font-size:14px}
+  .step{font-size:13px;font-weight:700;color:var(--pink-ink);margin-bottom:var(--s-1)}
+  .saved{font-size:14px;color:var(--muted);margin-top:var(--s-1)}
+  .saved a{font-weight:600}
+  /* Pie chart (budget split) */
+  .pie{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--s-3);align-items:center;margin-top:var(--s-3)}
+  .pie svg{width:150px;height:150px}
+  .pie .key{flex-direction:column;gap:4px;margin:0}
+  .pie text{font:700 11px var(--f-body);fill:var(--muted)}
+  .pie .big{font-size:15px;fill:var(--ink)}
   .used{margin-top:var(--s-3);font-size:14px;color:var(--muted)}
   .used a{font-weight:600}
   .next{margin-top:var(--s-4);color:var(--muted);font-size:15px}
@@ -312,11 +326,25 @@
   const NUM_MODES = {
     demo: { name: 'Demo', n: 3, feedback: 'steps', blurb: '3 questions with a step-by-step walkthrough' },
     practice: { name: 'Practice', n: 8, feedback: 'why', blurb: '8 questions, untimed, working shown after each' },
-    standard: { name: 'Timed test', n: 16, mins: 18, real: 20, feedback: 'end', multi: .85, blurb: '16 questions in 18 minutes, mostly multi-step' },
-    quick: { name: 'Quick-fire', n: 37, mins: 11, real: 12, feedback: 'end', tfc: true, blurb: '37 true / false / cannot say statements in 11 minutes' },
+    standard: { name: 'Timed test', n: 16, mins: 18, real: 20, feedback: 'end', multi: .85, blurb: '16 questions in 18 minutes, mostly multi-step', hard: { mins: 17 } },
+    quick: { name: 'Quick-fire', n: 37, mins: 11, real: 12, feedback: 'end', tfc: true, blurb: '37 true / false / cannot say statements in 11 minutes', hard: { mins: 10 } },
     // Cappfinity-style: untimed, but time per question counts. Target is about 10% under the SHL-style 75 s a question.
-    typed: { name: 'Type your answer', n: 12, typed: true, pace: 68, feedback: 'end', multi: .85, blurb: '12 questions with no options to pick from. Untimed, but your pace counts' },
+    typed: { name: 'Type your answer', n: 12, typed: true, pace: 68, feedback: 'end', multi: .85, blurb: '12 questions with no options to pick from. Untimed, but your pace counts', hard: { pace: 62 } },
   };
+  /* Level (saved on the device). Hard: awkward figures, wrong answers closer to the right one, a little
+     less time, and mostly the situations whose two best responses are hard to tell apart. The demo is
+     always moderate: it teaches the method. */
+  const LEVELS = [['moderate', 'Moderate'], ['hard', 'Hard']];
+  const getLevel = () => { try { return localStorage.getItem('bt-level') === 'hard' ? 'hard' : 'moderate'; } catch (e) { return 'moderate'; } };
+  const setLevel = v => { try { localStorage.setItem('bt-level', v); } catch (e) {} };
+  const levelFor = mode => mode === 'demo' ? 'moderate' : getLevel();
+  // The mode as it runs at a level: Hard swaps in its tighter time or pace, and says so in the blurb.
+  function modeDef(mode, lv) {
+    const M = NUM_MODES[mode]; if (!M || lv !== 'hard' || !M.hard) return M;
+    const H = { ...M, ...M.hard };
+    if (M.hard.mins) H.blurb = M.blurb.replace(`${M.mins} minutes`, `${M.hard.mins} minutes`);
+    return H;
+  }
   // Extra time, as an employer would agree it: applies to every timer and to the typed-answer target pace.
   const EXTRA = [[0, 'None'], [.25, '25% more'], [.5, '50% more'], [1, 'Double time']];
   const getExtra = () => { try { const v = +localStorage.getItem('bt-extra'); return EXTRA.some(([x]) => x === v) ? v : 0; } catch (e) { return 0; } };
@@ -336,21 +364,63 @@
   /* ---------- History (this device only) ---------- */
   const hist = { get(k) { try { return JSON.parse(localStorage.getItem('bt-hist') || '{}')[k] || []; } catch (e) { return []; } },
     add(k, r) { try { const h = JSON.parse(localStorage.getItem('bt-hist') || '{}'); (h[k] = h[k] || []).unshift(r); h[k] = h[k].slice(0, 5); localStorage.setItem('bt-hist', JSON.stringify(h)); } catch (e) {} } };
-  const lastText = k => { const h = hist.get(k)[0]; return h ? `Last time: ${h.score}` : ''; };
+  const lastText = k => { const h = hist.get(k)[0]; return h ? `Last time: ${h.score}${h.level === 'hard' ? ' (Hard)' : ''}` : ''; };
+
+  /* ---------- Your mistakes (this device only) ----------
+     Every wrong answer outside the demo is kept, newest first, up to 60 per test. A numerical one keeps
+     the whole question as it was shown (its numbers are random, so it can't be made again); a
+     situational judgement one keeps the scenario's id. Retrying it right takes it off the list. */
+  const MK = 'bt-mistakes', MAXM = 60;
+  const mistakes = {
+    all() { try { const m = JSON.parse(localStorage.getItem(MK) || '{}'); return { num: m.num || [], sjt: m.sjt || [] }; } catch (e) { return { num: [], sjt: [] }; } },
+    save(m) { try { localStorage.setItem(MK, JSON.stringify(m)); } catch (e) {} },
+    get(t) { const l = this.all()[t]; return t === 'sjt' && sjt.length ? l.filter(e => byId(e.id)) : l; },
+    add(t, e) { const m = this.all(); m[t] = [e, ...m[t].filter(x => x.id !== e.id)].slice(0, MAXM); this.save(m); },
+    remove(t, id) { const m = this.all(); m[t] = m[t].filter(x => x.id !== id); this.save(m); },
+    missed(t, id) { const m = this.all(), e = m[t].find(x => x.id === id); if (e) { e.tries = (e.tries || 0) + 1; e.at = Date.now(); this.save(m); } },
+  };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  // What a numerical mistake keeps: enough to show the question again exactly as it was.
+  const numMistake = (data, q, opts, r, mode, lv) => ({ id: newId(), at: Date.now(), level: lv, mode, fam: q.fam, label: q.label, data, text: q.text,
+    opts: opts.map(o => ({ s: o.s, ok: !!o.ok, m: o.m || null })), why: q.why, yours: r.yours, mis: r.mis || null, tries: 0 });
+  // The types (or skills) that come up most in a list of mistakes, e.g. "Reverse percentages (4)".
+  function mostOften(list, nameOf, k = 3) {
+    const c = {}; list.forEach(e => { const l = nameOf(e); if (l) c[l] = (c[l] || 0) + 1; });
+    return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, k);
+  }
+  function mineRow(test) {
+    const list = mistakes.get(test); if (!list.length) return '';
+    const top = mostOften(list, e => test === 'num' ? e.label : byId(e.id).competency).map(([l, n]) => `${esc(l)} (${n})`).join(', ');
+    return `<div class="mine" id="mine-${test}"><p><b>Your mistakes: ${list.length}</b>, saved on this device. Most often: ${top}.</p><a class="btn btn-ghost" href="#t/${test === 'num' ? 'numerical' : 'sjt'}/retry">Retry your mistakes</a></div>`;
+  }
 
   /* ---------- Exhibits ---------- */
   const SER = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
+  // How a column is shown, for the layouts that say (colFmt in numerical.js).
+  const CF = { pct: v => v + '%', gbp: v => F.gbp(v, Number.isInteger(v) ? 0 : 2), gbp2: v => F.gbp(v, 2), num: v => F.num(v, Number.isInteger(v) ? 0 : 1) };
   function exhibit(d) {
-    const head = `<tr><th>${d.kind === 'visitors' ? 'Month' : ''}</th>${d.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
-    const val = (v, c) => d.kind === 'offices' && c === 1 ? F.num(v) : d.kind === 'prices' && c === 1 ? v + '%' : d.kind === 'travel' ? F.num(v) : v;
-    const body = d.kind === 'visitors'
-      ? `<tr><td>Visitors</td>${d.rows[0].v.map(v => `<td>${v}</td>`).join('')}</tr>`
-      : d.rows.map(r => `<tr><td>${esc(r.name)}</td>${r.v.map((v, c) => `<td>${val(v, c)}</td>`).join('')}</tr>`).join('');
+    const head = `<tr><th>${d.kind === 'visitors' ? 'Month' : d.kind === 'costs' ? 'Year' : ''}</th>${d.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
+    const val = (v, c) => d.colFmt ? CF[d.colFmt[c]](v) : d.kind === 'offices' && c === 1 ? F.num(v) : d.kind === 'prices' && c === 1 ? v + '%' : d.kind === 'travel' ? F.num(v) : v;
+    const body = d.rows.map(r => `<tr><td>${esc(r.name)}</td>${r.v.map((v, c) => `<td>${val(v, c)}</td>`).join('')}</tr>`).join('');
     let extra = '';
     if (d.kind === 'travel') extra = `<p class="rates num">Exchange rates: £1 = €${d.rates.eur} &nbsp;·&nbsp; £1 = $${d.rates.usd}</p>`;
-    if (d.chart === 'bars') extra = bars(d);
-    if (d.chart === 'line') extra = line(d);
+    if (d.kind === 'budget') extra = `<p class="rates num">Total budget: this year £${F.num(d.totals[0])}k &nbsp;·&nbsp; next year £${F.num(d.totals[1])}k</p>`;
+    if (d.kind === 'staffing') extra = `<p class="rates">Overtime is paid at ${d.ot} times the hourly rate.</p>`;
+    if (d.chart === 'bars') extra += bars(d);
+    if (d.chart === 'line') extra += line(d);
+    if (d.chart === 'pie') extra += pie(d);
     return `<div class="ex"><h3>${esc(d.title)}</h3><div class="tw"><table>${head}${body}</table></div>${extra}</div>`;
+  }
+  // A ring of this year's split, with the total in the middle. The table has the same figures.
+  function pie(d) {
+    const cx = 75, cy = 75, R1 = 70, R0 = 44, P = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+    let a = -Math.PI / 2;
+    const arcs = d.rows.map((r, j) => { const b = a + r.v[0] / 100 * 2 * Math.PI, big = r.v[0] > 50 ? 1 : 0;
+      const p = `M${P(R1, a)}A${R1} ${R1} 0 ${big} 1 ${P(R1, b)}L${P(R0, b)}A${R0} ${R0} 0 ${big} 0 ${P(R0, a)}Z`; a = b;
+      return `<path d="${p}" fill="${SER[j]}" stroke="var(--surface)" stroke-width="2"><title>${esc(r.name)}: ${r.v[0]}%</title></path>`; }).join('');
+    return `<div class="pie"><svg viewBox="0 0 150 150" role="img" aria-label="Pie chart of this year's split, the same figures as the table">${arcs}
+      <text x="75" y="70" text-anchor="middle">This year</text><text class="big" x="75" y="88" text-anchor="middle">£${F.num(d.totals[0])}k</text></svg>
+      <p class="key">${d.rows.map((r, j) => `<span><i style="background:${SER[j]}"></i>${esc(r.name)} ${r.v[0]}%</span>`).join('')}</p></div>`;
   }
   function bars(d) {
     const W = 520, H = 210, x0 = 34, y0 = 178, h = 150, max = Math.ceil(Math.max(...d.rows.flatMap(r => r.v)) / 50) * 50;
@@ -404,8 +474,8 @@
     stop(); hubHead.hidden = false; footer.hidden = false; document.title = 'Online test practice: numerical, situational judgement and games | BreakIn';
     const famOpts = [...new Set(N.FAMS.map(f => N.FAM[f].label))].map(l => `<option value="${esc(N.FAMS.find(f => N.FAM[f].label === l))}">${esc(l)}</option>`).join('');
     const sjtReady = sjt.length >= 8;
-    const x = getExtra();
-    const modeLink = (test, m, def, main) => `<a class="mode${main ? ' main' : ''}" href="#t/${test}/${m}" data-test="${test}" data-m="${m}"><div><b>${def.name}</b><span>${blurbFor(def, x)}</span></div><em>${esc(lastText(test + '-' + m))}</em></a>`;
+    const x = getExtra(), lv = getLevel();
+    const modeLink = (test, m, def, main) => `<a class="mode${main ? ' main' : ''}" href="#t/${test}/${m}" data-test="${test}" data-m="${m}"><div><b>${def.name}</b><span>${blurbFor(test === 'numerical' ? modeDef(m, levelFor(m)) : def, x)}</span></div><em>${esc(lastText(test + '-' + m))}</em></a>`;
     const gameLink = (href, name, blurb, main) => `<a class="mode${main ? ' main' : ''}" href="../practice/${href}"><div><b>${name}</b><span>${blurb}</span></div><em></em></a>`;
     main.innerHTML = `<section class="wrap blk" aria-labelledby="tests-h">
       <h2 id="tests-h">Choose a test</h2>
@@ -413,17 +483,20 @@
       <div class="adj">
         <div class="focus"><label for="extra">Extra time:</label><select id="extra">${EXTRA.map(([v, l]) => `<option value="${v}"${v === x ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
         <p>If you get extra time in exams, for example for dyslexia or ADHD, ask the employer for it in their online tests too. Employers have to make reasonable adjustments for disabled applicants, and extra time is a common one. Set it here and every timer uses it.</p>
+        <div class="focus"><label for="level">Level:</label><select id="level">${LEVELS.map(([v, l]) => `<option value="${v}"${v === lv ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+        <p>Hard has awkward numbers, wrong answers closer to the right one, a little less time, and situations where the two best responses are hard to tell apart. Many real tests get harder each time you answer correctly, so finish your practice on Hard. The demo always stays on Moderate.</p>
       </div>
       <ul class="tests">
         <li class="trow" id="numerical">
           <div>
             <h3>Numerical reasoning</h3>
-            <p class="what">Tables and charts of business data, with questions on percentages, ratios, averages, currency, discounts and budgets. You can use a calculator.</p>
+            <p class="what">Tables, bar, line and pie charts of business data: sales, budgets, pay and overtime, prices, surveys and costs over time. Questions on percentages, ratios, averages, revenue, currency and discounts. You can use a calculator.</p>
             <dl class="real">
               <dt>What the real test looks like</dt>
               <dd>The SHL version is 16 questions in 20 minutes, with five answers to choose from, and most questions take three or more steps. KPMG's apprentice test is 36 minutes of numerical and logical questions. Aon's version gives you about 37 true, false or cannot say statements in 12 minutes. Some tests, such as Cappfinity's, give no options at all: you type the answer, and how long you take counts.</dd>
             </dl>
             <div class="focus"><label for="fam">Practise one type:</label><select id="fam">${famOpts}</select><a class="btn btn-ghost" id="famgo" href="#">Practise</a></div>
+            ${mineRow('num')}
           </div>
           <div class="modes">${modeLink('numerical', 'demo', NUM_MODES.demo)}${modeLink('numerical', 'practice', NUM_MODES.practice)}${modeLink('numerical', 'standard', NUM_MODES.standard, true)}${modeLink('numerical', 'quick', NUM_MODES.quick)}${modeLink('numerical', 'typed', NUM_MODES.typed)}</div>
         </li>
@@ -437,6 +510,7 @@
             </dl>
             <p class="tip"><b>Mentor tip:</b> before your real test, read the values of the employer you're applying to, on their careers site or their <a href="../employers/">BreakIn profile</a>. Keep them in mind as you answer: the best responses usually show them.</p>
             ${sjtPreview ? '<p class="preview">Preview on this computer only: these answer keys haven\'t been checked by Kayes yet.</p>' : ''}
+            ${mineRow('sjt')}
           </div>
           <div class="modes">${modeLink('sjt', 'demo', SJT_MODES.demo)}${modeLink('sjt', 'practice', SJT_MODES.practice)}${modeLink('sjt', 'full', SJT_MODES.full, true)}${modeLink('sjt', 'rank', SJT_MODES.rank)}</div>
         </li>` : ''}
@@ -465,9 +539,10 @@
         ${sjtReady ? `<li><b>The same situation, asked twice</b><p>Real tests repeat a judgement in different words. The full test does too, and shows you where your answers didn't match.</p></li>` : ''}
       </ul>
     </section>`;
-    const ex = main.querySelector('#extra');
-    ex.onchange = () => { const v = +ex.value; setExtra(v);
-      main.querySelectorAll('.mode[data-test="numerical"]').forEach(a => a.querySelector('span').textContent = blurbFor(NUM_MODES[a.dataset.m], v)); };
+    const ex = main.querySelector('#extra'), lvSel = main.querySelector('#level');
+    const reblurb = () => main.querySelectorAll('.mode[data-test="numerical"]').forEach(a => a.querySelector('span').textContent = blurbFor(modeDef(a.dataset.m, levelFor(a.dataset.m)), getExtra()));
+    ex.onchange = () => { setExtra(+ex.value); reblurb(); };
+    lvSel.onchange = () => { setLevel(lvSel.value); reblurb(); };
     const sel = main.querySelector('#fam'), go = main.querySelector('#famgo');
     const syncGo = () => go.href = `#t/numerical/practice/${sel.value}`; sel.onchange = syncGo; syncGo();
     heroTry();
@@ -500,13 +575,16 @@
 
   /* ---------- Numerical run ---------- */
   function runNumerical(mode, fam) {
-    let M = NUM_MODES[mode]; if (!M) return hub();
+    if (mode === 'retry') return runNumRetry();
+    const lv = levelFor(mode), hard = lv === 'hard';
+    let M = modeDef(mode, lv); if (!M) return hub();
     const label = fam ? N.FAM[fam].label : null, x = M.mins || M.typed ? getExtra() : 0;
     const mins = M.mins && M.mins * (1 + x), target = M.typed && Math.round(M.pace * (1 + x));
     document.title = `Numerical reasoning ${M.name.toLowerCase()} | BreakIn`;
-    const ui = room(`Numerical reasoning · ${label || M.name}${x ? ' · ' + extraName(x) : ''}`, !!(M.mins || M.typed));
+    const ui = room(`Numerical reasoning · ${label || M.name}${hard ? ' · Hard' : ''}${x ? ' · ' + extraName(x) : ''}`, !!(M.mins || M.typed));
     // The demo always walks through three different types; everything else is a fresh random set.
-    const items = M.tfc ? N.tfcSet(M.n) : mode === 'demo' && !fam ? ['pctChange', 'reverse', 'biggestRise'].map(f => N.set(1, f)[0]) : N.set(M.n, fam, M.multi || 0);
+    // Hard leans further on multi-step questions: nearly all of a timed test, half of a practice round.
+    const items = M.tfc ? N.tfcSet(M.n, lv) : mode === 'demo' && !fam ? ['pctChange', 'reverse', 'biggestRise'].map(f => N.set(1, f)[0]) : N.set(M.n, fam, hard ? (M.multi ? .95 : .5) : M.multi || 0, lv);
     if (items.length < M.n) M = { ...M, n: items.length }; // never show a question that wasn't generated
     const res = []; let i = 0, t0 = Date.now(), finished = false, start = Date.now();
     ui.render = () => { ui.count.innerHTML = `<b>Question ${Math.min(i + 1, M.n)} of ${M.n}</b>${ui.time ? ' · ' + ui.time : ''}`; if (!M.mins && !M.typed) ui.bar.style.transform = `scaleX(${i / M.n})`; };
@@ -517,7 +595,7 @@
       const { data, q } = items[i]; t0 = Date.now(); ui.render();
       const sp = M.typed ? N.spec(q) : null;
       const opts = M.tfc ? ['True', 'False', 'Cannot say'].map(s => ({ s, ok: s === q.ans }))
-        : sp && sp.kind === 'pick' ? data.rows.map(r => ({ s: r.name, ok: r.name === q.ans })) : q.opts;
+        : sp && sp.kind === 'pick' ? (q.choices || data.rows.map(r => r.name)).map(c => ({ s: c, ok: c === q.ans })) : q.opts;
       const input = sp && sp.kind !== 'pick'
         ? `<form class="typed" id="tf" novalidate><label class="tin" id="tin">${sp.pre ? `<span aria-hidden="true">${sp.pre}</span>` : ''}<span class="sr-only">Your answer</span><input id="ta" autocomplete="off" spellcheck="false" inputmode="${sp.kind === 'ratio' || sp.signed ? 'text' : 'decimal'}" aria-describedby="th">${sp.suf ? `<span aria-hidden="true">${sp.suf}</span>` : ''}</label><button class="btn btn-primary" type="submit">Submit answer</button></form><p class="hint th" id="th" aria-live="polite">${esc(sp.hint)}</p>`
         : `<div class="opts${M.tfc ? ' tfc' : ''}${sp ? ' pick' : ''}">${opts.map((o, k) => `<button class="opt" type="button" data-k="${k}">${M.tfc ? '' : `<b>${sp ? k + 1 : L[k]}</b>`}${esc(o.s)}</button>`).join('')}</div>`;
@@ -542,15 +620,18 @@
     const rightText = q => typeof q.ans === 'string' ? q.ans : q.fmt(q.ans);
     function record(ok, yours, raw) {
       const { q } = items[i];
-      res.push({ ok, t: Date.now() - t0, fam: q.fam, label: q.label, q: q.text, yours, right: rightText(q), why: q.why, mis: ok ? null : N.typedMistake(q, raw == null ? yours : raw) });
+      res.push({ ok, t: Date.now() - t0, fam: q.fam, label: q.label, q: q.text, yours, right: rightText(q), why: q.why, mis: ok ? null : N.typedMistake(q, raw == null ? yours : raw), item: items[i] });
       i++; show();
     }
     function answer(k, opts) {
       if (finished) return;
       if (M.typed) return record(opts[k].ok, opts[k].s);
       const { q } = items[i], ok = opts[k].ok, right = opts.find(o => o.ok).s;
-      res.push({ ok, t: Date.now() - t0, fam: q.fam, label: q.label, q: q.text, yours: opts[k].s, right, why: q.why, mis: ok ? null : opts[k].m });
+      const r = { ok, t: Date.now() - t0, fam: q.fam, label: q.label, q: q.text, yours: opts[k].s, right, why: q.why, mis: ok ? null : opts[k].m, item: items[i], opts };
+      res.push(r);
       if (M.feedback === 'end') { i++; return show(); }
+      // With feedback straight away (practice), a mistake is saved straight away: leaving early keeps it.
+      if (!ok && mode !== 'demo') { mistakes.add('num', numMistake(items[i].data, q, opts, r, mode, lv)); r.saved = true; }
       const btns = ui.stage.querySelectorAll('.opt'); btns.forEach((x, j) => { x.disabled = true; if (opts[j].ok) x.classList.add('right'); }); if (!ok) btns[k].classList.add('wrong');
       const explain = M.feedback === 'steps' ? `<ol>${q.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ` ${esc(q.why)}.`;
       ui.stage.querySelector('#fb').innerHTML = `<p><span class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : `Not quite: the answer is ${esc(right)}.`}</span>${ok ? '' : mistakeText(opts[k].s, opts[k].m)}${M.feedback === 'steps' ? ' Here\'s the method:' : ''}${explain}</p>
@@ -559,20 +640,90 @@
     }
     function done() {
       if (finished) return; finished = true; stop(); main.dataset.done = 1;
-      numericalReport(mode, M, res, elapsed(), fam, { x, target });
+      // Timed and typed tests save their mistakes at the end, as a real test only shows results then.
+      if (mode !== 'demo') res.filter(r => !r.ok && !r.saved).forEach(r => {
+        const { data, q } = r.item, o = r.opts || (M.tfc ? ['True', 'False', 'Cannot say'].map(s => ({ s, ok: s === q.ans })) : q.opts);
+        mistakes.add('num', numMistake(data, q, o, r, mode, lv)); r.saved = true; });
+      numericalReport(mode, M, res, elapsed(), fam, { x, target, lv });
     }
     keys(k => { const b = ui.stage.querySelectorAll('.opt')[k]; if (b && !b.disabled) b.click(); });
     show();
   }
 
-  function numericalReport(mode, M, res, ms, fam, { x = 0, target = 0 } = {}) {
+  /* ---------- Retry your mistakes (numerical) ----------
+     Up to 10 saved mistakes, the ones missed most often first. Each comes back exactly as it was
+     (options reshuffled). Right → one like it: a fresh question of the same type at the same level.
+     Both right and it's fixed, so it leaves the list; a wrong answer at either step keeps it. */
+  const RETRY_N = 10;
+  const dateText = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  function likeOf(e) {
+    if (/^tfc-/.test(e.fam)) { const s = N.tfcSet(30, e.level).find(x => x.q.fam === e.fam); return s && { data: s.data, q: s.q, opts: ['True', 'False', 'Cannot say'].map(o => ({ s: o, ok: o === s.q.ans })) }; }
+    const [it] = N.FAM[e.fam] ? N.set(1, e.fam, 0, e.level) : []; return it && { data: it.data, q: it.q, opts: it.q.opts };
+  }
+  function runNumRetry() {
+    document.title = 'Numerical reasoning: retry your mistakes | BreakIn';
+    const ui = room('Numerical reasoning · Retry your mistakes', false);
+    const list = mistakes.get('num').slice().sort((a, b) => (b.tries || 0) - (a.tries || 0) || a.at - b.at).slice(0, RETRY_N);
+    if (!list.length) { ui.count.innerHTML = '<b>Your mistakes</b>'; ui.stage.innerHTML = `<div class="wrap rep"><div class="todo"><h3>No mistakes saved yet</h3><p>Answers you get wrong in practice or a test are saved on this device, so you can come back to them here.</p><div class="row"><a class="btn btn-light" href="#t/numerical/practice">Start practice</a><a class="btn btn-ghost" href="#">All tests</a></div></div></div>`; main.dataset.done = 1; return; }
+    const n = list.length, res = []; let i = 0, like = null;
+    ui.render = () => { ui.count.innerHTML = `<b>Mistake ${Math.min(i + 1, n)} of ${n}</b>`; ui.bar.style.transform = `scaleX(${i / n})`; };
+    function show() {
+      if (i >= n) return report();
+      const e = list[i], step = like ? 'like' : 'again', cur = like || { data: e.data, q: { text: e.text, why: e.why }, opts: shuffleArr(e.opts) };
+      const opts = cur.opts, tfc = /^tfc-/.test(e.fam); ui.render();
+      ui.stage.innerHTML = `<div class="wrap room">${exhibit(cur.data)}<div>
+        <p class="step">${step === 'again' ? `${esc(e.label)} · missed ${e.tries ? `${e.tries + 1} times, last on` : 'on'} ${dateText(e.at)}${e.level === 'hard' ? ' · Hard' : ''}` : 'Right. Now one like it, with new figures'}</p>
+        ${step === 'again' ? `<p class="hint" style="margin-bottom:8px">Last time you answered <b>${esc(e.yours)}</b>. Try it again.</p>` : ''}
+        ${tfc ? '<p class="hint" style="margin-bottom:8px">Is the statement true, false, or can\'t you tell from the data?</p>' : ''}
+        <p class="q" id="qq" tabindex="-1">${esc(cur.q.text)}</p>
+        <div class="opts${tfc ? ' tfc' : ''}">${opts.map((o, k) => `<button class="opt" type="button" data-k="${k}">${tfc ? '' : `<b>${L[k]}</b>`}${esc(o.s)}</button>`).join('')}</div>
+        <div class="fb" id="fb" aria-live="polite"></div></div></div>`;
+      ui.stage.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.k));
+      ui.stage.querySelector('#qq').focus({ preventScroll: true });
+      if (LOCAL) window.BTQA = { mode: 'retry', i, step, n, text: cur.q.text, kind: 'opts', fam: e.fam, likeFam: like && like.q.fam, opts: opts.map(o => ({ s: o.s, ok: !!o.ok })), right: opts.find(o => o.ok).s };
+      function answer(k) {
+        const ok = opts[k].ok, right = opts.find(o => o.ok).s, btns = ui.stage.querySelectorAll('.opt');
+        btns.forEach((x, j) => { x.disabled = true; if (opts[j].ok) x.classList.add('right'); }); if (!ok) btns[k].classList.add('wrong');
+        let after;
+        if (!ok) { mistakes.missed('num', e.id); res.push({ e, fixed: false, at: step }); like = null; after = 'next'; }
+        else if (step === 'again') { like = likeOf(e); if (!like) { mistakes.remove('num', e.id); res.push({ e, fixed: true }); after = 'next'; } else after = 'like'; }
+        else { mistakes.remove('num', e.id); res.push({ e, fixed: true }); like = null; after = 'next'; }
+        const verdict = ok ? (step === 'again' ? (after === 'like' ? 'Correct. One more to show it\'s fixed.' : 'Correct. That one\'s fixed.') : 'Correct. That one\'s fixed: it\'s off your list.') : `Not quite: the answer is ${esc(right)}.`;
+        ui.stage.querySelector('#fb').innerHTML = `<p><span class="verdict ${ok ? 'ok' : 'no'}">${verdict}</span>${ok ? '' : mistakeText(opts[k].s, opts[k].m) + ' It stays on your list.'} ${esc(cur.q.why)}.</p>
+          <button class="btn btn-primary" type="button" id="nx">${after === 'like' ? 'Try one like it' : i + 1 < n ? 'Next mistake' : 'See how you did'}</button>`;
+        const nx = ui.stage.querySelector('#nx'); nx.focus({ preventScroll: true });
+        nx.onclick = () => { if (after === 'next') i++; show(); };
+      }
+    }
+    function report() {
+      main.dataset.done = 1; document.getElementById('leave').textContent = 'All tests';
+      const fixed = res.filter(r => r.fixed).length, left = mistakes.get('num'), still = res.filter(r => !r.fixed);
+      const stuck = mostOften(still.map(r => r.e), e => e.label), fams = {}; still.forEach(r => fams[r.e.label] = r.e.fam);
+      document.getElementById('count').innerHTML = '<b>How you did</b>'; document.getElementById('bar').style.transform = 'scaleX(1)';
+      const pct = Math.round(fixed / n * 100);
+      ui.stage.innerHTML = `<div class="wrap rep">
+        <div class="rep-head"><div class="score" style="--p:${pct}"><span>${fixed}<small>of ${n} fixed</small></span></div>
+          <div><h2>Fixed ${fixed} of ${n}</h2><p class="lead">${fixed === n ? 'Every one right, twice: the question you missed and a new one like it.' : 'A mistake only comes off your list when you get it right and then get a new one like it right too.'}</p>
+          <p class="past">Still on your list: ${left.length}.</p></div></div>
+        <div class="todo"><h3>What to practise next</h3>
+          <p>${stuck.length ? `Still catching you out: ${stuck.map(([l, c]) => `<b>${esc(l)}</b>${c > 1 ? ` (${c})` : ''}`).join(', ')}. A round of just that type shows the working after every answer.` : left.length ? 'Keep going: there are more mistakes on your list.' : 'Your list is empty. Take a timed test on Hard to find the next ones.'}</p>
+          <div class="row">${stuck.length && !/^tfc-/.test(fams[stuck[0][0]]) ? `<a class="btn btn-light" href="#t/numerical/practice/${esc(fams[stuck[0][0]])}">Practise ${esc(stuck[0][0].toLowerCase())}</a>` : !left.length ? '<a class="btn btn-light" href="#t/numerical/standard">Take the timed test</a>' : ''}
+            ${left.length ? '<a class="btn btn-ghost" href="#t/numerical/retry" id="again">Retry your mistakes</a>' : ''}<a class="btn btn-ghost" href="#">All tests</a></div></div>
+      </div>`;
+      const again = ui.stage.querySelector('#again'); if (again) again.onclick = e => { e.preventDefault(); route(true); };
+    }
+    keys(k => { const b = ui.stage.querySelectorAll('.opt')[k]; if (b && !b.disabled) b.click(); });
+    show();
+  }
+
+  function numericalReport(mode, M, res, ms, fam, { x = 0, target = 0, lv = 'moderate' } = {}) {
     document.getElementById('leave').textContent = 'All tests';
     const ok = res.filter(r => r.ok).length, n = M.n, answered = res.length, pct = Math.round(ok / n * 100);
     const avg = answered ? Math.round(res.reduce((s, r) => s + r.t, 0) / answered / 1000) : 0, pace = M.real ? Math.round(M.real * 60 / n * (1 + x)) : null;
     const slow = M.typed ? res.filter(r => r.t > target * 1000).length : 0;
     const groups = {}; res.forEach(r => { const g = groups[r.label] = groups[r.label] || { n: 0, ok: 0, fam: r.fam }; g.n++; if (r.ok) g.ok++; });
     const weak = Object.entries(groups).filter(([, g]) => g.ok < g.n).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n)[0];
-    if (mode !== 'demo') hist.add('numerical-' + mode, { score: `${ok} of ${n}`, date: Date.now() });
+    if (mode !== 'demo') hist.add('numerical-' + mode, { score: `${ok} of ${n}`, level: lv, date: Date.now() });
     let verdict;
     if (mode === 'demo') verdict = 'You\'ve seen the method for each type. Practice is next: new questions of the same kinds, no walkthrough, and the working shown after each answer.';
     else if (M.typed && pct >= 70 && slow > n / 3) verdict = `Accurate, but ${slow} of ${n} answers took longer than the ${target} s target. In tests like this, speed is scored too: practise the slow types until the steps are quick.`;
@@ -609,10 +760,10 @@
         <div class="row"><a class="btn btn-light" href="${next.href}">${next.btn}</a>
           <a class="btn btn-ghost" href="#t/numerical/${mode}${fam ? '/' + fam : ''}" id="again">Do this again</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
       ${mode === 'demo' ? '' : rateBlock(M.typed ? 'numerical test where you type the answer' : M.tfc ? 'true / false / cannot say numerical test' : 'numerical test')}
-      ${wrongs.length ? `<div><h3>Your mistakes, worked through</h3><ul class="mist">${wrongs.map(r => `<li><p class="mq">${esc(r.q)}</p><p class="ma">You answered <b class="yours">${esc(r.yours)}</b>${r.mis ? `, which is what you get if you ${esc(r.mis)}` : ''}. The answer is <b class="corr">${esc(r.right)}</b>. ${esc(r.why)}.</p></li>`).join('')}</ul></div>` : ''}
+      ${wrongs.length ? `<div><h3>Your mistakes, worked through</h3>${mode === 'demo' ? '' : `<p class="saved">${wrongs.length === 1 ? 'It\'s' : `All ${wrongs.length} are`} saved on this device, so you can come back to ${wrongs.length === 1 ? 'it' : 'them'} later. <a href="#t/numerical/retry">Retry your mistakes</a></p>`}<ul class="mist">${wrongs.map(r => `<li><p class="mq">${esc(r.q)}</p><p class="ma">You answered <b class="yours">${esc(r.yours)}</b>${r.mis ? `, which is what you get if you ${esc(r.mis)}` : ''}. The answer is <b class="corr">${esc(r.right)}</b>. ${esc(r.why)}.</p></li>`).join('')}</ul></div>` : ''}
     </div>`;
     stage.querySelector('#again').onclick = e => { e.preventDefault(); route(true); };
-    initRate(stage, `Numerical, ${M.name.toLowerCase()}${x ? ', ' + extraName(x) : ''}: ${ok} of ${n}`);
+    initRate(stage, `Numerical, ${M.name.toLowerCase()}${lv === 'hard' ? ', hard' : ''}${x ? ', ' + extraName(x) : ''}: ${ok} of ${n}`);
   }
 
   /* ---------- "How real was it?" (accuracy standard, item 6) ----------
@@ -659,11 +810,26 @@
   const keyRank = (s, k) => s.options[k].rank;
   // One scenario from each reworded pair, so practice rounds don't repeat themselves.
   function oneOfEach(list) { const seen = new Set(); return list.filter(s => { if (!s.twin || !byId(s.twin)) return true; if (seen.has(s.twin)) return false; seen.add(s.id); return true; }); }
+  /* No repeats until you've seen them all, and the level you chose. The ids each student has had are kept
+     on the device (bt-sjt-seen): new rounds take unseen situations first, and once every one has been
+     seen the list starts again. Within that, about 7 in 10 situations are at the chosen level. */
+  const seenSJT = { get() { try { return new Set(JSON.parse(localStorage.getItem('bt-sjt-seen') || '[]')); } catch (e) { return new Set(); } },
+    add(id) { try { const s = this.get(); s.add(id); localStorage.setItem('bt-sjt-seen', JSON.stringify([...s])); } catch (e) {} },
+    clear() { try { localStorage.removeItem('bt-sjt-seen'); } catch (e) {} } };
+  function preferOrder(list) {
+    const lv = getLevel(); let seen = seenSJT.get();
+    if (list.every(x => seen.has(x.id))) { seenSJT.clear(); seen = new Set(); }
+    const mix = arr => { const at = shuffleArr(arr.filter(x => (x.level || 'moderate') === lv)), other = shuffleArr(arr.filter(x => (x.level || 'moderate') !== lv)), out = [];
+      while (at.length || other.length) out.push(at.length && (Math.random() < .7 || !other.length) ? at.shift() : other.shift()); return out; };
+    return [...mix(list.filter(x => !seen.has(x.id))), ...mix(list.filter(x => seen.has(x.id)))];
+  }
   // Full test: up to 4 reworded pairs, the first half of each early in the test and its twin late, so they're far apart.
   function fullOrder(n) {
     const pairs = [], seen = new Set();
-    for (const s of shuffleArr(sjt)) if (s.twin && byId(s.twin) && !seen.has(s.id)) { seen.add(s.id); seen.add(s.twin); pairs.push(Math.random() < .5 ? [s, byId(s.twin)] : [byId(s.twin), s]); }
-    const singlesAll = oneOfEach(shuffleArr(sjt));
+    for (const s of preferOrder(sjt)) if (s.twin && byId(s.twin) && !seen.has(s.id)) { seen.add(s.id); seen.add(s.twin); pairs.push(Math.random() < .5 ? [s, byId(s.twin)] : [byId(s.twin), s]); }
+    // Pairs whose halves are both new come first: a pair with one half already seen would repeat it.
+    const had = seenSJT.get(); pairs.sort((x, y) => x.filter(s => had.has(s.id)).length - y.filter(s => had.has(s.id)).length);
+    const singlesAll = oneOfEach(preferOrder(sjt));
     const total = Math.min(n, pairs.length * 2 + singlesAll.length), half = Math.floor(total / 2);
     const k = Math.min(4, pairs.length, half - 1, total - half - 1), chosen = pairs.slice(0, Math.max(0, k)), used = new Set(chosen.flat().map(s => s.id));
     const singles = singlesAll.filter(s => !used.has(s.id) && !used.has(s.twin));
@@ -676,7 +842,8 @@
   function sjtPool(mode, n) {
     if (mode === 'demo') return oneOfEach(sjt).slice(0, n);
     if (mode === 'full') return fullOrder(n);
-    return oneOfEach(shuffleArr(sjt)).slice(0, n);
+    if (mode === 'retry') return mistakes.get('sjt').slice().sort((a, b) => (b.tries || 0) - (a.tries || 0) || a.at - b.at).slice(0, n).map(e => byId(e.id));
+    return oneOfEach(preferOrder(sjt)).slice(0, n);
   }
   const ORD = ['1st', '2nd', '3rd', '4th'];
   // What the best response shows, so students can match it to the values of the employer they're applying to.
@@ -686,21 +853,26 @@
 
 
   function runSJT(mode) {
-    const M = SJT_MODES[mode]; if (!M || sjt.length < 8) return hub();
-    const rank = !!M.rank;
+    const M = mode === 'retry' ? { name: 'Retry your mistakes', n: 10, feedback: 'key', retry: true } : SJT_MODES[mode]; if (!M || sjt.length < 8) return hub();
+    const rank = !!M.rank, lv = mode === 'demo' || mode === 'retry' ? null : getLevel();
     document.title = `Situational judgement ${M.name.toLowerCase()} | BreakIn`;
-    const ui = room(`Situational judgement · ${M.name}`, false);
+    const ui = room(`Situational judgement · ${M.name}${lv === 'hard' ? ' · Hard' : ''}`, false);
     const pool = sjtPool(mode, M.n);
+    if (M.retry && !pool.length) { ui.count.innerHTML = '<b>Your mistakes</b>'; main.dataset.done = 1;
+      ui.stage.innerHTML = `<div class="wrap rep"><div class="todo"><h3>No mistakes saved yet</h3><p>Situations where your answer doesn't match the key are saved on this device, so you can come back to them here.</p><div class="row"><a class="btn btn-light" href="#t/sjt/practice">Do a practice round</a><a class="btn btn-ghost" href="#">All tests</a></div></div></div>`; return; }
     const n = pool.length, res = []; let i = 0, t0 = Date.now(), start = Date.now();
     ui.render = () => { ui.count.innerHTML = `<b>Situation ${Math.min(i + 1, n)} of ${n}</b>`; ui.bar.style.transform = `scaleX(${i / n})`; };
     function show() {
       if (i >= n) return done();
       const s = pool[i], order = shuffleArr(s.options.map((o, k) => k)); let most = null, least = null; const given = {}; t0 = Date.now(); ui.render();
+      if (mode !== 'demo') seenSJT.add(s.id);
+      const saved = M.retry && mistakes.get('sjt').find(e => e.id === s.id);
       const pickers = rank
         ? `<div class="pickers" role="group" aria-label="Your rank for this response"><span class="rl">Rank:</span>${[1, 2, 3, 4].map(r => `<button class="rk" type="button" aria-pressed="false" data-r="${r}" aria-label="${ORD[r - 1]}">${r}</button>`).join('')}</div>`
         : `<div class="pickers"><button class="pk most" type="button" aria-pressed="false" data-r="most">Most effective</button><button class="pk least" type="button" aria-pressed="false" data-r="least">Least effective</button></div>`;
       ui.stage.innerHTML = `<div class="wrap room one"><div>
         ${sjtPreview ? '<p class="preview">Preview: answer key not yet checked by Kayes.</p>' : ''}
+        ${saved ? `<p class="step">${esc(s.competency)} · missed ${saved.tries ? `${saved.tries + 1} times, last on` : 'on'} ${dateText(saved.at)}</p>` : ''}
         <p class="scen-meta">${esc(s.setting)}</p><p class="scen">${esc(s.text)}</p>
         <p class="ask">${rank ? 'Rank the responses from <b>1, most effective</b>, to <b>4, least effective</b>. Some real tests word this as "most like you": answer as you at your best at work.' : 'Choose the <b>most effective</b> and the <b>least effective</b> response.'}</p>
         <ul class="resp">${order.map(k => `<li data-k="${k}"><p>${esc(s.options[k].text)}</p>${pickers}<div class="key-r" hidden></div></li>`).join('')}</ul>
@@ -724,17 +896,20 @@
         if (rank) { pts = 0; max = 4; for (const k in given) { const d = Math.abs(given[k] - keyRank(s, k)); pts += d === 0 ? 1 : d === 1 ? .5 : 0; } }
         else { const m = keyRank(s, most), l = keyRank(s, least); pts = (m === 1 ? 1 : m === 2 ? .5 : 0) + (l === 4 ? 1 : l === 3 ? .5 : 0); max = 2; }
         res.push({ s, most, least, given: { ...given }, pts, max, t: Date.now() - t0 });
+        // Mistakes: any situation that doesn't match the key in full is saved; in a retry, a full match takes it off.
+        if (M.retry) { if (pts === max) mistakes.remove('sjt', s.id); else mistakes.missed('sjt', s.id); }
+        else if (mode !== 'demo' && pts < max) mistakes.add('sjt', { id: s.id, at: Date.now(), mode, tries: 0 });
         if (M.feedback === 'end') { i++; return show(); }
         ui.stage.querySelectorAll('.pk,.rk').forEach(b => b.disabled = true);
         ui.stage.querySelectorAll('.resp li').forEach(li => { const k = +li.dataset.k, o = s.options[k]; li.classList.add('k' + o.rank);
           const kr = li.querySelector('.key-r'); kr.hidden = false;
           kr.innerHTML = `<b>${['Most effective', 'Second best', 'Third', 'Least effective'][o.rank - 1]}.</b>${rank ? ` You put it ${ORD[given[k] - 1]}.` : ''} ${esc(o.why)}`; });
-        go.textContent = i + 1 < n ? 'Next situation' : 'See your report'; hint.innerHTML = `<b>${pts} of ${max} marks.</b> ${pts === max ? 'Spot on.' : 'Read why each response sits where it does.'}`;
+        go.textContent = i + 1 < n ? 'Next situation' : 'See your report'; hint.innerHTML = `<b>${pts} of ${max} marks.</b> ${pts === max ? (M.retry ? 'Spot on. That one\'s fixed: it\'s off your list.' : 'Spot on.') : M.retry ? 'It stays on your list. Read why each response sits where it does.' : 'Read why each response sits where it does.'}`;
         ui.stage.querySelector('#vnote').innerHTML = valueNote(s);
         go.onclick = () => { i++; show(); }; go.focus({ preventScroll: true });
       };
     }
-    function done() { main.dataset.done = 1; sjtReport(mode, M, res, Date.now() - start); }
+    function done() { main.dataset.done = 1; sjtReport(mode, M, res, Date.now() - start, lv); }
     keys(null); show();
   }
 
@@ -750,15 +925,16 @@
     });
   }
 
-  function sjtReport(mode, M, res, ms) {
+  function sjtReport(mode, M, res, ms, lv) {
     document.getElementById('leave').textContent = 'All tests';
     const max = res.reduce((s, r) => s + r.max, 0), got = res.reduce((s, r) => s + r.pts, 0), pct = max ? Math.round(got / max * 100) : 0;
     const comp = {}; res.forEach(r => { const c = comp[r.s.competency] = comp[r.s.competency] || { got: 0, max: 0 }; c.got += r.pts; c.max += r.max; });
     const pairs = M.rank ? [] : consistency(res), inconsistent = pairs.filter(p => !p.ok);
     const weak = Object.entries(comp).filter(([, c]) => c.got < c.max).sort((a, b) => a[1].got / a[1].max - b[1].got / b[1].max)[0];
-    if (mode !== 'demo') hist.add('sjt-' + mode, { score: `${pct}%`, date: Date.now() });
+    if (mode !== 'demo' && !M.retry) hist.add('sjt-' + mode, { score: `${pct}%`, level: lv, date: Date.now() });
+    const fixed = res.filter(r => r.pts === r.max).length, left = mistakes.get('sjt').length, missed = res.length - fixed;
     const mins = Math.round(ms / 60000);
-    const verdict = pct >= 80 ? 'Strong judgement. Your choices mostly match what employers look for.' : pct >= 60 ? 'Mostly sound. Look at the situations below where your choice differed from the key: there\'s usually a pattern.' : 'Read the reasons below carefully. Employers usually prefer the response that deals with the problem directly, honestly and early, without going over people\'s heads.';
+    const verdict = M.retry ? (fixed === res.length ? 'Every one matched the key this time. They\'re off your list.' : 'A situation comes off your list when your most and least effective picks both match the key.') : pct >= 80 ? 'Strong judgement. Your choices mostly match what employers look for.' : pct >= 60 ? 'Mostly sound. Look at the situations below where your choice differed from the key: there\'s usually a pattern.' : 'Read the reasons below carefully. Employers usually prefer the response that deals with the problem directly, honestly and early, without going over people\'s heads.';
     const stage = document.getElementById('stage'); document.getElementById('count').innerHTML = '<b>Your report</b>'; document.getElementById('bar').style.transform = 'scaleX(1)';
     const nm = (r, k) => esc(r.s.options[k].text);
     const q = (r, rank) => nm(r, r.s.options.findIndex(o => o.rank === rank)).replace(/\.$/, ''); // quoted inside a sentence
@@ -768,12 +944,12 @@
       o.most += 1 - (m === 1 ? 1 : m === 2 ? .5 : 0); o.least += 1 - (l === 4 ? 1 : l === 3 ? .5 : 0); return o; }, { most: 0, least: 0 });
     const side = lost && lost.least >= 1 && lost.least >= lost.most * 2 ? 'least' : lost && lost.most >= 1 && lost.most >= lost.least * 2 ? 'most' : null;
     const sideNote = side ? ` Most of the marks you lost (${lost[side]} of ${lost.most + lost.least}) were on your <b>${side} effective</b> picks: in the list below, compare yours with the key's and read why.` : '';
-    const todo = (inconsistent.length ? `You answered ${inconsistent.length} of the repeated situations differently the second time. Real tests notice this, so read those pairs above first.`
+    const todo = M.retry ? (left ? `Still on your list: ${left}. Read the reasons below, then come back to them in a day or two: it sticks better than doing them again straight away.` : 'Your list is empty. Try the full test on Hard to find the next ones.') : (inconsistent.length ? `You answered ${inconsistent.length} of the repeated situations differently the second time. Real tests notice this, so read those pairs above first.`
       : weak ? `Your lowest skill was <b>${esc(weak[0])}</b>. Read the reasons for those situations below, then try another practice round.` : 'Every pick matched. Try the full test with situations you haven\'t seen.') + sideNote;
-    const nextMode = mode === 'practice' ? 'full' : mode === 'full' ? 'rank' : 'practice';
+    const nextMode = M.retry ? (left ? 'retry' : 'full') : mode === 'practice' ? 'full' : mode === 'full' ? 'rank' : 'practice';
     stage.innerHTML = `<div class="wrap rep">
       <div class="rep-head"><div class="score" style="--p:${pct}"><span>${pct}%<small>${got} of ${max} marks</small></span></div>
-        <div><h2>${mode === 'demo' ? 'Demo finished' : `${got} of ${max} marks`}</h2><p class="lead">${verdict}</p></div></div>
+        <div><h2>${mode === 'demo' ? 'Demo finished' : M.retry ? `Fixed ${fixed} of ${res.length}` : `${got} of ${max} marks`}</h2><p class="lead">${verdict}</p>${mode !== 'demo' && !M.retry && missed ? `<p class="saved">${missed} situation${missed === 1 ? ' that didn\'t' : 's that didn\'t'} match the key ${missed === 1 ? 'is' : 'are'} saved on this device. <a href="#t/sjt/retry">Retry your mistakes</a></p>` : ''}</div></div>
       <dl class="stats">
         <div><dt>Situations</dt><dd>${res.length}<small>${M.rank ? '4 marks each, half a mark when one place out' : '2 marks each'}</small></dd></div>
         ${pairs.length ? `<div><dt>Same answer both times</dt><dd>${pairs.length - inconsistent.length} of ${pairs.length}<small>Situations that came up twice in different words</small></dd></div>`
@@ -789,8 +965,8 @@
             <p>Least effective: <span class="${p.leastSame ? 'same' : 'diff'}">${nm(r, r.least)}</span>${keyRank(r.s, r.least) === 4 ? ' <small class="mk">matches the key</small>' : ''}</p></div>`).join('<span class="eq" aria-hidden="true">=</span>')}</div>
           ${p.keyed ? '' : `<p class="fix">${p.ok ? 'Consistent, but not the key\'s answer. ' : ''}The key for both: most effective is "${q(p.a, 1)}" and least effective is "${q(p.a, 4)}". Who is involved, and where, doesn't change the right call.</p>`}</li>`).join('')}</ul></div>` : ''}
       <div class="todo"><h3>What to practise next</h3><p>${todo}</p>
-        <div class="row"><a class="btn btn-light" href="#t/sjt/${nextMode}" id="next">${{ full: 'Take the full test', rank: 'Try the ranking test', practice: 'Do a practice round' }[nextMode]}</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
-      ${mode === 'demo' ? '' : rateBlock(M.rank ? 'situational judgement test where you rank the answers' : 'situational judgement test')}
+        <div class="row"><a class="btn btn-light" href="#t/sjt/${nextMode}" id="next">${{ full: 'Take the full test', rank: 'Try the ranking test', practice: 'Do a practice round', retry: 'Retry your mistakes' }[nextMode]}</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
+      ${mode === 'demo' || M.retry ? '' : rateBlock(M.rank ? 'situational judgement test where you rank the answers' : 'situational judgement test')}
       <div><h3>Every situation, explained</h3><ul class="mist">${res.map(r => { const best = r.s.options.findIndex(o => o.rank === 1), worst = r.s.options.findIndex(o => o.rank === 4);
         if (M.rank) return `<li><p class="mq">${esc(r.s.text)}</p><ol class="ma">${[1, 2, 3, 4].map(rk => { const k = r.s.options.findIndex(o => o.rank === rk);
           return `<li><b class="${r.given[k] === rk ? 'corr' : 'yours'}">${nm(r, k)}</b> You put it ${ORD[r.given[k] - 1]}. ${esc(r.s.options[k].why)}</li>`; }).join('')}</ol></li>`;
@@ -799,7 +975,7 @@
           <p class="ma">Your least effective: <b class="${r.least === worst ? 'corr' : 'yours'}">${nm(r, r.least)}</b>${r.least === worst ? '' : `<br>Key: <b class="corr">${nm(r, worst)}</b> ${esc(r.s.options[worst].why)}`}</p></li>`; }).join('')}</ul></div>
     </div>`;
     stage.querySelector('#next').onclick = e => { if (location.hash === e.currentTarget.getAttribute('href')) { e.preventDefault(); route(true); } };
-    initRate(stage, `Situational judgement, ${M.name.toLowerCase()}: ${pct}%`);
+    initRate(stage, `Situational judgement, ${M.name.toLowerCase()}${lv === 'hard' ? ', hard' : ''}: ${pct}%`);
   }
 
   /* ---------- Keys, routing, data ---------- */

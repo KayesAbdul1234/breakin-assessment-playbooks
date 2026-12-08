@@ -3,7 +3,8 @@
 
 Plays every mode the way a student would (clicks, typing, keyboard), with a planned mix of right and
 wrong answers, then checks the report against what it did: score, breakdown, mistakes list, timer,
-extra time, running out of time, the "How real was it?" form (nothing is ever sent) and saved history.
+extra time, running out of time, the Hard level, saved mistakes and both "Retry your mistakes" rounds, the
+"How real was it?" form (nothing is ever sent) and saved history.
 Runs on a desktop screen and a phone screen (light), plus a phone in dark mode, and fails on any
 JavaScript error or anything wider than the screen.
 
@@ -40,9 +41,16 @@ SCENARIOS = [
     ("situational judgement practice", "QA.sjt('practice')"),
     ("situational judgement full test", "QA.sjt('full')"),
     ("situational judgement ranking", "QA.sjt('rank')"),
+    ("numerical timed test, hard", "QA.numerical('standard', {level: 'hard'})"),
+    ("numerical quick-fire, hard", "QA.numerical('quick', {level: 'hard'})"),
+    ("numerical type your answer, hard", "QA.numerical('typed', {level: 'hard'})"),
+    ("numerical retry your mistakes", "QA.numRetry()"),
+    ("situational judgement full test, hard", "QA.sjt('full', {level: 'hard'})"),
+    ("situational judgement retry your mistakes", "QA.sjtRetry()"),
 ]
 # A phone in dark mode only needs to show the screens render: one of each kind.
-DARK = {"numerical practice", "numerical type your answer", "situational judgement full test", "situational judgement ranking"}
+DARK = {"numerical practice", "numerical type your answer", "situational judgement full test", "situational judgement ranking",
+        "numerical retry your mistakes", "situational judgement retry your mistakes"}
 
 
 def errors_since(ws, start):
