@@ -133,15 +133,25 @@ def match(employer_name, db):
     return None
 
 
+def profiles_live(db):
+    """Whether the employer profiles are on the site. 'profiles_live': false in employers.json takes
+    them all off (Kayes, 8 Dec 2026: off until each profile is checked line by line against the
+    employer's own pages and approved by him). Profiles are still checked, and kept in the database,
+    but published as null, so the site, the Weekly and the Sunday email show no profile links."""
+    return db.get("profiles_live", True) is not False
+
+
 def publish(db=None):
     db = db or load()
+    live = profiles_live(db)
     public = {
         "generated": dt.date.today().isoformat(),
         "listing_source": db["listing_source"],
         "listing_checked": db["listing_checked"],
         "tip": db["tip"],
         "practice": PRACTICE,
-        "employers": [{k: v for k, v in e.items() if k not in PRIVATE} for e in db["employers"]],
+        "employers": [{k: (v if live or k != "profile" else None) for k, v in e.items() if k not in PRIVATE}
+                      for e in db["employers"]],
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
@@ -150,7 +160,13 @@ def publish(db=None):
 
 
 if __name__ == "__main__":
-    pub = publish()
+    db = load()
+    pub = publish(db)
+    if not profiles_live(db):
+        held = [e["name"] for e in db["employers"] if e.get("profile")]
+        print(f"OK: {len(pub['employers'])} employers. Profiles are off the site ('profiles_live': false); "
+              f"{len(held)} kept in the database: {', '.join(held)}")
+        sys.exit(0)
     profiles = [e for e in pub["employers"] if e.get("profile")]
     waiting = [e["name"] for e in profiles if not e["profile"].get("mentor_checked")]
     print(f"OK: {len(pub['employers'])} employers, {len(profiles)} with profiles, every stage confirmed.")

@@ -149,7 +149,7 @@ def listings(db):
     for e in db["employers"]:
         li = e.get("listing")
         if li:
-            out[li["group"]].append({"id": e["id"], "name": e["name"], "profile": bool(e.get("profile")),
+            out[li["group"]].append({"id": e["id"], "name": e["name"], "profile": bool(e.get("profile")) and check_employers.profiles_live(db),
                                      **{k: li[k] for k in ("programme", "level", "locations", "closes", "url")}})
     return out
 

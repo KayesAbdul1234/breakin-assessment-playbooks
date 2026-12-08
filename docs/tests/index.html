@@ -288,7 +288,6 @@
       </a>
       <nav class="nav" aria-label="Main">
         <a href="../weekly/">Weekly</a>
-        <a href="../employers/">Employers</a>
         <a href="./" aria-current="page">Tests</a>
         <button class="tgl" id="themeBtn" type="button">Dark</button>
       </nav>
@@ -517,7 +516,7 @@
               <dt>What the real test looks like</dt>
               <dd>Usually untimed. You pick the most and least effective response, or rank them all: KPMG's apprentice test asks you to rank the answers most like you. Your answers are compared with a key of the most and least effective responses, and the same kind of situation often comes back in different words to check you answer the same way.</dd>
             </dl>
-            <p class="tip"><b>Mentor tip:</b> before your real test, read the values of the employer you're applying to, on their careers site or their <a href="../employers/">BreakIn profile</a>. Keep them in mind as you answer: the best responses usually show them.</p>
+            <p class="tip"><b>Mentor tip:</b> before your real test, read the values of the employer you're applying to, on their careers site. Keep them in mind as you answer: the best responses usually show them.</p>
             ${sjtPreview ? '<p class="preview">Preview on this computer only: these answer keys haven\'t been checked by Kayes yet.</p>' : ''}
             ${mineRow('sjt')}
           </div>
@@ -780,7 +779,7 @@
      lands in the Experiences tab with "How real was BreakIn's" at the start of the test column. */
   function rateBlock(what, empId) {
     if (!BI.formsReady()) return '';
-    const emps = employers.filter(e => e.profile).map(e => `<option value="${esc(e.id)}"${e.id === empId ? ' selected' : ''}>${esc(e.name)}</option>`).join('');
+    const emps = employers.map(e => `<option value="${esc(e.id)}"${e.id === empId ? ' selected' : ''}>${esc(e.name)}</option>`).join('');
     return `<form class="rr" id="rr" data-what="${esc(what)}" novalidate>
       <h3>Sat the real test?</h3>
       <p>If an employer has sent you a test like this one, tell us how close our practice was. Kayes reads every answer, and anything that scores under 4 gets reworked.</p>

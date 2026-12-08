@@ -8,7 +8,6 @@ Free help for students applying to higher and degree apprenticeships, built arou
 | `/tests/` | Online test practice: numerical reasoning (SHL-style and Aon-style formats) and situational judgement, each with a demo, practice, a timed test and a feedback report |
 | `/practice/` | All 14 Arctic Shores practice games, a full mock and a report planner |
 | `/weekly/` | BreakIn Weekly: new L4+ roles from gov.uk, closing soon, big-name employers, with an archive |
-| `/employers/` | How each employer hires: stages in order, the online test, values, tips, mentees' questions and live roles |
 
 The games are practice versions built from candidate reports and prep guides. They are not the real test, and BreakIn is not affiliated with Arctic Shores or any employer.
 

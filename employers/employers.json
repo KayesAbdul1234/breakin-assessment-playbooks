@@ -1,5 +1,7 @@
 {
   "_how_to_edit": "BreakIn's employer database. One record per employer. 'listing' is what BreakIn Weekly shows (refresh monthly from the Amazing Apprenticeships Higher & Degree listing). 'profile' is the employer's page on /employers/ (null = listed in the Weekly only). Every profile fact needs a source; only facts confirmed by the employer's own current page or an approved mentee report go in a profile ('confirmed': true); anything else goes in 'notes'. 'notes' is never published. After editing run: python3 employers/check_employers.py",
+  "profiles_live": false,
+  "_profiles_live": "false = every profile is off the site (Kayes, 8 Dec 2026) until it has been checked line by line against the employer's own pages and approved by Kayes (mentor_checked). Set to true to bring the profiles, the Employers nav link and the 'How X hires' links back: see employers/CLAUDE.md, 'Bringing the profiles back'.",
   "listing_source": "Amazing Apprenticeships Higher & Degree listing",
   "listing_checked": "October 2026",
   "tip": "Most big employers close applications early once they have enough strong candidates, even if the advert says a later date. If you're interested, aim to apply in December or January.",
