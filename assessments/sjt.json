@@ -138,7 +138,7 @@
         {"rank": 1, "rating": "effective", "text": "Once the meeting is over, send them a private note saying what you found and where the right figure is.", "why": "Respectful and useful: they can correct it without being put on the spot, and you give them the evidence. Nothing is being decided today, so it can wait an hour."},
         {"rank": 2, "rating": "fairly effective", "text": "In the meeting, politely ask how that figure was calculated and which data it came from.", "why": "Raises the issue politely, though it can still put them on the spot in front of others."},
         {"rank": 3, "rating": "ineffective", "text": "Interrupt the presentation to point out that the figures on the slide are wrong.", "why": "Right to speak up, but blunt in public, and you might be the one who's mistaken."},
-        {"rank": 4, "rating": "counterproductive", "text": "Recheck your own numbers later on, in case their figure comes from a more recent source.", "why": "Checking is sensible, but if yours are right, nobody tells the presenter and the wrong figures get passed on. You worked on the data, so you can help."}
+        {"rank": 4, "rating": "ineffective", "text": "Recheck your own numbers later on, in case their figure comes from a more recent source.", "why": "Checking is sensible, but if yours are right, nobody tells the presenter and the wrong figures get passed on. You worked on the data, so you can help."}
       ],
       "checked": true
     },
@@ -405,7 +405,7 @@
         {"rank": 1, "rating": "effective", "text": "After the meeting, message them privately with what you spotted and the correct source.", "why": "They can fix it without being put on the spot, and you give them the evidence. Seniority doesn't change this: you'd do the same for a manager."},
         {"rank": 2, "rating": "fairly effective", "text": "Ask a polite question in the meeting about how that particular figure was worked out.", "why": "Raises it politely, though it can still put them on the spot."},
         {"rank": 3, "rating": "ineffective", "text": "Interrupt their presentation to point out that the figure on the chart is wrong.", "why": "Right to speak up, but blunt in public, and you might be the one who's mistaken."},
-        {"rank": 4, "rating": "counterproductive", "text": "Check your own figures again after the meeting, in case they've used newer data than you.", "why": "Checking is sensible, but if yours are right, nobody tells them and the wrong figure gets passed on. You checked the data, so you can help."}
+        {"rank": 4, "rating": "ineffective", "text": "Check your own figures again after the meeting, in case they've used newer data than you.", "why": "Checking is sensible, but if yours are right, nobody tells them and the wrong figure gets passed on. You checked the data, so you can help."}
       ],
       "checked": true
     },
@@ -466,7 +466,7 @@
       "values": ["ownership", "communication", "teamwork"],
       "text": "You're finishing a social media plan your manager needs first thing tomorrow. In the next hour, three colleagues each message you for a quick favour: resizing an image, checking some spelling and finding an old file. Each would take about 15 minutes.",
       "options": [
-        {"rank": 1, "rating": "effective", "text": "Finish the plan first, then reply to each with when you can help or who else could.", "why": "The plan is the commitment your manager is relying on, and a quick reply means nobody is left waiting without an answer."},
+        {"rank": 1, "rating": "effective", "text": "Reply to each now with when you can help, or who else could, then finish the plan.", "why": "The plan is the commitment your manager is relying on, and a quick reply means nobody is left waiting without an answer."},
         {"rank": 2, "rating": "fairly effective", "text": "Do the three favours first to clear them, then go back to the plan with no distractions.", "why": "Helpful, and you'll probably still finish, but you've put 45 minutes of small jobs ahead of your main deadline."},
         {"rank": 3, "rating": "ineffective", "text": "Ask your manager which of the three favours should come first, before you do anything.", "why": "Your manager doesn't need to sort out three small favours. Making the call yourself is part of managing your own work."},
         {"rank": 4, "rating": "ineffective", "text": "Turn off your notifications until the plan is done, then work through the favours.", "why": "Focusing is sensible, but nobody knows whether you've seen their request, so they can't find someone else in time."}
@@ -544,7 +544,7 @@
       "options": [
         {"rank": 1, "rating": "effective", "text": "Pick up useful jobs you already know how to do, like tidying the team's shared files.", "why": "You're using the time well without interrupting anyone, and staying within what you've been trained to do."},
         {"rank": 2, "rating": "fairly effective", "text": "Message your manager to ask what they'd like you to do next.", "why": "Fine, but they're in meetings, and there are useful jobs you could have picked up without asking."},
-        {"rank": 3, "rating": "ineffective", "text": "Use the time to catch up on your apprenticeship coursework at your desk.", "why": "Coursework matters, but doing it in work time without agreeing it first isn't what the time is for."},
+        {"rank": 3, "rating": "fairly effective", "text": "Use the time to catch up on your apprenticeship coursework at your desk.", "why": "Reasonable: apprentices' off-the-job training is meant to happen in work time. But let your manager know, and jobs the team needs done come first."},
         {"rank": 4, "rating": "ineffective", "text": "Catch up on the news and your messages until something new comes in.", "why": "A short break is fine, but spending the afternoon this way wastes a chance to show you're keen."}
       ],
       "checked": true,
@@ -687,7 +687,7 @@
       "text": "Your team is behind on supplier payments, and you're asked to process a batch on a system you've only been shown once. Your supervisor is at lunch.",
       "options": [
         {"rank": 1, "rating": "effective", "text": "Wait for your supervisor or a trained colleague, and tell the team lead why.", "why": "Payments are hard to undo. You shouldn't make them on a system you aren't trained on, whatever the pressure, and explaining why keeps everyone informed."},
-        {"rank": 2, "rating": "ineffective", "text": "Ask an experienced colleague to watch you while you process the first few.", "why": "Safer than going alone, but being watched isn't the same as being trained and signed off."},
+        {"rank": 2, "rating": "fairly effective", "text": "Ask an experienced colleague to watch you while you process the first few.", "why": "Much safer than going alone, but being watched isn't the same as being trained and signed off. Waiting is safer still."},
         {"rank": 3, "rating": "counterproductive", "text": "Follow the system's user guide carefully, and process the batch slowly.", "why": "A guide doesn't replace training, and a wrong payment can be very hard to get back."},
         {"rank": 4, "rating": "counterproductive", "text": "Process them the way you were shown, and stop straight away if anything looks wrong.", "why": "Being shown once isn't training. By the time something looks wrong, the money may already have gone."}
       ],
@@ -975,7 +975,7 @@
       "twin": "failed-evidence",
       "text": "A senior reviewer has marked down your first client report. The feedback says you didn't check the source data properly.",
       "options": [
-        {"rank": 1, "rating": "effective", "text": "Ask the reviewer for an example of a report that does it well, then use it on your next one.", "why": "You find out exactly what good looks like, from the person who checks it, before your next report."},
+        {"rank": 1, "rating": "effective", "text": "Ask the reviewer which checks you missed and how they'd do them, then use them on your next report.", "why": "You find out exactly what was missing, from the person who checks it, before your next report."},
         {"rank": 2, "rating": "fairly effective", "text": "Ask a colleague whose reports get good reviews if you can see how they check their data.", "why": "Useful, but they may do things differently from what's checked. Ask the reviewer first."},
         {"rank": 3, "rating": "ineffective", "text": "Go more slowly on your next report, so you don't get marked down again.", "why": "Slowing down doesn't tell you what was missing. You may just repeat the same problem more slowly."},
         {"rank": 4, "rating": "counterproductive", "text": "Complain that the review checklist wasn't clear, and ask for someone else to review your work.", "why": "Blaming the reviewer stops you learning anything, and the next one will be looking for the same thing."}
@@ -1833,8 +1833,8 @@
       "options": [
         {"rank": 1, "rating": "effective", "text": "Stop, ask what would help, and explain again in plain words, checking they've followed.", "why": "You notice the confusion and fix it, so the client can make a decision they actually understand."},
         {"rank": 2, "rating": "fairly effective", "text": "Send them the product guide that explains the options, and offer to answer any questions.", "why": "Helpful, but the guide may use the same terms, and they're confused now, on the call with you."},
-        {"rank": 3, "rating": "ineffective", "text": "Carry on to the end, then ask if they have any questions about what you've said.", "why": "Many people won't say they're lost. By the end, they may have missed most of it."},
-        {"rank": 4, "rating": "ineffective", "text": "Ask if they'd like you to go through it again, and do it more slowly if they say yes.", "why": "Checking is good, but slower doesn't help if the words are the problem, and many people won't admit they're lost."}
+        {"rank": 3, "rating": "ineffective", "text": "Ask if they'd like you to go through it again, and do it more slowly if they say yes.", "why": "Checking is good, but slower doesn't help if the words are the problem, and many people won't admit they're lost."},
+        {"rank": 4, "rating": "ineffective", "text": "Carry on to the end, then ask if they have any questions about what you've said.", "why": "Many people won't say they're lost. By the end, they may have missed most of it."}
       ],
       "checked": true,
       "added": "2026-12-08"

@@ -17,6 +17,7 @@ window.BTNum = (() => {
   const neg = v => v < 0 ? '−' : '';
   const sn = v => neg(v) + Math.abs(v); // a signed number in working, with a real minus sign
   const poss = n => n + (/s$/.test(n) ? '\'' : '\'s'); // Wales' sales, Finance's rate
+  const lc = s => s.split(' ').map(w => /^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()).join(' '); // mid-sentence names: 'IT and software' stays IT, 'Team leader' -> team leader
   // Thousands are shown with as many decimals as they need, up to 2 (e.g. £112.25k), so averages and projections are exact.
   const dps = v => Number.isInteger(round(v, 2)) ? 0 : round(v, 1) === round(v, 2) ? 1 : 2;
   const F = {
@@ -172,7 +173,7 @@ window.BTNum = (() => {
     } },
     discount: { label: 'Discounts', kinds: ['prices'], make(d) {
       const r = pick(d.rows), [price, off] = r.v, n = d.hard ? R(3, 9) : R(2, 6), ans = price * (1 - off / 100) * n;
-      return { text: `How much would ${n} ${r.name.toLowerCase()}s cost in total after the discount?`, ans, fmt: v => F.gbp(v, 2),
+      return { text: `How much would ${n} ${lc(r.name)}s cost in total after the discount?`, ans, fmt: v => F.gbp(v, 2),
         wrong: [[price * n - off, `take off £${off} instead of ${off}%`], [price * off / 100 * n, 'work out the discount itself instead of the price after it'], [price * (1 - off / 100), `stop at the price of one instead of ${n}`], [price * n * (1 + off / 100), 'add the discount instead of taking it off']],
         why: `${off}% off means paying ${100 - off}%: £${price} × ${mult(-off)} × ${n} = ${F.gbp(ans, 2)}`,
         steps: [`${off}% off means you pay ${100 - off}% of the price.`, `One costs £${price} × ${mult(-off)} = ${F.gbp(price * (1 - off / 100), 2)}.`, `Times ${n}: ${F.gbp(ans, 2)}.`], p: { row: d.rows.indexOf(r), n } };
@@ -238,11 +239,11 @@ window.BTNum = (() => {
       const unitA = A.v[0] * (100 - A.v[1]), unitB = B.v[0] * (100 - B.v[1]), costA = nA * unitA;
       const budget = Math.ceil((costA + k * unitB + Math.random() * unitB * .9) / 5000) * 50, left = budget * 100 - costA, ans = Math.floor(left / unitB);
       if (ans < 1) return null;
-      const pl = r => r.name.toLowerCase() + 's', gbp = p => F.gbp(p / 100, 2);
+      const pl = r => lc(r.name) + 's', gbp = p => F.gbp(p / 100, 2);
       return { text: `A team has £${commas(budget, 0)} to spend in the sale. It buys ${nA} ${pl(A)} first. How many ${pl(B)} can it then buy with what's left?`, ans, fmt: v => F.num(v), int: true,
         wrong: [[Math.floor(left / (B.v[0] * 100)), `forget the discount on the ${pl(B)}`], [Math.floor((budget * 100 - nA * A.v[0] * 100) / unitB), `forget the discount on the ${pl(A)}`], Math.ceil(left / unitB) === ans ? ans + 1 : [Math.ceil(left / unitB), "round up, but you can't buy part of one"], [Math.floor(budget * 100 / unitB), `forget to pay for the ${pl(A)} first`]],
         why: `${A.name}s: £${A.v[0]} with ${A.v[1]}% off = ${gbp(unitA)} each, × ${nA} = ${gbp(costA)}. Left: £${commas(budget, 0)} − ${gbp(costA)} = ${gbp(left)}. ${B.name}s: £${B.v[0]} with ${B.v[1]}% off = ${gbp(unitB)} each. ${gbp(left)} ÷ ${gbp(unitB)} = ${round(left / unitB, 2)}, so ${ans} (you can't buy part of one)`,
-        steps: [`Discounted ${A.name.toLowerCase()}: £${A.v[0]} × ${mult(-A.v[1])} = ${gbp(unitA)}. Times ${nA}: ${gbp(costA)}.`, `Money left: £${commas(budget, 0)} − ${gbp(costA)} = ${gbp(left)}.`, `Discounted ${B.name.toLowerCase()}: £${B.v[0]} × ${mult(-B.v[1])} = ${gbp(unitB)}.`, `${gbp(left)} ÷ ${gbp(unitB)} = ${round(left / unitB, 2)}. Round down: ${ans}.`],
+        steps: [`Discounted ${lc(A.name)}: £${A.v[0]} × ${mult(-A.v[1])} = ${gbp(unitA)}. Times ${nA}: ${gbp(costA)}.`, `Money left: £${commas(budget, 0)} − ${gbp(costA)} = ${gbp(left)}.`, `Discounted ${lc(B.name)}: £${B.v[0]} × ${mult(-B.v[1])} = ${gbp(unitB)}.`, `${gbp(left)} ÷ ${gbp(unitB)} = ${round(left / unitB, 2)}. Round down: ${ans}.`],
         p: { a: ia, b: ib, nA, budget } };
     } },
     convertAfterRise: { label: 'Currency, two steps', multi: true, kinds: ['travel'], make(d) {
@@ -258,7 +259,7 @@ window.BTNum = (() => {
     pieAmount: { label: 'Pie charts', kinds: ['budget'], make(d) {
       const k = R(0, 4), r = d.rows[k], [t1, t2] = d.totals, s1 = r.v[0], s2 = r.v[1], ans = t2 * s2 / 100;
       if (s1 === s2) return null;
-      return { text: `How much is planned for ${r.name.toLowerCase()} next year?`, ans, fmt: F.gbpk,
+      return { text: `How much is planned for ${lc(r.name)} next year?`, ans, fmt: F.gbpk,
         wrong: [[t1 * s2 / 100, 'use this year\'s total budget'], [t2 * s1 / 100, 'use this year\'s share'], [t2 / s2, 'divide the total by the percentage instead of multiplying'], ans * 1.1],
         why: `${r.name} gets ${s2}% of next year's £${commas(t2, 0)}k: ${t2} × ${s2} ÷ 100 = ${F.gbpk(ans)}`,
         steps: [`Use next year's column (${s2}%) and next year's total (£${commas(t2, 0)}k).`, `${s2}% of ${t2} = ${t2} × ${s2} ÷ 100.`, `= ${F.gbpk(ans)}.`], p: { k } };
@@ -267,8 +268,8 @@ window.BTNum = (() => {
       const [a, b] = shuffle([0, 1, 2, 3, 4]), A = d.rows[a], B = d.rows[b], t = d.totals[0], gap = A.v[0] - B.v[0];
       if (gap <= 0) return null;
       const ans = t * gap / 100;
-      return { text: `This year, how much more is spent on ${A.name.toLowerCase()} than on ${B.name.toLowerCase()}?`, ans, fmt: F.gbpk,
-        wrong: [[gap, 'give the gap in percentage points as if it were £ thousands'], [d.totals[1] * gap / 100, 'use next year\'s total'], [t * A.v[0] / 100, `give the whole ${A.name.toLowerCase()} figure instead of the difference`], ans * .9],
+      return { text: `This year, how much more is spent on ${lc(A.name)} than on ${lc(B.name)}?`, ans, fmt: F.gbpk,
+        wrong: [[gap, 'give the gap in percentage points as if it were £ thousands'], [d.totals[1] * gap / 100, 'use next year\'s total'], [t * A.v[0] / 100, `give the whole ${lc(A.name)} figure instead of the difference`], ans * .9],
         why: `The gap is ${A.v[0]}% − ${B.v[0]}% = ${gap} percentage points of £${commas(t, 0)}k: ${t} × ${gap} ÷ 100 = ${F.gbpk(ans)}`,
         steps: [`This year: ${A.name} ${A.v[0]}%, ${B.name} ${B.v[0]}%.`, `Difference: ${gap} percentage points.`, `${gap}% of the £${commas(t, 0)}k total: ${t} × ${gap} ÷ 100 = ${F.gbpk(ans)}.`], p: { a, b } };
     } },
@@ -276,7 +277,7 @@ window.BTNum = (() => {
       const k = R(0, 4), r = d.rows[k], [t1, t2] = d.totals, [s1, s2] = r.v, m1 = t1 * s1 / 100, m2 = t2 * s2 / 100;
       if (s1 === s2 || Math.abs(m2 - m1) < 1e-9) return null;
       const ans = (m2 - m1) / m1 * 100;
-      return { text: `By what percentage does the money spent on ${r.name.toLowerCase()} change from this year to next?`, ans, fmt: F.pct,
+      return { text: `By what percentage does the money spent on ${lc(r.name)} change from this year to next?`, ans, fmt: F.pct,
         wrong: [[s2 - s1, 'give the change in percentage points of the share'], [(s2 - s1) / s1 * 100, 'compare the shares but forget the total budget changes too'], [(t2 - t1) / t1 * 100, 'use the change in the whole budget'], [-ans, 'get the direction the wrong way round']],
         why: `This year: ${s1}% of £${commas(t1, 0)}k = ${F.gbpk(m1)}. Next year: ${s2}% of £${commas(t2, 0)}k = ${F.gbpk(m2)}. Change: (${round(m2, 2)} − ${round(m1, 2)}) ÷ ${round(m1, 2)} × 100 = ${F.pct(ans)}. The share alone isn't enough, because the total changes too`,
         steps: [`Money this year: ${t1} × ${s1} ÷ 100 = ${F.gbpk(m1)}.`, `Money next year: ${t2} × ${s2} ÷ 100 = ${F.gbpk(m2)}.`, `Change: ${round(m2, 2)} − ${round(m1, 2)} = ${sn(round(m2 - m1, 2))}.`, `Divide by this year's figure and multiply by 100: ${F.pct(ans)}.`, `The shares moved ${sn(s2 - s1)} percentage points, but that isn't the change in money: the total changed as well.`],
@@ -286,7 +287,7 @@ window.BTNum = (() => {
     /* ----- Units and prices ----- */
     revenue: { label: 'Revenue', kinds: ['units'], make(d) {
       const k = R(0, 4), r = d.rows[k], [u1, u2, p1, p2] = r.v, ans = u2 * p2;
-      return { text: `How much revenue did ${r.name.toLowerCase()} bring in during 2025?`, ans, fmt: gbpx,
+      return { text: `How much revenue did ${lc(r.name)} bring in during 2025?`, ans, fmt: gbpx,
         wrong: [[u2 * p1, 'use the 2024 price'], [u1 * p2, 'use the 2024 units'], [u1 * p1, 'use the 2024 figures'], ans * 1.1],
         why: `Revenue = units × price: ${F.num(u2)} × £${p2} = ${gbpx(ans)}`, steps: [`2025 units: ${F.num(u2)}. 2025 price: £${p2}.`, `Revenue = units × price = ${u2} × ${p2} = ${gbpx(ans)}.`], p: { k } };
     } },
@@ -294,7 +295,7 @@ window.BTNum = (() => {
       const k = R(0, 4), r = d.rows[k], [u1, u2, p1, p2] = r.v, r1 = u1 * p1, r2 = u2 * p2;
       if (u1 === u2 || p1 === p2 || r1 === r2) return null;
       const ans = (r2 - r1) / r1 * 100;
-      return { text: `By what percentage did revenue from ${r.name.toLowerCase()} change from 2024 to 2025?`, ans, fmt: F.pct,
+      return { text: `By what percentage did revenue from ${lc(r.name)} change from 2024 to 2025?`, ans, fmt: F.pct,
         wrong: [[(u2 - u1) / u1 * 100, 'use only the change in units sold'], [(p2 - p1) / p1 * 100, 'use only the change in price'], [((u2 - u1) / u1 + (p2 - p1) / p1) * 100, 'add the two percentage changes together'], [(r2 - r1) / r2 * 100, 'divide by the 2025 revenue instead of 2024']],
         why: `2024: ${F.num(u1)} × £${p1} = ${gbpx(r1)}. 2025: ${F.num(u2)} × £${p2} = ${gbpx(r2)}. (${r2} − ${r1}) ÷ ${r1} × 100 = ${F.pct(ans)}`,
         steps: [`Revenue 2024: ${u1} × ${p1} = ${gbpx(r1)}.`, `Revenue 2025: ${u2} × ${p2} = ${gbpx(r2)}.`, `Change: ${sn(round(r2 - r1, 2))}.`, `Divide by the 2024 revenue and multiply by 100: ${F.pct(ans)}.`, `Adding the units change to the price change is close, but not exact.`],
@@ -313,7 +314,7 @@ window.BTNum = (() => {
     /* ----- Pay and hours ----- */
     weeklyPay: { label: 'Pay and overtime', multi: true, kinds: ['staffing'], make(d) {
       const k = R(0, 4), r = d.rows[k], [rate, basic, ot] = r.v, x = d.ot, ans = rate * basic + rate * ot * x;
-      return { text: `Overtime is paid at ${x} times the hourly rate. How much does the ${r.name.toLowerCase()} earn in a typical week, including overtime?`, ans, fmt: v => F.gbp(v, 2),
+      return { text: `Overtime is paid at ${x} times the hourly rate. How much does the ${lc(r.name)} earn in a typical week, including overtime?`, ans, fmt: v => F.gbp(v, 2),
         wrong: [[rate * (basic + ot), 'pay the overtime at the normal rate'], [rate * (basic + ot) * x, `pay every hour at ${x} times the rate`], [rate * basic, 'leave out the overtime'], [rate * basic + ot * x, `add the overtime hours × ${x} without multiplying by the rate`]],
         why: `Basic: ${basic} × £${rate} = ${F.gbp(rate * basic, 2)}. Overtime: ${ot} × £${rate} × ${x} = ${F.gbp(rate * ot * x, 2)}. Total ${F.gbp(ans, 2)}`,
         steps: [`Basic pay: ${basic} hours × £${rate} = ${F.gbp(rate * basic, 2)}.`, `Overtime rate: £${rate} × ${x} = ${F.gbp(rate * x, 4).replace(/0+$/, '').replace(/\.$/, '')} an hour.`, `Overtime pay: ${ot} × that = ${F.gbp(rate * ot * x, 2)}.`, `Add them: ${F.gbp(ans, 2)}.`], p: { k } };
@@ -329,14 +330,14 @@ window.BTNum = (() => {
       const [a, b] = shuffle([0, 1, 2, 3, 4]), A = d.rows[a], B = d.rows[b], hA = A.v[1], hB = B.v[1];
       if (hA === hB) return null;
       const pool = d.hard ? R(431, 2987) : R(6, 40) * 50, ans = pool * hA / (hA + hB);
-      return { text: `A bonus of £${commas(pool, 0)} is shared between the ${A.name.toLowerCase()} and the ${B.name.toLowerCase()} in the ratio of their basic hours. How much does the ${A.name.toLowerCase()} get?`, ans, fmt: v => F.gbp(v, 2),
-        wrong: [[pool / 2, 'split it equally'], [pool * hB / (hA + hB), `work out the ${B.name.toLowerCase()}'s share instead`], [pool * hA / hB / 2, 'divide by the other person\'s hours instead of the total'], ans * 1.08],
-        why: `The ratio is ${hA}:${hB}, so ${hA + hB} parts in all. The ${A.name.toLowerCase()} gets ${hA} ÷ ${hA + hB} of £${commas(pool, 0)} = ${F.gbp(ans, 2)}`,
+      return { text: `A bonus of £${commas(pool, 0)} is shared between the ${lc(A.name)} and the ${lc(B.name)} in the ratio of their basic hours. How much does the ${lc(A.name)} get?`, ans, fmt: v => F.gbp(v, 2),
+        wrong: [[pool / 2, 'split it equally'], [pool * hB / (hA + hB), `work out the ${lc(B.name)}'s share instead`], [pool * hA / hB / 2, 'divide by the other person\'s hours instead of the total'], ans * 1.08],
+        why: `The ratio is ${hA}:${hB}, so ${hA + hB} parts in all. The ${lc(A.name)} gets ${hA} ÷ ${hA + hB} of £${commas(pool, 0)} = ${F.gbp(ans, 2)}`,
         steps: [`Ratio of basic hours: ${hA}:${hB}.`, `Total parts: ${hA} + ${hB} = ${hA + hB}.`, `${poss(A.name)} share: £${pool} × ${hA} ÷ ${hA + hB} = ${F.gbp(ans, 2)}.`], p: { a, b, pool } };
     } },
     payRise: { label: 'Pay and overtime', multi: true, kinds: ['staffing'], make(d) {
       const k = R(0, 4), r = d.rows[k], [rate, basic] = r.v, g = pick(d.hard ? [2.5, 3.5, 4.2, 5.5, 6.5] : [2, 3, 4, 5, 10]), ans = rate * (1 + g / 100) * basic * 52;
-      return { text: `If the ${r.name.toLowerCase()}'s hourly rate rises by ${g}%, what will their basic pay be for a 52-week year?`, ans, fmt: v => F.gbp(v, 2),
+      return { text: `If the ${lc(r.name)}'s hourly rate rises by ${g}%, what will their basic pay be for a 52-week year?`, ans, fmt: v => F.gbp(v, 2),
         wrong: [[rate * basic * 52, `forget the ${g}% rise`], [(rate + g) * basic * 52, `add £${g} to the rate instead of ${g}%`], [rate * (1 + g / 100) * basic * 48, 'count a year as 48 weeks (4 a month)'], [rate * (1 + g / 100) * basic, 'stop at one week']],
         why: `New rate: £${rate} × ${mult(g)} = ${F.gbp(rate * (1 + g / 100), 4).replace(/0+$/, '').replace(/\.$/, '')}. × ${basic} hours × 52 weeks = ${F.gbp(ans, 2)}`,
         steps: [`New hourly rate: £${rate} × ${mult(g)}.`, `Weekly basic pay: new rate × ${basic} hours.`, `For the year: × 52 = ${F.gbp(ans, 2)}.`], p: { k, g } };
