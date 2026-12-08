@@ -20,6 +20,10 @@ COMPETENCIES = {"Prioritising", "Integrity", "Teamwork", "Customer focus", "Safe
 # best answer may be the longest option in at most this share of scenarios (and the keyed
 # worst the shortest in at most this share).
 MAX_LONGEST_BEST = 1 / 3
+LEVELS = {"moderate", "hard"}
+# Balance: every skill has enough situations for a student doing several rounds, none dominates,
+# and the Hard setting has plenty to draw on.
+SKILL_MIN, SKILL_MAX, HARD_MIN = 8, 14, 0.35
 
 
 def load():
@@ -56,6 +60,8 @@ def load():
             by_len = sorted(opts, key=lambda o: len(o["text"]))
             longest_best += by_len[-1]["rank"] == 1
             shortest_worst += by_len[0]["rank"] == 4
+        if s.get("level") not in LEVELS:
+            errors.append(f"{where}: 'level' must be 'moderate' or 'hard'")
         if not isinstance(s.get("checked"), bool):
             errors.append(f"{where}: 'checked' must be true or false")
         t = s.get("twin")
@@ -67,11 +73,20 @@ def load():
                 errors.append(f"{where}: twins must test the same competency")
             elif other.get("text") == s.get("text"):
                 errors.append(f"{where}: a twin must use different words")
+            elif [o["text"] for o in sorted(other["options"], key=lambda o: o["rank"])] == [o["text"] for o in sorted(opts, key=lambda o: o["rank"])]:
+                errors.append(f"{where}: a twin's options must be reworded too")
     if sc and longest_best > len(sc) * MAX_LONGEST_BEST:
         errors.append(f"the best answer is the longest option in {longest_best} of {len(sc)} scenarios: "
                       "shorten some best answers or lengthen weaker ones, so length doesn't give the key away")
     if sc and shortest_worst > len(sc) * MAX_LONGEST_BEST:
         errors.append(f"the worst answer is the shortest option in {shortest_worst} of {len(sc)} scenarios")
+    skills = {c: sum(1 for s in sc if s.get("competency") == c) for c in sorted(COMPETENCIES)}
+    for c, n in skills.items():
+        if not SKILL_MIN <= n <= SKILL_MAX:
+            errors.append(f"{c} has {n} situations: keep every skill between {SKILL_MIN} and {SKILL_MAX}")
+    hard = sum(1 for s in sc if s.get("level") == "hard")
+    if sc and hard < len(sc) * HARD_MIN:
+        errors.append(f"only {hard} of {len(sc)} situations are hard: at least {round(HARD_MIN * 100)}% should be")
     if errors:
         sys.exit("SJT bank has problems:\n  " + "\n  ".join(errors))
     return sc, themes
@@ -80,7 +95,7 @@ def load():
 def publish():
     sc, themes = load()
     os.makedirs(OUT_DIR, exist_ok=True)
-    live = [dict(s) for s in sc if s["checked"]]
+    live = [{k: v for k, v in s.items() if k != "added"} for s in sc if s["checked"]]
     live_ids = {s["id"] for s in live}
     for s in live:  # a twin only counts once both halves are approved
         if s.get("twin") not in live_ids:
@@ -92,20 +107,27 @@ def publish():
     if os.path.exists(stale):
         os.remove(stale)
     pairs = sum(1 for s in sc if s.get("twin")) // 2
-    print(f"OK: {len(sc)} SJT scenarios ({pairs} reworded pairs), {len(live)} approved and live, "
+    hard = sum(1 for s in sc if s["level"] == "hard")
+    print(f"OK: {len(sc)} SJT scenarios ({pairs} reworded pairs, {hard} hard), {len(live)} approved and live, "
           f"{len(sc) - len(live)} waiting for approval.")
+    count = lambda key: ", ".join(f"{k} {v}" for k, v in sorted(
+        {s[key]: sum(1 for x in sc if x[key] == s[key]) for s in sc}.items(), key=lambda kv: -kv[1]))
+    print(f"  By skill: {count('competency')}")
+    print(f"  Settings: {len({s['setting'] for s in sc})} different")
     return sc
 
 
 def review(sc):
-    todo = [s for s in sc if not s["checked"]]
-    lines = ["# Situational judgement: answer keys to check", "",
-             f"{len(todo)} scenarios. For each one: is the order right (1 = most effective, 4 = least)? "
+    # Newest first (scenarios carry "added": "YYYY-MM-DD"), then anything not yet approved, then the rest.
+    todo = sorted(sc, key=lambda s: (s.get("added", ""), not s["checked"]), reverse=True)
+    lines = ["# Situational judgement: answer keys to spot-check", "",
+             f"All {len(sc)} scenarios, newest first. For each one: is the order right (1 = most effective, 4 = least)? "
              "Is any reason wrong or unfair? Tell Claude which numbers to change, or say \"approved\".", "",
              "Pairs marked **Twin of** are the same judgement in different words. The full test uses them to "
              "check a student answers consistently, so their keys must match rank for rank.", ""]
     for n, s in enumerate(todo, 1):
-        lines += [f"## {n}. {s['competency']} · {s['setting']} (`{s['id']}`)", "",
+        lines += [f"## {n}. {s['competency']} · {s['setting']} · {s['level'].capitalize()} (`{s['id']}`)"
+                  + (f" · added {s['added']}" if s.get("added") else "") + ("" if s["checked"] else " · **not yet approved**"), "",
                   f"Shows: {', '.join(s['values'])}" + (f" · **Twin of** `{s['twin']}`" if s.get("twin") else ""), "",
                   s["text"], ""]
         for o in sorted(s["options"], key=lambda o: o["rank"]):
