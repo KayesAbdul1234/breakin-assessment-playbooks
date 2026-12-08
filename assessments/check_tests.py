@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assessments", "sjt.json")
 OUT_DIR = os.path.join(ROOT, "site", "data", "tests")
 REVIEW = os.path.join(ROOT, "private", "sjt-review.md")
-COMPETENCIES = {"Prioritising", "Integrity", "Teamwork", "Customer focus", "Safety", "Learning from feedback",
+COMPETENCIES = {"Prioritising", "Integrity", "Teamwork", "Customer focus", "Safety and security", "Learning from feedback",
                 "Communication", "Resilience", "Initiative", "Adaptability", "Inclusion"}
 # A test-wise student picks the longest option. Real tests guard against that, so the keyed
 # best answer may be the longest option in at most this share of scenarios (and the keyed
