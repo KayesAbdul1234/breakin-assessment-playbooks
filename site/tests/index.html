@@ -197,6 +197,16 @@
   .rk[aria-pressed="true"]{background:var(--accent-ink);border-color:var(--accent-ink);color:var(--bg)}
   .rk[disabled]{cursor:default;transform:none}
   .pickers .rl{font-size:13px;color:var(--muted);align-self:center;margin-right:2px}
+  /* Rate each response: a four-step scale under every response, worst to best (Civil Service style) */
+  .scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+  .rt{appearance:none;font:700 13px/1.25 var(--f-body);min-height:44px;padding:8px 6px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;cursor:pointer;transition:transform .25s var(--spring)}
+  .rt:hover{color:var(--ink);border-color:var(--accent-ink)}
+  .rt:active{transform:scale(.96)}
+  .rt[aria-pressed="true"]{background:var(--accent-ink);border-color:var(--accent-ink);color:var(--bg)}
+  .rt[disabled]{cursor:default;transform:none}
+  .rt.is-key{box-shadow:0 0 0 2px var(--right);border-color:var(--right);color:var(--ink)}
+  .rt.is-key[aria-pressed="true"]{background:var(--right);color:#fff}
+  @media (max-width:560px){.scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
   /* Consistency: the same judgement asked twice */
   .pairs{list-style:none;margin:var(--s-3) 0 0;padding:0;display:grid;gap:var(--s-3)}
@@ -358,7 +368,11 @@
     practice: { name: 'Practice', n: 6, feedback: 'key', blurb: '6 situations, the full answer key after each' },
     full: { name: 'Full test', n: 16, feedback: 'end', blurb: '16 situations, some asked twice in different words' },
     rank: { name: 'Ranking test', n: 8, feedback: 'key', rank: true, blurb: '8 situations: put all four responses in order' },
+    rate: { name: 'Rate each response', n: 8, feedback: 'key', rate: true, blurb: '8 situations: rate every response, from counterproductive to effective' },
   };
+  // The rating scale, worst first, as the Civil Service Judgement Test words it (gov.uk).
+  const SCALE = ['counterproductive', 'ineffective', 'fairly effective', 'effective'];
+  const capFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
 
   /* ---------- History (this device only) ---------- */
   const hist = { get(k) { try { return JSON.parse(localStorage.getItem('bt-hist') || '{}')[k] || []; } catch (e) { return []; } },
@@ -502,16 +516,16 @@
         ${sjtReady ? `<li class="trow" id="sjt">
           <div>
             <h3>Situational judgement</h3>
-            <p class="what">Work situations a new apprentice could face. Pick the most and least effective responses, or rank all four.</p>
+            <p class="what">Work situations a new apprentice could face. Pick the most and least effective responses, rank all four, or rate each one.</p>
             <dl class="real">
               <dt>What the real test looks like</dt>
-              <dd>Usually untimed. You pick the most and least effective response, or rank them all: KPMG's apprentice test asks you to rank the answers most like you. Your answers are compared with a key of the most and least effective responses, and the same kind of situation often comes back in different words to check you answer the same way.</dd>
+              <dd>Usually untimed. You pick the most and least effective response, rank them all, or rate each one: KPMG's apprentice test asks you to rank the answers most like you, and the Civil Service asks you to rate every response as effective, fairly effective, ineffective or counterproductive, so two can get the same rating. Your answers are compared with an expert key, and the same kind of situation often comes back in different words to check you answer the same way.</dd>
             </dl>
             <p class="tip"><b>Mentor tip:</b> before your real test, read the values of the employer you're applying to, on their careers site. Keep them in mind as you answer: the best responses usually show them.</p>
             ${sjtPreview ? '<p class="preview">Preview on this computer only: these answer keys haven\'t been checked by Kayes yet.</p>' : ''}
             ${mineRow('sjt')}
           </div>
-          <div class="modes">${modeLink('sjt', 'demo', SJT_MODES.demo)}${modeLink('sjt', 'practice', SJT_MODES.practice)}${modeLink('sjt', 'full', SJT_MODES.full, true)}${modeLink('sjt', 'rank', SJT_MODES.rank)}</div>
+          <div class="modes">${modeLink('sjt', 'demo', SJT_MODES.demo)}${modeLink('sjt', 'practice', SJT_MODES.practice)}${modeLink('sjt', 'full', SJT_MODES.full, true)}${modeLink('sjt', 'rank', SJT_MODES.rank)}${modeLink('sjt', 'rate', SJT_MODES.rate)}</div>
         </li>` : ''}
         <li class="trow" id="games">
           <div>
@@ -807,6 +821,7 @@
   /* ---------- SJT run ---------- */
   const byId = id => sjt.find(s => s.id === id);
   const keyRank = (s, k) => s.options[k].rank;
+  const keyRate = (s, k) => SCALE.indexOf(s.options[k].rating); // 0 = counterproductive … 3 = effective
   // One scenario from each reworded pair, so practice rounds don't repeat themselves.
   function oneOfEach(list) { const seen = new Set(); return list.filter(s => { if (!s.twin || !byId(s.twin)) return true; if (seen.has(s.twin)) return false; seen.add(s.id); return true; }); }
   /* No repeats until you've seen them all, and the level you chose. The ids each student has had are kept
@@ -853,7 +868,7 @@
 
   function runSJT(mode) {
     const M = mode === 'retry' ? { name: 'Retry your mistakes', n: 10, feedback: 'key', retry: true } : SJT_MODES[mode]; if (!M || sjt.length < 8) return hub();
-    const rank = !!M.rank, lv = mode === 'demo' || mode === 'retry' ? null : getLevel();
+    const rank = !!M.rank, rate = !!M.rate, lv = mode === 'demo' || mode === 'retry' ? null : getLevel();
     document.title = `Situational judgement ${M.name.toLowerCase()} | BreakIn`;
     const ui = room(`Situational judgement · ${M.name}${lv === 'hard' ? ' · Hard' : ''}`, false);
     const pool = sjtPool(mode, M.n);
@@ -866,24 +881,31 @@
       const s = pool[i], order = shuffleArr(s.options.map((o, k) => k)); let most = null, least = null; const given = {}; t0 = Date.now(); ui.render();
       if (mode !== 'demo') seenSJT.add(s.id);
       const saved = M.retry && mistakes.get('sjt').find(e => e.id === s.id);
-      const pickers = rank
+      const pickers = rate
+        ? `<div class="scale" role="group" aria-label="How effective is this response?">${SCALE.map((r, j) => `<button class="rt" type="button" aria-pressed="false" data-v="${j}">${capFirst(r)}</button>`).join('')}</div>`
+        : rank
         ? `<div class="pickers" role="group" aria-label="Your rank for this response"><span class="rl">Rank:</span>${[1, 2, 3, 4].map(r => `<button class="rk" type="button" aria-pressed="false" data-r="${r}" aria-label="${ORD[r - 1]}">${r}</button>`).join('')}</div>`
         : `<div class="pickers"><button class="pk most" type="button" aria-pressed="false" data-r="most">Most effective</button><button class="pk least" type="button" aria-pressed="false" data-r="least">Least effective</button></div>`;
+      const needText = rate ? 'Rate all four responses.' : rank ? 'Give each response a different number.' : 'Pick one of each.';
       ui.stage.innerHTML = `<div class="wrap room one"><div>
         ${sjtPreview ? '<p class="preview">Preview: answer key not yet checked by Kayes.</p>' : ''}
         ${saved ? `<p class="step">${esc(s.competency)} · missed ${saved.tries ? `${saved.tries + 1} times, last on` : 'on'} ${dateText(saved.at)}</p>` : ''}
         <p class="scen-meta">${esc(s.setting)}</p><p class="scen">${esc(s.text)}</p>
-        <p class="ask">${rank ? 'Rank the responses from <b>1, most effective</b>, to <b>4, least effective</b>. Some real tests word this as "most like you": answer as you at your best at work.' : 'Choose the <b>most effective</b> and the <b>least effective</b> response.'}</p>
+        <p class="ask">${rate ? 'Rate how effective <b>each</b> response would be. Judge each one on its own: two responses can get the same rating.' : rank ? 'Rank the responses from <b>1, most effective</b>, to <b>4, least effective</b>. Some real tests word this as "most like you": answer as you at your best at work.' : 'Choose the <b>most effective</b> and the <b>least effective</b> response.'}</p>
         <ul class="resp">${order.map(k => `<li data-k="${k}"><p>${esc(s.options[k].text)}</p>${pickers}<div class="key-r" hidden></div></li>`).join('')}</ul>
-        <div class="sub-row"><button class="btn btn-primary" type="button" id="go" disabled>${M.feedback === 'end' ? (i + 1 < n ? 'Next situation' : 'Finish') : 'Check my answer'}</button><span class="hint" id="hint">${rank ? 'Give each response a different number.' : 'Pick one of each.'}</span></div>
+        <div class="sub-row"><button class="btn btn-primary" type="button" id="go" disabled>${M.feedback === 'end' ? (i + 1 < n ? 'Next situation' : 'Finish') : 'Check my answer'}</button><span class="hint" id="hint">${needText}</span></div>
         <div id="vnote"></div></div></div>`;
       const go = ui.stage.querySelector('#go'), hint = ui.stage.querySelector('#hint');
-      const complete = () => rank ? Object.keys(given).length === 4 : most !== null && least !== null;
+      const complete = () => rank || rate ? Object.keys(given).length === 4 : most !== null && least !== null;
       const sync = () => { ui.stage.querySelectorAll('.resp li').forEach(li => { const k = +li.dataset.k;
-          if (rank) li.querySelectorAll('.rk').forEach(b => b.setAttribute('aria-pressed', given[k] === +b.dataset.r));
+          if (rate) li.querySelectorAll('.rt').forEach(b => b.setAttribute('aria-pressed', given[k] === +b.dataset.v));
+          else if (rank) li.querySelectorAll('.rk').forEach(b => b.setAttribute('aria-pressed', given[k] === +b.dataset.r));
           else { li.querySelector('.most').setAttribute('aria-pressed', most === k); li.querySelector('.least').setAttribute('aria-pressed', least === k); } });
-        go.disabled = !complete(); hint.textContent = go.disabled ? (rank ? 'Give each response a different number.' : 'Pick one of each.') : ''; };
-      if (rank) ui.stage.querySelectorAll('.rk').forEach(b => b.onclick = () => { const k = +b.closest('li').dataset.k, r = +b.dataset.r;
+        go.disabled = !complete(); hint.textContent = go.disabled ? needText : ''; };
+      // Rating: each response on its own, so two can share a rating; tapping the chosen one again clears it.
+      if (rate) ui.stage.querySelectorAll('.rt').forEach(b => b.onclick = () => { const k = +b.closest('li').dataset.k, v = +b.dataset.v;
+        if (given[k] === v) delete given[k]; else given[k] = v; sync(); });
+      else if (rank) ui.stage.querySelectorAll('.rk').forEach(b => b.onclick = () => { const k = +b.closest('li').dataset.k, r = +b.dataset.r;
         // Giving a number that's already used swaps it, so the four stay different.
         const holder = Object.keys(given).find(x => given[x] === r && +x !== k);
         if (holder !== undefined) { if (given[k]) given[holder] = given[k]; else delete given[holder]; }
@@ -892,18 +914,21 @@
         if (b.dataset.r === 'most') { most = most === k ? null : k; if (least === k) least = null; } else { least = least === k ? null : k; if (most === k) most = null; } sync(); });
       go.onclick = () => {
         let pts, max;
-        if (rank) { pts = 0; max = 4; for (const k in given) { const d = Math.abs(given[k] - keyRank(s, k)); pts += d === 0 ? 1 : d === 1 ? .5 : 0; } }
+        if (rate) { pts = 0; max = 4; for (const k in given) { const d = Math.abs(given[k] - keyRate(s, k)); pts += d === 0 ? 1 : d === 1 ? .5 : 0; } }
+        else if (rank) { pts = 0; max = 4; for (const k in given) { const d = Math.abs(given[k] - keyRank(s, k)); pts += d === 0 ? 1 : d === 1 ? .5 : 0; } }
         else { const m = keyRank(s, most), l = keyRank(s, least); pts = (m === 1 ? 1 : m === 2 ? .5 : 0) + (l === 4 ? 1 : l === 3 ? .5 : 0); max = 2; }
         res.push({ s, most, least, given: { ...given }, pts, max, t: Date.now() - t0 });
         // Mistakes: any situation that doesn't match the key in full is saved; in a retry, a full match takes it off.
         if (M.retry) { if (pts === max) mistakes.remove('sjt', s.id); else mistakes.missed('sjt', s.id); }
         else if (mode !== 'demo' && pts < max) mistakes.add('sjt', { id: s.id, at: Date.now(), mode, tries: 0 });
         if (M.feedback === 'end') { i++; return show(); }
-        ui.stage.querySelectorAll('.pk,.rk').forEach(b => b.disabled = true);
-        ui.stage.querySelectorAll('.resp li').forEach(li => { const k = +li.dataset.k, o = s.options[k]; li.classList.add('k' + o.rank);
+        ui.stage.querySelectorAll('.pk,.rk,.rt').forEach(b => b.disabled = true);
+        ui.stage.querySelectorAll('.resp li').forEach(li => { const k = +li.dataset.k, o = s.options[k]; if (!rate) li.classList.add('k' + o.rank); // rating: the key's button is outlined instead
           const kr = li.querySelector('.key-r'); kr.hidden = false;
-          kr.innerHTML = `<b>${['Most effective', 'Second best', 'Third', 'Least effective'][o.rank - 1]}.</b>${rank ? ` You put it ${ORD[given[k] - 1]}.` : ''} ${esc(o.why)}`; });
-        go.textContent = i + 1 < n ? 'Next situation' : 'See your report'; hint.innerHTML = `<b>${pts} of ${max} marks.</b> ${pts === max ? (M.retry ? 'Spot on. That one\'s fixed: it\'s off your list.' : 'Spot on.') : M.retry ? 'It stays on your list. Read why each response sits where it does.' : 'Read why each response sits where it does.'}`;
+          if (rate) { const kv = keyRate(s, k); li.querySelector(`.rt[data-v="${kv}"]`).classList.add('is-key');
+            kr.innerHTML = `<b>${capFirst(o.rating)}.</b> ${given[k] === kv ? 'You said the same.' : `You said ${SCALE[given[k]]}.`} ${esc(o.why)}`; }
+          else kr.innerHTML = `<b>${['Most effective', 'Second best', 'Third', 'Least effective'][o.rank - 1]}.</b>${rank ? ` You put it ${ORD[given[k] - 1]}.` : ''} ${esc(o.why)}`; });
+        go.textContent = i + 1 < n ? 'Next situation' : 'See your report'; hint.innerHTML = `<b>${pts} of ${max} marks.</b> ${pts === max ? (M.retry ? 'Spot on. That one\'s fixed: it\'s off your list.' : 'Spot on.') : M.retry ? 'It stays on your list. Read why each response sits where it does.' : rate ? 'Read why each response is rated the way it is.' : 'Read why each response sits where it does.'}`;
         ui.stage.querySelector('#vnote').innerHTML = valueNote(s);
         go.onclick = () => { i++; show(); }; go.focus({ preventScroll: true });
       };
@@ -928,7 +953,7 @@
     document.getElementById('leave').textContent = 'All tests';
     const max = res.reduce((s, r) => s + r.max, 0), got = res.reduce((s, r) => s + r.pts, 0), pct = max ? Math.round(got / max * 100) : 0;
     const comp = {}; res.forEach(r => { const c = comp[r.s.competency] = comp[r.s.competency] || { got: 0, max: 0 }; c.got += r.pts; c.max += r.max; });
-    const pairs = M.rank ? [] : consistency(res), inconsistent = pairs.filter(p => !p.ok);
+    const pairs = M.rank || M.rate ? [] : consistency(res), inconsistent = pairs.filter(p => !p.ok);
     const weak = Object.entries(comp).filter(([, c]) => c.got < c.max).sort((a, b) => a[1].got / a[1].max - b[1].got / b[1].max)[0];
     if (mode !== 'demo' && !M.retry) hist.add('sjt-' + mode, { score: `${pct}%`, level: lv, date: Date.now() });
     const fixed = res.filter(r => r.pts === r.max).length, left = mistakes.get('sjt').length, missed = res.length - fixed;
@@ -939,19 +964,24 @@
     const q = (r, rank) => nm(r, r.s.options.findIndex(o => o.rank === rank)).replace(/\.$/, ''); // quoted inside a sentence
     const bar = (label, g, m) => `<li><span>${label}</span><span class="track"><i style="transform:scaleX(${m ? g / m : 0})"></i></span><span class="n">${g} of ${m}</span></li>`;
     // Where the marks went: on most-effective picks or least-effective ones? (Most and least only.)
-    const lost = M.rank ? null : res.reduce((o, r) => { const m = keyRank(r.s, r.most), l = keyRank(r.s, r.least);
+    const lost = M.rank || M.rate ? null : res.reduce((o, r) => { const m = keyRank(r.s, r.most), l = keyRank(r.s, r.least);
       o.most += 1 - (m === 1 ? 1 : m === 2 ? .5 : 0); o.least += 1 - (l === 4 ? 1 : l === 3 ? .5 : 0); return o; }, { most: 0, least: 0 });
     const side = lost && lost.least >= 1 && lost.least >= lost.most * 2 ? 'least' : lost && lost.most >= 1 && lost.most >= lost.least * 2 ? 'most' : null;
-    const sideNote = side ? ` Most of the marks you lost (${lost[side]} of ${lost.most + lost.least}) were on your <b>${side} effective</b> picks: in the list below, compare yours with the key's and read why.` : '';
+    // Rating: were you too generous or too harsh? Real keys often rate a helpful-sounding response as counterproductive.
+    const tilt = M.rate ? res.reduce((o, r) => { for (const k in r.given) { const d = r.given[k] - keyRate(r.s, k); o[d > 0 ? 'up' : d < 0 ? 'down' : 'exact']++; } return o; }, { up: 0, down: 0, exact: 0 }) : null;
+    const rateNote = !tilt ? '' : tilt.up >= 2 && tilt.up >= tilt.down * 2 ? ` You rated <b>${tilt.up} responses as more effective</b> than the key. Weak responses in real tests often sound helpful: before you rate one, ask what it leaves undone or what it could make worse.`
+      : tilt.down >= 2 && tilt.down >= tilt.up * 2 ? ` You rated <b>${tilt.down} responses as less effective</b> than the key. A response doesn't have to be the best one to be fairly effective: judge each one on its own.` : '';
+    const sideNote = side ? ` Most of the marks you lost (${lost[side]} of ${lost.most + lost.least}) were on your <b>${side} effective</b> picks: in the list below, compare yours with the key's and read why.` : rateNote;
     const todo = M.retry ? (left ? `Still on your list: ${left}. Read the reasons below, then come back to them in a day or two: it sticks better than doing them again straight away.` : 'Your list is empty. Try the full test on Hard to find the next ones.') : (inconsistent.length ? `You answered ${inconsistent.length} of the repeated situations differently the second time. Real tests notice this, so read those pairs above first.`
       : weak ? `Your lowest skill was <b>${esc(weak[0])}</b>. Read the reasons for those situations below, then try another practice round.` : 'Every pick matched. Try the full test with situations you haven\'t seen.') + sideNote;
-    const nextMode = M.retry ? (left ? 'retry' : 'full') : mode === 'practice' ? 'full' : mode === 'full' ? 'rank' : 'practice';
+    const nextMode = M.retry ? (left ? 'retry' : 'full') : mode === 'practice' ? 'full' : mode === 'full' ? 'rank' : mode === 'rank' ? 'rate' : 'practice';
     stage.innerHTML = `<div class="wrap rep">
       <div class="rep-head"><div class="score" style="--p:${pct}"><span>${pct}%<small>${got} of ${max} marks</small></span></div>
         <div><h2>${mode === 'demo' ? 'Demo finished' : M.retry ? `Fixed ${fixed} of ${res.length}` : `${got} of ${max} marks`}</h2><p class="lead">${verdict}</p>${mode !== 'demo' && !M.retry && missed ? `<p class="saved">${missed} situation${missed === 1 ? ' that didn\'t' : 's that didn\'t'} match the key ${missed === 1 ? 'is' : 'are'} saved on this device. <a href="#t/sjt/retry">Retry your mistakes</a></p>` : ''}</div></div>
       <dl class="stats">
-        <div><dt>Situations</dt><dd>${res.length}<small>${M.rank ? '4 marks each, half a mark when one place out' : '2 marks each'}</small></dd></div>
+        <div><dt>Situations</dt><dd>${res.length}<small>${M.rank ? '4 marks each, half a mark when one place out' : M.rate ? '4 marks each, half a mark when one step out' : '2 marks each'}</small></dd></div>
         ${pairs.length ? `<div><dt>Same answer both times</dt><dd>${pairs.length - inconsistent.length} of ${pairs.length}<small>Situations that came up twice in different words</small></dd></div>`
+          : M.rate ? `<div><dt>Rated the same as the key</dt><dd>${tilt.exact} of ${res.length * 4}<small>Responses, each judged on its own</small></dd></div>`
           : `<div><dt>${M.rank ? 'Ranked exactly right' : 'Both picks right'}</dt><dd>${res.filter(r => r.pts === r.max).length}<small>${M.rank ? 'All four in the key\'s order' : 'Most and least both matched the key'}</small></dd></div>`}
         <div><dt>Time taken</dt><dd>${mins < 1 ? 'Under 1 min' : mins + ' min'}<small>Real tests are usually untimed</small></dd></div>
       </dl>
@@ -964,9 +994,11 @@
             <p>Least effective: <span class="${p.leastSame ? 'same' : 'diff'}">${nm(r, r.least)}</span>${keyRank(r.s, r.least) === 4 ? ' <small class="mk">matches the key</small>' : ''}</p></div>`).join('<span class="eq" aria-hidden="true">=</span>')}</div>
           ${p.keyed ? '' : `<p class="fix">${p.ok ? 'Consistent, but not the key\'s answer. ' : ''}The key for both: most effective is "${q(p.a, 1)}" and least effective is "${q(p.a, 4)}". Who is involved, and where, doesn't change the right call.</p>`}</li>`).join('')}</ul></div>` : ''}
       <div class="todo"><h3>What to practise next</h3><p>${todo}</p>
-        <div class="row"><a class="btn btn-light" href="#t/sjt/${nextMode}" id="next">${{ full: 'Take the full test', rank: 'Try the ranking test', practice: 'Do a practice round', retry: 'Retry your mistakes' }[nextMode]}</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
-      ${mode === 'demo' || M.retry ? '' : rateBlock(M.rank ? 'situational judgement test where you rank the answers' : 'situational judgement test')}
+        <div class="row"><a class="btn btn-light" href="#t/sjt/${nextMode}" id="next">${{ full: 'Take the full test', rank: 'Try the ranking test', rate: 'Try rating each response', practice: 'Do a practice round', retry: 'Retry your mistakes' }[nextMode]}</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
+      ${mode === 'demo' || M.retry ? '' : rateBlock(M.rank ? 'situational judgement test where you rank the answers' : M.rate ? 'situational judgement test where you rate each response' : 'situational judgement test')}
       <div><h3>Every situation, explained</h3><ul class="mist">${res.map(r => { const best = r.s.options.findIndex(o => o.rank === 1), worst = r.s.options.findIndex(o => o.rank === 4);
+        if (M.rate) return `<li><p class="mq">${esc(r.s.text)}</p><ol class="ma">${[1, 2, 3, 4].map(rk => { const k = r.s.options.findIndex(o => o.rank === rk), kv = keyRate(r.s, k);
+          return `<li><b class="${r.given[k] === kv ? 'corr' : 'yours'}">${nm(r, k)}</b> Key: ${SCALE[kv]}. ${r.given[k] === kv ? 'You said the same.' : `You said ${SCALE[r.given[k]]}.`} ${esc(r.s.options[k].why)}</li>`; }).join('')}</ol></li>`;
         if (M.rank) return `<li><p class="mq">${esc(r.s.text)}</p><ol class="ma">${[1, 2, 3, 4].map(rk => { const k = r.s.options.findIndex(o => o.rank === rk);
           return `<li><b class="${r.given[k] === rk ? 'corr' : 'yours'}">${nm(r, k)}</b> You put it ${ORD[r.given[k] - 1]}. ${esc(r.s.options[k].why)}</li>`; }).join('')}</ol></li>`;
         return `<li><p class="mq">${esc(r.s.text)}</p>

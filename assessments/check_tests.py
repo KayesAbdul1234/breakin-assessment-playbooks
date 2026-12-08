@@ -8,7 +8,7 @@ Only scenarios Kayes has approved ("checked": true) go into site/data/tests/sjt.
 the live site reads. Unchecked ones go into sjt-preview.json, which the page loads only on
 localhost. build.py runs publish(), so a broken scenario stops the build.
 """
-import json, os, sys
+import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assessments", "sjt.json")
@@ -24,6 +24,18 @@ LEVELS = {"moderate", "hard"}
 # Balance: every skill has enough situations for a student doing several rounds, none dominates,
 # and the Hard setting has plenty to draw on.
 SKILL_MIN, SKILL_MAX, HARD_MIN = 8, 14, 0.35
+# Rate-each-response format (Civil Service Judgement Test style): every response is rated on its own,
+# so two can share a rating, but a better-ranked response never gets a lower rating than a worse one.
+RATINGS = ["effective", "fairly effective", "ineffective", "counterproductive"]
+# Giveaways a test-wise student learns: the worst option opens with doing nothing ("Leave it:", "Say
+# nothing"), or carries its own excuse ("..., since it's only small"). Real tests make the worst option
+# sound reasonable. If a pattern turns up at least TELL_MIN times, at most TELL_MAX_WORST of those
+# options may be the keyed worst.
+TELLS = {
+    "open with doing nothing": r"^(Leave it|Leave them|Leave the|Say nothing|Ignore|Keep quiet|Keep it to yourself|Do nothing|Carry on|Wait|Assume)\b",
+    "give themselves an excuse": r"\b(since|because|as they|as it|as your)\b",
+}
+TELL_MIN, TELL_MAX_WORST = 6, 0.5
 
 
 def load():
@@ -54,6 +66,13 @@ def load():
         for o in opts:
             if not o.get("text") or not o.get("why"):
                 errors.append(f"{where}: every option needs 'text' and 'why'")
+        rated = [o.get("rating") for o in sorted(opts, key=lambda o: o.get("rank") or 0)]
+        if any(r not in RATINGS for r in rated):
+            errors.append(f"{where}: every option needs a 'rating', one of {RATINGS}")
+        elif [RATINGS.index(r) for r in rated] != sorted(RATINGS.index(r) for r in rated):
+            errors.append(f"{where}: ratings must not get better as the rank gets worse ({', '.join(rated)})")
+        elif rated[0] not in RATINGS[:2] or rated[-1] not in RATINGS[2:]:
+            errors.append(f"{where}: the best response must be rated effective or fairly effective, the worst ineffective or counterproductive")
         if len({o.get("text") for o in opts}) != len(opts):
             errors.append(f"{where}: two options have the same text")
         if len(opts) == 4 and all(o.get("text") for o in opts):
@@ -73,6 +92,8 @@ def load():
                 errors.append(f"{where}: twins must test the same competency")
             elif other.get("text") == s.get("text"):
                 errors.append(f"{where}: a twin must use different words")
+            elif [o.get("rating") for o in sorted(other["options"], key=lambda o: o["rank"])] != rated:
+                errors.append(f"{where}: twins must have the same ratings, rank for rank")
             elif [o["text"] for o in sorted(other["options"], key=lambda o: o["rank"])] == [o["text"] for o in sorted(opts, key=lambda o: o["rank"])]:
                 errors.append(f"{where}: a twin's options must be reworded too")
     if sc and longest_best > len(sc) * MAX_LONGEST_BEST:
@@ -80,6 +101,12 @@ def load():
                       "shorten some best answers or lengthen weaker ones, so length doesn't give the key away")
     if sc and shortest_worst > len(sc) * MAX_LONGEST_BEST:
         errors.append(f"the worst answer is the shortest option in {shortest_worst} of {len(sc)} scenarios")
+    for name, pat in TELLS.items():
+        hits = [o["rank"] for s in sc for o in s.get("options") or [] if re.search(pat, o.get("text") or "")]
+        worst = hits.count(4)
+        if len(hits) >= TELL_MIN and worst > len(hits) * TELL_MAX_WORST:
+            errors.append(f"{worst} of the {len(hits)} options that {name} are the keyed worst: a student can spot "
+                          "the worst answer from its wording. Make weak options sound reasonable (see assessments/CLAUDE.md)")
     skills = {c: sum(1 for s in sc if s.get("competency") == c) for c in sorted(COMPETENCIES)}
     for c, n in skills.items():
         if not SKILL_MIN <= n <= SKILL_MAX:
@@ -122,7 +149,7 @@ def review(sc):
     todo = sorted(sc, key=lambda s: (s.get("added", ""), not s["checked"]), reverse=True)
     lines = ["# Situational judgement: answer keys to spot-check", "",
              f"All {len(sc)} scenarios, newest first. For each one: is the order right (1 = most effective, 4 = least)? "
-             "Is any reason wrong or unfair? Tell Claude which numbers to change, or say \"approved\".", "",
+             "Is each rating (judged on its own) fair? Is any reason wrong or unfair? Tell Claude which numbers to change, or say \"approved\".", "",
              "Pairs marked **Twin of** are the same judgement in different words. The full test uses them to "
              "check a student answers consistently, so their keys must match rank for rank.", ""]
     for n, s in enumerate(todo, 1):
@@ -131,7 +158,7 @@ def review(sc):
                   f"Shows: {', '.join(s['values'])}" + (f" · **Twin of** `{s['twin']}`" if s.get("twin") else ""), "",
                   s["text"], ""]
         for o in sorted(s["options"], key=lambda o: o["rank"]):
-            lines.append(f"{o['rank']}. **{o['text']}**  \n   _{o['why']}_")
+            lines.append(f"{o['rank']}. **{o['text']}** ({o['rating']})  \n   _{o['why']}_")
         lines.append("")
     open(REVIEW, "w", encoding="utf-8").write("\n".join(lines))
     print(f"Wrote {os.path.relpath(REVIEW, ROOT)}")

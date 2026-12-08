@@ -41,6 +41,7 @@ SCENARIOS = [
     ("situational judgement practice", "QA.sjt('practice')"),
     ("situational judgement full test", "QA.sjt('full')"),
     ("situational judgement ranking", "QA.sjt('rank')"),
+    ("situational judgement rate each response", "QA.sjt('rate')"),
     ("numerical timed test, hard", "QA.numerical('standard', {level: 'hard'})"),
     ("numerical quick-fire, hard", "QA.numerical('quick', {level: 'hard'})"),
     ("numerical type your answer, hard", "QA.numerical('typed', {level: 'hard'})"),
@@ -50,7 +51,7 @@ SCENARIOS = [
 ]
 # A phone in dark mode only needs to show the screens render: one of each kind.
 DARK = {"numerical practice", "numerical type your answer", "situational judgement full test", "situational judgement ranking",
-        "numerical retry your mistakes", "situational judgement retry your mistakes"}
+        "situational judgement rate each response", "numerical retry your mistakes", "situational judgement retry your mistakes"}
 
 
 def errors_since(ws, start):

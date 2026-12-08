@@ -187,7 +187,11 @@ window.QA = (() => {
   }
 
   /* ---------- Situational judgement ---------- */
-  const SJT = { demo: { n: 2, key: true }, practice: { n: 6, key: true }, full: { n: 16 }, rank: { n: 8, key: true, rank: true } };
+  const SJT = { demo: { n: 2, key: true }, practice: { n: 6, key: true }, full: { n: 16 }, rank: { n: 8, key: true, rank: true }, rate: { n: 8, key: true, rate: true } };
+  const SCALE = ['counterproductive', 'ineffective', 'fairly effective', 'effective'];
+  // Rating plans: 0 = the key's rating for every response, 1 = one step out on each (half marks), 2 = the scale turned upside down.
+  const rateFor = (key, plan) => plan === 0 ? key : plan === 1 ? (key === 3 ? 2 : key + 1) : 3 - key;
+  const scoreRate = (pairs) => pairs.reduce((p, [g, k]) => { const d = Math.abs(g - k); return p + (d === 0 ? 1 : d === 1 ? .5 : 0); }, 0);
   let bank = null;
   async function loadBank() {
     if (bank) return bank;
@@ -209,7 +213,7 @@ window.QA = (() => {
     check(txt($('.room-top .t')).includes('· Hard') === hard, `title "${txt($('.room-top .t'))}" ${hard ? 'doesn\'t say' : 'says'} Hard`);
     let missed = 0, hardN = 0;
     const n = +txt($('#count')).match(/of (\d+)/)[1]; eq(n, D.n, 'number of situations');
-    let got = 0, max = 0, prev = '', pairs = 0, firstPair = null; const planOf = {};
+    let got = 0, max = 0, prev = '', pairs = 0, firstPair = null, exact = 0; const planOf = {}, wantOf = new Map();
     for (let i = 0; i < n; i++) {
       const text = await waitFor(() => { const t = txt($('#stage .scen')); return t && t !== prev && t; }, `situation ${i + 1}`); prev = text;
       const s = B.get(text); if (!check(s, `situation ${i + 1} isn't in the published bank`)) return { fails };
@@ -225,7 +229,21 @@ window.QA = (() => {
       planOf[s.id] = plan;
       const go = $('#go'); check(go.disabled, `"${txt(go)}" works before answering situation ${i + 1}`);
       let pts;
-      if (D.rank) {
+      if (D.rate) {
+        const keyOf = li => SCALE.indexOf(s.options[+li.dataset.k].rating), given = lis.map(li => [rateFor(keyOf(li), plan), keyOf(li)]);
+        check(given.every(([, k]) => k >= 0), `situation "${s.id}" has a response with no rating`);
+        lis.forEach((li, j) => {
+          if (i === 0 && j === 0) { // tapping the same rating twice clears it, and the button stays off until all four are rated
+            const b = li.querySelector('.rt[data-v="0"]'); b.click(); b.click();
+            check(b.getAttribute('aria-pressed') === 'false', 'tapping a rating again doesn\'t clear it');
+          }
+          li.querySelector(`.rt[data-v="${given[j][0]}"]`).click();
+          if (i === 0 && j < 3) check(go.disabled, `the button works with only ${j + 1} of 4 rated`);
+        });
+        lis.forEach((li, j) => check(li.querySelectorAll('.rt[aria-pressed="true"]').length === 1, `response ${j + 1} on situation ${i + 1} shows more than one rating`));
+        wantOf.set(i, given); exact += given.filter(([g, k]) => g === k).length;
+        pts = scoreRate(given); max += 4;
+      } else if (D.rank) {
         const want = PLAN_RANK[plan]; // want[r-1] = the number given to the key's rank-r response
         [1, 2, 3, 4].forEach(r => liOfRank(r).querySelector(`.rk[data-r="${want[r - 1]}"]`).click());
         pts = scoreRank(want); max += 4;
@@ -240,10 +258,17 @@ window.QA = (() => {
         pts = (m === 1 ? 1 : m === 2 ? .5 : 0) + (l === 4 ? 1 : l === 3 ? .5 : 0); max += 2;
       }
       check(!go.disabled, `can't submit situation ${i + 1} after answering`);
-      got += pts; if (pts < (D.rank ? 4 : 2)) missed++; go.click();
+      const per = D.rank || D.rate ? 4 : 2;
+      got += pts; if (pts < per) missed++; go.click();
       if (D.key) {
-        eq(txt($('#hint b')), `${pts} of ${D.rank ? 4 : 2} marks.`, `marks shown for situation ${i + 1}`);
-        lis.forEach(li => check(li.classList.contains('k' + s.options[+li.dataset.k].rank), `key colours wrong on situation ${i + 1}`));
+        eq(txt($('#hint b')), `${pts} of ${per} marks.`, `marks shown for situation ${i + 1}`);
+        if (D.rate) lis.forEach((li, j) => {
+          const k = wantOf.get(i)[j][1], marked = [...li.querySelectorAll('.rt.is-key')];
+          check(marked.length === 1 && +marked[0].dataset.v === k, `situation ${i + 1}: the key's rating isn't the one outlined`);
+          check(txt(li.querySelector('.key-r')).startsWith(SCALE[k].charAt(0).toUpperCase() + SCALE[k].slice(1) + '.'), `situation ${i + 1}: feedback says "${txt(li.querySelector('.key-r')).slice(0, 40)}"`);
+          check(li.querySelector('.rt').disabled, `situation ${i + 1}: ratings can still be changed after checking`);
+        });
+        else lis.forEach(li => check(li.classList.contains('k' + s.options[+li.dataset.k].rank), `key colours wrong on situation ${i + 1}`));
         fitCheck();
         $('#go').click();
       }
@@ -256,6 +281,7 @@ window.QA = (() => {
     check(txt($('.score span')).startsWith(pct + '%'), `score ring shows "${txt($('.score span'))}", expected ${pct}%`);
     eq($$('.stats dd')[0].firstChild.textContent.trim(), String(n), '"Situations" count');
     const [bg, bm] = sumBrk(); eq(`${bg} of ${bm}`, `${got} of ${max}`, 'breakdown by skill (summed)');
+    if (D.rate) eq(txt($$('.stats dd')[1]).split(/[A-Z]/)[0].trim(), `${exact} of ${n * 4}`, '"Rated the same as the key" count');
     if (mode === 'full') {
       check(pairs > 0, 'the full test had no repeated situations');
       eq($$('.pairs > li').length, pairs, 'repeated situations listed');
@@ -270,8 +296,8 @@ window.QA = (() => {
       const h = (JSON.parse(localStorage.getItem('bt-hist') || '{}')['sjt-' + mode] || [])[0];
       eq(h && h.score, `${pct}%`, 'saved history');
       eq(h && h.level, hard ? 'hard' : 'moderate', 'level in saved history');
-      await rateForm(D.rank ? 'situational judgement test where you rank the answers' : 'situational judgement test',
-        `Situational judgement, ${{ practice: 'practice', full: 'full test', rank: 'ranking test' }[mode]}${hard ? ', hard' : ''}: ${pct}%`);
+      await rateForm(D.rank ? 'situational judgement test where you rank the answers' : D.rate ? 'situational judgement test where you rate each response' : 'situational judgement test',
+        `Situational judgement, ${{ practice: 'practice', full: 'full test', rank: 'ranking test', rate: 'rate each response' }[mode]}${hard ? ', hard' : ''}: ${pct}%`);
     }
     return { fails, summary: `${got} of ${max} marks${pairs ? `, ${pairs} repeated pair${pairs > 1 ? 's' : ''}` : ''}${mode === 'full' ? `, ${hardN} hard` : ''}` };
   }
