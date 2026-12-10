@@ -20,7 +20,7 @@
  * rebuilds every Sunday at 07:00 UTC. Setup steps: newsletter/CLAUDE.md.
  */
 
-const SITE = 'https://breakin-practice.vercel.app';
+const SITE = 'https://breakin.uk';
 const MAX_WELCOMES_PER_DAY = 40;   // keeps a burst of fake sign-ups from using up the Gmail quota
 const SHOW = 8;                    // roles per section in the email; the website has the full list
 const MAX_REPORTS_PER_DAY = 30;    // experience reports; more than this in a day is almost certainly spam

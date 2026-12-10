@@ -9,7 +9,7 @@ Kayes mentors Year 12 and 13 students applying for higher and degree apprentices
 
 ## 1. Check it's live first
 
-- The feature must be on the live site, https://breakin-practice.vercel.app/. If it was just changed, confirm `python3 build.py` was run and pushed, and that the live page has the change (`curl` the live URL and look for it).
+- The feature must be on the live site, https://breakin.uk/. If it was just changed, confirm `python3 build.py` was run and pushed, and that the live page has the change (`curl` the live URL and look for it).
 - Test it end to end yourself where you can without adding real data. Forms: post with the honeypot field `website` set, which returns `{"ok":true}` and saves nothing. Pages: screenshot at desktop and `--mobile` (see `site/CLAUDE.md`).
 - Anything only Kayes can test (an email arriving, a row in his Sheet) he does once with his own details before sending. Don't send the message while any step is unconfirmed.
 
@@ -46,7 +46,7 @@ I've been building something for you and I'd love you to test it before I share 
 
 **BreakIn Weekly** is a free email every Sunday with the newest higher and degree apprenticeships from gov.uk. It shows which roles close soon and which big-name employers are hiring.
 
-1. Go to https://breakin-practice.vercel.app/weekly/
+1. Go to https://breakin.uk/weekly/
 2. Put your email in and press **Get it every Sunday**
 3. You should get a welcome email with this week's list within a minute. If you can't see it, check your spam or Promotions folder and move it to your inbox.
 
@@ -55,6 +55,6 @@ Then reply to me with:
 - Was anything confusing or broken, on the page or in the email?
 - Would you actually use this? What would make it more useful for you?
 
-If you've already done an online test or interview with an employer, there's also a "share your experience" form on the employers page: https://breakin-practice.vercel.app/employers/. Anything you share helps the people applying after you.
+If you've already done an online test or interview with an employer, there's also a "share your experience" form on the employers page: https://breakin.uk/employers/. Anything you share helps the people applying after you.
 
 Thanks, honest feedback really helps 🙏

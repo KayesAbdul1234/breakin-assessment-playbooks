@@ -50,7 +50,7 @@ python3 build.py                                         # checkers + site/ -> d
 
 ## Publishing (GitHub Pages + Vercel)
 - **Show Kayes the change on localhost first; push only after he says OK.** Work happens on a branch (e.g. `tests-review`) and is merged to `main` to go live.
-- Repo: https://github.com/KayesAbdul1234/breakin-assessment-playbooks (branch `main`). Live site: https://kayesabdul1234.github.io/breakin-assessment-playbooks/
+- Repo: https://github.com/KayesAbdul1234/breakin-assessment-playbooks (branch `main`). **Live site: https://breakin.uk** (the address to give people). GitHub Pages also serves a copy at https://kayesabdul1234.github.io/breakin-assessment-playbooks/
 - Pages serves the `docs/` folder, which must stay at the repo root (Pages can only publish from `/` or `/docs`). Edit `site/`, then run `python3 build.py`, which mirrors `site/` into `docs/` and wraps each page. `CLAUDE.md` files are never copied into `docs/`.
-- Vercel deploys every push to `main` (https://breakin-practice.vercel.app/; the old breakin-assessment-playbooks.vercel.app redirects there). `vercel.json` serves the prebuilt `docs/` with no build step, so always commit the rebuilt `docs/`.
+- Vercel deploys every push to `main` to https://breakin.uk (bought 10 Dec 2026 at Cloudflare, which holds the DNS: two CNAMEs, `@` and `www`, grey-cloud "DNS only", pointing at Vercel). www.breakin.uk, breakin-practice.vercel.app and breakin-assessment-playbooks.vercel.app all 308-redirect to it (set on the Vercel project's domains). `vercel.json` serves the prebuilt `docs/` with no build step, so always commit the rebuilt `docs/`.
 - Publish: `python3 build.py && git add -A && git commit -m "..." && git push`. This folder's git uses a repo-scoped deploy key (`~/.ssh/breakin_deploy_ed25519`, set via `core.sshCommand`). Pages rebuilds in about a minute.

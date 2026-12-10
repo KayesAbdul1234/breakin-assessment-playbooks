@@ -39,4 +39,4 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git commit -m "BreakIn Weekly: $(date -u +%F)"
           git push
-          echo "Web edition: https://breakin-practice.vercel.app/weekly/" >> "$GITHUB_STEP_SUMMARY"
+          echo "Web edition: https://breakin.uk/weekly/" >> "$GITHUB_STEP_SUMMARY"
