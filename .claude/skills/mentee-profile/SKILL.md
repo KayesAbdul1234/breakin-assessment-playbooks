@@ -21,15 +21,18 @@ Whatever Kayes pastes: his session notes, the mentee's own list of experiences, 
 ## Rules for writing it
 
 - **Only what the mentee said or Kayes noted.** Never invent numbers, outcomes or job titles. A missing detail (how many students, what the result was) becomes a coaching question, not a guess.
+- **Career goals first.** If the notes don't say what the mentee wants long term, and why an apprenticeship rather than uni (or both), the first open question is: "What are your career goals, and is an apprenticeship or uni the better route to them?" Note the answer in the headline line. Some mentees set on apprenticeships would suit uni better (mentee feedback, Dec 5: `private/feedback/features/mentoring.md`).
 - **Pain points: root cause stays "to confirm"** until the mentee has answered the diagnostic question. Then move it to confirmed and note the date.
 - **"Frame as" lines** are written in the first person, for an application form: past tense, a specific action, a result. Use an `X` placeholder where a number is missing.
 - **Coaching notes** push for detail: their own contribution (not just "shadowed" or "helped"), the numbers, the story behind a win (a likely STAR example), and anything unusual that makes them memorable (don't let them drop it).
 - **Sensitive items** (mental health, family, money, safeguarding) get one line: "Sensitive: keep it professional and outcome-focused in applications". No detail.
 - **Employer fit**: only when the mentee has target employers. Match stories to values from `employers/employers.json` where the employer has a `profile` whose fact is `confirmed: true`. Otherwise leave it out.
-- **Point to BreakIn practice** only for pages that exist on the live site: `/tests/` (numerical, situational judgement), `/practice/` (Arctic Shores games), `/employers/<id>/`, `/weekly/`. If the practice they need isn't built yet (e.g. interviews), say "1:1 with Kayes".
+- **Point to BreakIn practice** only for pages that exist on the live site: `/tests/` (numerical, situational judgement), `/practice/` (Arctic Shores games), `/weekly/`. (Employer profiles are off the site since Dec 8, so don't link `/employers/`.) If the practice they need isn't built yet (e.g. interviews), say "1:1 with Kayes".
 - UK English, plain words, short cells.
 
 ## Format of `profile.md`
+
+The worked example to copy is `private/mentees/rushda-basha/profile.md`: Kayes's chosen layout for breaking down a new mentee's problem (goals, pain points, experiences, STAR stories). Keep the profile about the mentee only; their feedback on BreakIn goes in `private/feedback/`.
 
 ```markdown
 # <Name>: coaching profile

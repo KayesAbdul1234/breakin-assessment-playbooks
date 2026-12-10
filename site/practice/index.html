@@ -1228,7 +1228,7 @@
           raw: { acc: pct(ok.length, N), early, slow, gap: rc && ri ? Math.round(ri - rc) : 0, incon: wrong('incon'), other: wrong('con') + wrong('neutral'), slowLate: res.filter(r => r.slow && r.late).length, rt: Math.round(mean(ok.map(r => r.rt))), full },
           breakdown: [['wrong when the outer arrows disagreed', wrong('incon')], ['wrong when they agreed or were blank', wrong('con') + wrong('neutral')], ['too slow', slow], ['too early', early]],
           headline: `${pct(ok.length, N)}% correct`,
-          stats: [['Correct', `${ok.length} of ${N}`], ['Average reaction', ms(mean(ok.map(r => r.rt)))], ['Slower when arrows disagree', rc && ri ? Math.round(ri - rc) + ' ms' : '–'], ['Too early / too slow', `${early} / ${slow}`]],
+          stats: [['Correct', `${ok.length} of ${N}`], ['Average reaction', ms(mean(ok.map(r => r.rt)))], ['Extra time when arrows disagree', rc && ri ? Math.max(0, Math.round(ri - rc)) + ' ms' : '–'], ['Too early / too slow', `${early} / ${slow}`]],
           note: 'Everyone is a little slower when the outer arrows point the other way. A small gap means the distractors are not pulling you off. In the real task the window to answer keeps shrinking, so steady accuracy beats raw speed.'
         });
       }

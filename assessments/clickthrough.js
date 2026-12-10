@@ -70,8 +70,14 @@ window.QA = (() => {
     const mins = D.mins && D.mins * (1 + extra), target = D.typed && Math.round(D.pace * (1 + extra));
     const xname = { .25: '25% extra time', .5: '50% extra time', 1: 'double time' }[extra];
     if (xname && (D.mins || D.typed)) check(txt($('.room-top .t')).endsWith(xname), `title "${txt($('.room-top .t'))}" doesn't say ${xname}`);
-    if (mins) { const s = secs(txt($('#count'))); check(s !== null && s <= mins * 60 && s >= mins * 60 - 3, `timer starts at "${txt($('#count'))}", expected ${mins * 60} s`); }
-    if (target) check(txt($('#count')).includes(`(target ${target} s)`), `pace target "${txt($('#count'))}", expected ${target} s`);
+    if (mins) { const s = secs(txt($('#clock'))); check(s !== null && s <= mins * 60 && s >= mins * 60 - 3, `timer starts at "${txt($('#clock'))}", expected ${mins * 60} s`); }
+    if (target) check(txt($('#clock')).includes(`target ${target} s`), `pace target "${txt($('#clock'))}", expected ${target} s`);
+    check(!!(mins || target) === !$('#clock').hidden, `the timer is ${$('#clock').hidden ? 'hidden' : 'shown'} in a ${mins || target ? 'timed' : 'untimed'} round`);
+    { // the light/dark switch works inside a test (the page header is hidden there)
+      const b = $('.room-top [data-theme-btn]'), was = document.documentElement.getAttribute('data-theme');
+      if (check(b, 'no light/dark switch in the test')) { const before = txt(b); b.click(); check(txt(b) !== before, 'the light/dark switch label didn\'t change'); b.click(); check(document.documentElement.getAttribute('data-theme') === (was || (before === 'Dark' ? 'light' : 'dark')), 'the light/dark switch didn\'t switch back');
+        if (!was) { document.documentElement.removeAttribute('data-theme'); localStorage.removeItem('as-theme'); } }
+    }
 
     let ok = 0, answered = 0; const wrongs = [];
     for (let i = 0; i < n; i++) {
@@ -187,7 +193,7 @@ window.QA = (() => {
   }
 
   /* ---------- Situational judgement ---------- */
-  const SJT = { demo: { n: 2, key: true }, practice: { n: 6, key: true }, full: { n: 16 }, rank: { n: 8, key: true, rank: true }, rate: { n: 8, key: true, rate: true } };
+  const SJT = { demo: { n: 2, key: true }, practice: { n: 6, key: true }, full: { n: 16 }, rank: { n: 16, rank: true }, rate: { n: 8, key: true, rate: true } };
   const SCALE = ['counterproductive', 'ineffective', 'fairly effective', 'effective'];
   // Rating plans: 0 = the key's rating for every response, 1 = one step out on each (half marks), 2 = the scale turned upside down.
   const rateFor = (key, plan) => plan === 0 ? key : plan === 1 ? (key === 3 ? 2 : key + 1) : 3 - key;

@@ -156,6 +156,15 @@
   .room-top .t{font-weight:700;font-size:15px}
   .room-top .c{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
   .room-top .c b{color:var(--ink)}
+  .room-top .side{display:flex;align-items:center;gap:var(--s-2);flex:none}
+  .room-top .tgl{padding:7px 12px}
+  .clock{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);color:var(--ink);font:500 14px var(--f-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .clock b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .clock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;flex:none}
+  .clock.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+  .clock.low{color:var(--wrong);background:var(--wrong-bg);border-color:var(--wrong)}
+  .clock.pulse{animation:clockPulse .7s var(--spring) 2}
+  @keyframes clockPulse{0%,100%{transform:scale(1)}40%{transform:scale(1.1)}}
   .leave{appearance:none;background:none;border:0;font:600 14px var(--f-body);color:var(--muted);cursor:pointer;padding:8px 10px;margin-left:-10px;border-radius:999px}
   .leave:hover{color:var(--ink)} .leave:active{opacity:.7}
   .bar{height:4px;background:var(--line)}
@@ -271,13 +280,16 @@
     .ex{padding:var(--s-2)}
     .ex th,.ex td{padding:7px 4px;font-size:13px}
     .room-top .t{display:none}
+    .room-top .qw{display:none}
+    .room-top .side{gap:6px}
+    .room-top .tgl{padding:6px 10px}
     .leave{white-space:nowrap}
     .twin{grid-template-columns:minmax(0,1fr)}
     .twin .eq{display:none}
     .adj{grid-template-columns:minmax(0,1fr);padding:var(--s-3)}
     .typed .btn{flex:1 1 100%}
   }
-  @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+  @media (prefers-reduced-motion:reduce){.bar i{transition:none}.clock.pulse{animation:none}}
 </style>
 
 <div class="hero-band" id="hub-head">
@@ -366,8 +378,8 @@
   const SJT_MODES = {
     demo: { name: 'Demo', n: 2, feedback: 'key', blurb: '2 situations with every answer explained' },
     practice: { name: 'Practice', n: 6, feedback: 'key', blurb: '6 situations, the full answer key after each' },
-    full: { name: 'Full test', n: 16, feedback: 'end', blurb: '16 situations, some asked twice in different words' },
-    rank: { name: 'Ranking test', n: 8, feedback: 'key', rank: true, blurb: '8 situations: put all four responses in order' },
+    full: { name: 'Full test', n: 16, feedback: 'end', blurb: '16 situations: pick the most and least effective. Some come back in different words' },
+    rank: { name: 'Ranking test', n: 16, feedback: 'end', rank: true, blurb: '16 situations: put all four responses in order, 1 to 4, with the answers at the end' },
     rate: { name: 'Rate each response', n: 8, feedback: 'key', rate: true, blurb: '8 situations: rate every response, from counterproductive to effective' },
   };
   // The rating scale, worst first, as the Civil Service Judgement Test words it (gov.uk).
@@ -565,24 +577,30 @@
   function stop() { if (stopTimer) { stopTimer(); stopTimer = null; } }
   function room(title, timed) {
     stop(); hubHead.hidden = true; footer.hidden = true; window.scrollTo(0, 0);
-    main.innerHTML = `<div class="room-top"><div class="wrap"><button class="leave" type="button" id="leave">Leave test</button><span class="t">${esc(title)}</span><span class="c" id="count"></span></div><div class="bar${timed ? '' : ' prog'}"><i id="bar"></i></div></div><p class="sr-only" id="say" aria-live="assertive"></p><div id="stage"></div>`;
+    main.innerHTML = `<div class="room-top"><div class="wrap"><button class="leave" type="button" id="leave">Leave test</button><span class="t">${esc(title)}</span><span class="side"><span class="c" id="count"></span><span class="clock" id="clock" role="timer" hidden></span><button class="tgl" type="button" data-theme-btn>Dark</button></span></div><div class="bar${timed ? '' : ' prog'}"><i id="bar"></i></div></div><p class="sr-only" id="say" aria-live="assertive"></p><div id="stage"></div>`;
+    window.BITheme && BITheme.sync();
     main.querySelector('#leave').onclick = () => { if (!main.dataset.done && timed && !confirm('Leave this test? Your answers so far won\'t be saved.')) return; location.hash = ''; };
     delete main.dataset.done;
-    return { stage: main.querySelector('#stage'), count: main.querySelector('#count'), bar: main.querySelector('#bar'), say: t => { main.querySelector('#say').textContent = t; } };
+    return { stage: main.querySelector('#stage'), count: main.querySelector('#count'), clock: main.querySelector('#clock'), bar: main.querySelector('#bar'), say: t => { main.querySelector('#say').textContent = t; } };
   }
   function timer(ui, mins, onEnd) {
     const end = Date.now() + mins * 60000, total = mins * 60000, warned = new Set();
     const tick = () => { const left = Math.max(0, end - Date.now()); ui.bar.style.transform = `scaleX(${left / total})`; ui.bar.parentNode.classList.toggle('low', left < 60000);
       // Screen readers hear the time at 5 minutes and 1 minute left, not every second.
-      for (const w of [5, 1]) if (total > w * 60000 && left <= w * 60000 && !warned.has(w)) { warned.add(w); ui.say(`${w} minute${w > 1 ? 's' : ''} left.`); }
-      ui.time = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')} left`; ui.render && ui.render(); if (!left) { stop(); onEnd(); } };
+      for (const w of [5, 1]) if (total > w * 60000 && left <= w * 60000 && !warned.has(w)) { warned.add(w); ui.say(`${w} minute${w > 1 ? 's' : ''} left.`); pulse(ui.clock); }
+      setClock(ui, `<b>${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}</b> left`, left < 60000 ? 'low' : left <= 300000 && total > 300000 ? 'warn' : '');
+      if (!left) { stop(); onEnd(); } };
     const id = setInterval(tick, 250); tick(); stopTimer = () => clearInterval(id);
     return () => total - Math.max(0, end - Date.now());
   }
+  // The timer has its own chip in the header (mentee feedback, Dec 2026: the time was easy to lose track of).
+  const CLOCK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 6.2V9l1.8 1.3M6.5 1.8h3"/></svg>';
+  function setClock(ui, html, state) { const c = ui.clock; c.hidden = false; c.innerHTML = CLOCK_ICON + `<span>${html}</span>`; c.classList.toggle('warn', state === 'warn'); c.classList.toggle('low', state === 'low'); }
+  function pulse(el) { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
   // Typed-answer mode: no countdown, but a clock on each question and a bar that fills to the target pace.
   function paceClock(ui, target, since) {
     const tick = () => { const s = (Date.now() - since()) / 1000; ui.bar.style.transform = `scaleX(${Math.min(1, s / target)})`; ui.bar.parentNode.classList.toggle('low', s > target);
-      ui.time = `${mmss(s)} on this one (target ${target} s)`; ui.render && ui.render(); };
+      setClock(ui, `<b>${mmss(s)}</b> target ${target} s`, s > target ? 'low' : ''); };
     const id = setInterval(tick, 250); tick(); stopTimer = () => clearInterval(id);
   }
 
@@ -600,7 +618,7 @@
     const items = M.tfc ? N.tfcSet(M.n, lv) : mode === 'demo' && !fam ? ['pctChange', 'reverse', 'biggestRise'].map(f => N.set(1, f)[0]) : N.set(M.n, fam, hard ? (M.multi ? .95 : .5) : M.multi || 0, lv);
     if (items.length < M.n) M = { ...M, n: items.length }; // never show a question that wasn't generated
     const res = []; let i = 0, t0 = Date.now(), finished = false, start = Date.now();
-    ui.render = () => { ui.count.innerHTML = `<b>Question ${Math.min(i + 1, M.n)} of ${M.n}</b>${ui.time ? ' · ' + ui.time : ''}`; if (!M.mins && !M.typed) ui.bar.style.transform = `scaleX(${i / M.n})`; };
+    ui.render = () => { ui.count.innerHTML = `<b><span class="qw">Question </span>${Math.min(i + 1, M.n)} of ${M.n}</b>`; if (!M.mins && !M.typed) ui.bar.style.transform = `scaleX(${i / M.n})`; };
     const elapsed = mins ? timer(ui, mins, () => done()) : () => Date.now() - start;
     if (M.typed) paceClock(ui, target, () => t0);
     function show() {
@@ -679,7 +697,7 @@
     const list = mistakes.get('num').slice().sort((a, b) => (b.tries || 0) - (a.tries || 0) || a.at - b.at).slice(0, RETRY_N);
     if (!list.length) { ui.count.innerHTML = '<b>Your mistakes</b>'; ui.stage.innerHTML = `<div class="wrap rep"><div class="todo"><h3>No mistakes saved yet</h3><p>Answers you get wrong in practice or a test are saved on this device, so you can come back to them here.</p><div class="row"><a class="btn btn-light" href="#t/numerical/practice">Start practice</a><a class="btn btn-ghost" href="#">All tests</a></div></div></div>`; main.dataset.done = 1; return; }
     const n = list.length, res = []; let i = 0, like = null;
-    ui.render = () => { ui.count.innerHTML = `<b>Mistake ${Math.min(i + 1, n)} of ${n}</b>`; ui.bar.style.transform = `scaleX(${i / n})`; };
+    ui.render = () => { ui.count.innerHTML = `<b><span class="qw">Mistake </span>${Math.min(i + 1, n)} of ${n}</b>`; ui.bar.style.transform = `scaleX(${i / n})`; };
     function show() {
       if (i >= n) return report();
       const e = list[i], step = like ? 'like' : 'again', cur = like || { data: e.data, q: { text: e.text, why: e.why }, opts: shuffleArr(e.opts) };
@@ -875,7 +893,7 @@
     if (M.retry && !pool.length) { ui.count.innerHTML = '<b>Your mistakes</b>'; main.dataset.done = 1;
       ui.stage.innerHTML = `<div class="wrap rep"><div class="todo"><h3>No mistakes saved yet</h3><p>Situations where your answer doesn't match the key are saved on this device, so you can come back to them here.</p><div class="row"><a class="btn btn-light" href="#t/sjt/practice">Do a practice round</a><a class="btn btn-ghost" href="#">All tests</a></div></div></div>`; return; }
     const n = pool.length, res = []; let i = 0, t0 = Date.now(), start = Date.now();
-    ui.render = () => { ui.count.innerHTML = `<b>Situation ${Math.min(i + 1, n)} of ${n}</b>`; ui.bar.style.transform = `scaleX(${i / n})`; };
+    ui.render = () => { ui.count.innerHTML = `<b><span class="qw">Situation </span>${Math.min(i + 1, n)} of ${n}</b>`; ui.bar.style.transform = `scaleX(${i / n})`; };
     function show() {
       if (i >= n) return done();
       const s = pool[i], order = shuffleArr(s.options.map((o, k) => k)); let most = null, least = null; const given = {}; t0 = Date.now(); ui.render();

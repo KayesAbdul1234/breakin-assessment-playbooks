@@ -1,19 +1,21 @@
 /* Shared by every BreakIn page except the practice games (which carry their own copy).
    Theme toggle: the saved choice ('as-theme') is shared with the practice page. */
 (() => {
-  const root = document.documentElement, tb = document.getElementById('themeBtn');
+  // Any button with data-theme-btn works too (the test room has one, as the page header is hidden during a test).
+  const root = document.documentElement, BTN = '#themeBtn,[data-theme-btn]';
   try { const s = localStorage.getItem('as-theme'); if (s) root.setAttribute('data-theme', s); } catch (e) {}
-  if (!tb) return;
   const sysDark = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const curDark = () => { const t = root.getAttribute('data-theme'); return t ? t === 'dark' : sysDark(); };
-  const sync = () => tb.textContent = curDark() ? 'Light' : 'Dark';
+  const sync = () => document.querySelectorAll(BTN).forEach(b => { b.textContent = curDark() ? 'Light' : 'Dark'; b.setAttribute('aria-label', curDark() ? 'Switch to light mode' : 'Switch to dark mode'); });
   sync();
-  tb.addEventListener('click', () => {
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest(BTN)) return;
     const nx = curDark() ? 'light' : 'dark';
     root.setAttribute('data-theme', nx);
     try { localStorage.setItem('as-theme', nx); } catch (e) {}
     sync();
   });
+  window.BITheme = { sync };
 })();
 
 /* Helpers for pages that render role data */

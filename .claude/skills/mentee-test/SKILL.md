@@ -35,7 +35,8 @@ Short bullets, only what applies to this feature:
 ## 4. Afterwards
 
 - Write one line in that week's `private/learning/week-NN.md` under **Student test:** saying what was sent and when.
-- When Kayes passes on feedback, summarise it there in a few bullets (no names), tick "student tested" in the week's status line, and fill the "Student test?" column of `private/learning-log.md`. Suggest at most two changes, the ones most students hit.
+- When Kayes passes on feedback, file it in `private/feedback/` first, following that folder's `CLAUDE.md`: the raw text in `raw/`, dated bullets in the feature's file, new ideas in `ideas.md`.
+- Then summarise it in the week's notes in a few bullets (no names), tick "student tested" in the week's status line, and fill the "Student test?" column of `private/learning-log.md`. Suggest at most two changes, the ones most students hit.
 
 ## Example (Dec 5, BreakIn Weekly sign-up)
 
