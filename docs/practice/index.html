@@ -1450,31 +1450,41 @@
 
   /* ----- Expressions (emotion recognition) ----- */
   const EMO = ['Happy', 'Sad', 'Angry', 'Afraid', 'Surprised', 'Disgusted', 'Neutral'];
+  // Face settings, from how each emotion moves the face (FACS action units). Brows carry most of the
+  // signal: bi raises the inner ends, bo the outer ends, bt pulls them together (and down a little),
+  // ba arches them (negative = straighter). fr is the crease between the brows. pu narrows the pupils
+  // (a glare), lp presses the lips thin, sn lifts one side of the upper lip (a sneer).
+  // Angry and disgusted look alike unless kept apart: angry is the brows and eyes (V brows, glare,
+  // pressed lips, smooth nose); disgusted is the nose and upper lip (wrinkled nose, sneer, mild brows).
   const FACE = {
-    Neutral: { bi: 0, bo: 0, eo: 1, sq: 0, mc: 0, mo: 0, mw: 1, ul: 0, nw: 0, ch: 0 },
-    Happy: { bi: .2, bo: .15, eo: .62, sq: 1, mc: 1, mo: .42, mw: 1.22, ul: 0, nw: 0, ch: 1 },
-    Sad: { bi: 1, bo: -.7, eo: .78, sq: 0, mc: -.85, mo: 0, mw: .9, ul: 0, nw: 0, ch: 0 },
-    Angry: { bi: -1.1, bo: .35, eo: .8, sq: .45, mc: -.35, mo: .08, mw: .92, ul: .2, nw: .3, ch: 0 },
-    Afraid: { bi: 1, bo: .55, eo: 1.5, sq: 0, mc: -.3, mo: .55, mw: 1.25, ul: 0, nw: 0, ch: 0 },
-    Surprised: { bi: 1.15, bo: 1.15, eo: 1.6, sq: 0, mc: 0, mo: 1, mw: .7, ul: 0, nw: 0, ch: 0 },
-    Disgusted: { bi: -.5, bo: -.25, eo: .72, sq: .55, mc: -.5, mo: .12, mw: 1, ul: 1, nw: 1, ch: .2 }
+    Neutral: { bi: 0, bo: 0, bt: 0, ba: 0, eo: 1, sq: 0, mc: 0, mo: 0, mw: 1, ul: 0, nw: 0, ch: 0, fr: 0, pu: 0, lp: 0, sn: 0 },
+    Happy: { bi: .15, bo: .25, bt: 0, ba: .25, eo: .62, sq: 1, mc: 1, mo: .42, mw: 1.22, ul: 0, nw: 0, ch: 1, fr: 0 },
+    Sad: { bi: 1.15, bo: -.55, bt: .45, ba: -.25, eo: .72, sq: 0, mc: -1, mo: 0, mw: .88, ul: 0, nw: 0, ch: 0, fr: .45 },
+    Angry: { bi: -1.3, bo: .5, bt: 1, ba: -.75, eo: 1.05, sq: .3, mc: -.15, mo: 0, mw: .74, ul: 0, nw: 0, ch: 0, fr: 1, pu: 1, lp: 1, sn: 0 },
+    Afraid: { bi: 1.2, bo: .6, bt: .85, ba: -.6, eo: 1.55, sq: 0, mc: -.6, mo: .4, mw: 1.42, ul: 0, nw: 0, ch: 0, fr: .45 },
+    Surprised: { bi: 1.2, bo: 1.35, bt: 0, ba: 1.15, eo: 1.65, sq: 0, mc: 0, mo: 1.1, mw: .64, ul: 0, nw: 0, ch: 0, fr: 0 },
+    Disgusted: { bi: -.3, bo: -.15, bt: .15, ba: -.1, eo: .62, sq: .75, mc: -.55, mo: .22, mw: .95, ul: 1.4, nw: 1.5, ch: .45, fr: 0, pu: 0, lp: 0, sn: 1 }
   };
   const SKIN = ['#f3d2b8', '#e2b394', '#c68e6a', '#9a6446', '#6a4330'], HAIR = ['#2b1d16', '#5a3820', '#8a5a2b', '#1b1b1f', '#c49a5a'];
   function faceSvg(w, look) {
-    const p = {}; Object.keys(FACE.Neutral).forEach(k => { p[k] = FACE.Neutral[k]; Object.keys(w).forEach(e => p[k] += w[e] * (FACE[e][k] - FACE.Neutral[k])); });
+    const p = {}; Object.keys(FACE.Neutral).forEach(k => { p[k] = FACE.Neutral[k]; Object.keys(w).forEach(e => p[k] += w[e] * ((FACE[e][k] ?? FACE.Neutral[k]) - FACE.Neutral[k])); });
     const skin = SKIN[look.s], hair = HAIR[look.h], ln = '#2a1a22';
-    const brow = s => { const ix = 100 + s * 12, ox = 100 + s * 46, iy = 92 - p.bi * 9, oy = 90 - p.bo * 8; return `<path d="M${ox} ${oy}Q${(ix + ox) / 2} ${Math.min(iy, oy) - 4 - p.bo * 2} ${ix} ${iy}" stroke="${hair}" stroke-width="6.5" stroke-linecap="round" fill="none"/>`; };
+    const brow = s => { const ix = 100 + s * (13 - p.bt * 5), ox = 100 + s * 46, iy = 91 - p.bi * 12 + p.bt * 2, oy = 89 - p.bo * 11;
+      return `<path d="M${ox} ${oy}Q${(ix + ox) / 2} ${(iy + oy) / 2 - 5 - p.ba * 6} ${ix} ${iy}" stroke="${hair}" stroke-width="6.5" stroke-linecap="round" fill="none"/>`; };
     const eye = s => { const cx = 100 + s * 28, ry = Math.max(1.6, 7.5 * p.eo), lid = 112 + ry - p.sq * 5;
-      return `<ellipse cx="${cx}" cy="112" rx="13" ry="${ry}" fill="#fff" stroke="${ln}" stroke-width="2"/><circle cx="${cx}" cy="112" r="${Math.min(6, ry)}" fill="${ln}"/>${p.sq > .1 ? `<path d="M${cx - 15} ${lid + 4}Q${cx} ${lid - 9 * p.sq} ${cx + 15} ${lid + 4}" fill="${skin}" stroke="${ln}" stroke-width="1.6"/>` : ''}`; };
-    const hw = 26 * p.mw, cy = 182 - p.mc * 10, um = 180 - p.ul * 7 - p.mo * 3 + Math.max(p.mc, 0) * 3, lm = 184 + p.mo * 22 + Math.max(p.mc, 0) * 8 - Math.max(-p.mc, 0) * 4;
+      return `<ellipse cx="${cx}" cy="112" rx="13" ry="${ry}" fill="#fff" stroke="${ln}" stroke-width="2"/><circle cx="${cx}" cy="112" r="${(Math.min(6, ry) * (1 - p.pu * .35)).toFixed(2)}" fill="${ln}"/>${p.sq > .1 ? `<path d="M${cx - 15} ${lid + 4}Q${cx} ${lid - 9 * p.sq} ${cx + 15} ${lid + 4}" fill="${skin}" stroke="${ln}" stroke-width="1.6"/>` : ''}`; };
+    const hw = 26 * p.mw, cy = 182 - p.mc * 13, um = 180 - p.ul * 7 - p.mo * 3 + Math.max(p.mc, 0) * 3, lm = 184 + p.mo * 22 + Math.max(p.mc, 0) * 8 - Math.max(-p.mc, 0) * 4;
+    const ry2 = cy - p.sn * 8, sx = p.sn * 9;   // the sneer lifts the right corner and pulls the upper lip that way
     const mouth = p.mo > .06 || p.mc > .4
-      ? `<path d="M${100 - hw} ${cy}Q100 ${2 * um - cy} ${100 + hw} ${cy}Q100 ${2 * lm - cy} ${100 - hw} ${cy}Z" fill="#5a1f2e" stroke="${ln}" stroke-width="2"/>${p.mc > .4 && p.mo > .2 ? `<path d="M${100 - hw * .86} ${cy + 1}Q100 ${2 * um - cy + 1} ${100 + hw * .86} ${cy + 1}Q100 ${2 * um - cy + 14} ${100 - hw * .86} ${cy + 1}Z" fill="#fff"/>` : ''}`
-      : `<path d="M${100 - hw} ${cy}Q100 ${2 * ((um + lm) / 2) - cy} ${100 + hw} ${cy}" stroke="${ln}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    const hairPath = ['M38 118C30 50 70 26 100 26s72 22 62 92c-6-30-22-50-62-52-40 2-56 22-62 52z', 'M36 128C26 44 70 22 100 22s76 20 64 106c-4-46-30-62-64-62s-60 16-64 62z', 'M42 104c0-50 30-76 58-76s60 24 58 76c-12-24-30-36-58-36s-46 12-58 36z'][look.hs];
+      ? `<path d="M${100 - hw} ${cy}Q${100 + sx} ${2 * um - (cy + ry2) / 2 - p.sn * 6} ${100 + hw} ${ry2}Q100 ${2 * lm - (cy + ry2) / 2} ${100 - hw} ${cy}Z" fill="#5a1f2e" stroke="${ln}" stroke-width="2"/>${p.mc > .4 && p.mo > .2 ? `<path d="M${100 - hw * .86} ${cy + 1}Q100 ${2 * um - cy + 1} ${100 + hw * .86} ${cy + 1}Q100 ${2 * um - cy + 14} ${100 - hw * .86} ${cy + 1}Z" fill="#fff"/>` : ''}`
+      : `<path d="M${100 - hw} ${cy}Q100 ${2 * ((um + lm) / 2) - cy} ${100 + hw} ${ry2}" stroke="${ln}" stroke-width="${(3 + p.lp * 1.8).toFixed(2)}" fill="none" stroke-linecap="round"/>`;
+    const hairPath = ['M38 118C30 50 70 26 100 26s72 22 62 92c-6-34-22-58-62-60-40 2-56 26-62 60z', 'M36 128C26 44 70 22 100 22s76 20 64 106c-4-50-30-70-64-70s-60 20-64 70z', 'M42 104c0-50 30-76 58-76s60 24 58 76c-12-28-30-44-58-44s-46 16-58 44z'][look.hs];
     return `<svg class="face" viewBox="0 0 200 240" role="img" aria-label="A face"><ellipse cx="34" cy="128" rx="9" ry="15" fill="${skin}"/><ellipse cx="166" cy="128" rx="9" ry="15" fill="${skin}"/><ellipse cx="100" cy="126" rx="66" ry="86" fill="${skin}"/><path d="${hairPath}" fill="${hair}"/>${brow(-1)}${brow(1)}${eye(-1)}${eye(1)}
       ${p.ch > .1 ? `<path d="M60 138q12 -6 24 0M116 138q12 -6 24 0" stroke="${ln}" stroke-width="1.5" fill="none" opacity="${(p.ch * .5).toFixed(2)}"/>` : ''}
       <path d="M100 116q-4 24 -9 32q9 6 18 0" stroke="${ln}" stroke-width="2" fill="none" stroke-linecap="round"/>
-      ${p.nw > .2 ? `<path d="M90 124l-6 -4M110 124l6 -4M92 130l-7 -2M108 130l7 -2" stroke="${ln}" stroke-width="1.6" opacity="${(p.nw * .7).toFixed(2)}"/>` : ''}${mouth}</svg>`;
+      ${p.fr > .15 ? `<path d="M96 90v9M104 90v9" stroke="${ln}" stroke-width="1.6" stroke-linecap="round" opacity="${Math.min(.75, p.fr * .7).toFixed(2)}"/>` : ''}
+      ${p.nw > .2 ? `<path d="M90 124l-6 -4M110 124l6 -4M92 130l-7 -2M108 130l7 -2${p.nw > .7 ? 'M94 117q6 -3 12 0M95 122q5 -2 10 0' : ''}" stroke="${ln}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="${Math.min(.85, p.nw * .6).toFixed(2)}"/>` : ''}
+      ${p.sn > .3 ? `<path d="M113 146q12 10 ${hw - 10} ${ry2 - 156}" stroke="${ln}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="${Math.min(.7, p.sn * .6).toFixed(2)}"/>` : ''}${mouth}</svg>`;
   }
   G.expressions = {
     name: 'Expressions', aka: 'Emotions, Faces', type: 'Mixed', measures: 'Reading emotions in faces',
@@ -1483,10 +1493,10 @@
     controls: 'Click an emotion, or press <kbd>1</kbd> to <kbd>7</kbd>.',
     practice: 'Practice · 14 faces', full: 'Full length · 50 faces',
     good: 'Read the brows and eyes first, then the mouth. Go with your first reading.',
-    bad: 'Mixing up afraid and surprised. Fear pulls the brows together and stretches the mouth sideways.',
+    bad: 'Mixing up afraid and surprised, or angry and disgusted. Fear pulls the brows together and stretches the mouth sideways. Anger is in the brows and stare, disgust in the nose and upper lip.',
     mount(st, api) {
       const full = !api.practice, N = full ? 50 : 14;
-      const TIPS = { Happy: 'Cheeks raised, eyes narrowed, mouth corners up.', Sad: 'Inner brows raised, corners of the mouth down.', Angry: 'Brows pulled down and together, lips tight.', Afraid: 'Brows raised and drawn together, eyes wide, mouth stretched sideways.', Surprised: 'Brows high and curved, eyes wide, mouth dropped open.', Disgusted: 'Nose wrinkled, upper lip raised.', Neutral: 'Relaxed brows and mouth.' };
+      const TIPS = { Happy: 'Cheeks raised, eyes narrowed, mouth corners up.', Sad: 'Inner brows raised, corners of the mouth down.', Angry: 'Brows pulled down into a V, a hard stare, lips pressed thin. The nose stays smooth.', Afraid: 'Brows raised and drawn together, eyes wide, mouth stretched sideways.', Surprised: 'Brows high and curved, eyes wide, mouth dropped open.', Disgusted: 'Nose wrinkled, upper lip raised, often on one side. The brows only dip a little.', Neutral: 'Relaxed brows and mouth.' };
       const BLEND = { Afraid: 'Surprised', Surprised: 'Afraid', Angry: 'Disgusted', Disgusted: 'Angry', Sad: 'Neutral', Happy: 'Surprised', Neutral: 'Sad' };
       const items = Array.from({ length: N }, (_, k) => {
         const e = EMO[k % 7], f = k / N, look = { s: rand(0, 4), h: rand(0, 4), hs: rand(0, 2) };
@@ -2225,7 +2235,10 @@
   };
 
   /* ===== Plain-language guide, targets and coaching for each game ===== */
-  const EMO_TIP = { Happy: 'Happy shows in the eyes too: cheeks lift and the eyes narrow.', Sad: 'Sad raises the inner ends of the brows and pulls the mouth corners down.', Angry: 'Angry pulls the brows down and together, with tight lips.', Afraid: 'Afraid raises and draws the brows together, with the mouth stretched sideways. Surprise has curved, high brows and a dropped jaw.', Surprised: 'Surprised has high, curved brows and an open, dropped jaw. Fear stretches the mouth sideways instead.', Disgusted: 'Disgusted wrinkles the nose and lifts the upper lip.', Neutral: 'Neutral has relaxed brows and a flat mouth. Don\'t read emotion into it.' };
+  const EMO_TIP = { Happy: 'Happy shows in the eyes too: cheeks lift and the eyes narrow.', Sad: 'Sad raises the inner ends of the brows and pulls the mouth corners down.', Angry: 'Angry is in the brows and eyes: brows pulled down into a V, a hard stare, lips pressed thin. Disgust is in the nose and upper lip instead.', Afraid: 'Afraid raises and draws the brows together, with the mouth stretched sideways. Surprise has curved, high brows and a dropped jaw.', Surprised: 'Surprised has high, curved brows and an open, dropped jaw. Fear stretches the mouth sideways instead.', Disgusted: 'Disgusted is in the nose and upper lip: the nose wrinkles and the lip lifts, often on one side. Anger is in the brows and stare instead.', Neutral: 'Neutral has relaxed brows and a flat mouth. Don\'t read emotion into it.' };
+  // Tips for a mix-up ("Afraid read as disgusted"): both emotions, unless the first tip already names the second.
+  const mixTip = top => { const [was, , , said] = top.split(' '), tip = EMO_TIP[was] || '';
+    return tip.toLowerCase().includes(said.slice(0, 5)) ? tip : `${tip} ${EMO_TIP[said.charAt(0).toUpperCase() + said.slice(1)] || ''}`.trim(); };
   const GUIDE = {
     direction: { cmp: true, target: 'Full length: 90% or more correct',
       steps: ['A + appears in the middle. Keep your eyes on it.', 'Five arrows flash up. Look only at the middle one.', 'Press Q if it points left, P if it points right.', 'Answer before the arrows disappear. It gets faster as you go.'],
@@ -2250,7 +2263,7 @@
     expressions: { cmp: true, target: 'Full length: 70% or more matched',
       steps: ['A face appears.', 'Look at the eyebrows and eyes first, then the mouth.', 'Pick the closest emotion from the seven options.', 'Later faces are subtle or mixed, so go with your first reading.'],
       example: 'Brows raised and pulled together, eyes wide, mouth stretched sideways: afraid.',
-      advise: r => r.top ? `Your most common mix-up was ${r.top.toLowerCase()}. ${EMO_TIP[r.top.split(' ')[0]] || ''}` : 'Good reading. Keep trusting your first instinct on the subtle faces.' },
+      advise: r => r.top ? `Your most common mix-up was ${r.top.toLowerCase()}. ${mixTip(r.top)}` : 'Good reading. Keep trusting your first instinct on the subtle faces.' },
     security: { cmp: true, target: 'Full length: open 5 of the 10 locks',
       steps: ['A shaded band sweeps round a dial of numbers 0 to 9.', 'One number is circled. That is the next digit of the code.', 'Press Space (or Stop) when the band covers the circled number.', 'Enter every digit to open the lock. A miss sends you back to the start of that code. Later locks are faster, with longer codes, and the band pauses and turns round.'],
       example: 'The circle is on 4 and the shade is sweeping towards it, so press just before it gets there.',
@@ -2342,7 +2355,7 @@
         r.early >= 80 ? `${r.early}% on the clearer faces in the first third.` : '',
         r.late >= 50 ? `${r.late}% on the subtle, mixed faces at the end, which are the hardest.` : ''],
       work: [r.acc < 70 ? `${r.acc}% matched, below the 70% target.` : '',
-        r.top ? `Your most common mix-up was ${r.top.toLowerCase()} (${nn(r.topN, 'time')}). ${EMO_TIP[r.top.split(' ')[0]] || ''}` : '',
+        r.top ? `Your most common mix-up was ${r.top.toLowerCase()} (${nn(r.topN, 'time')}). ${mixTip(r.top)}` : '',
         r.late < 50 ? 'The subtle faces at the end were hardest. Read the brows and eyes before the mouth.' : '']
     }),
     security: r => ({
