@@ -24,6 +24,25 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
 <style>
   /* Home: journey rail (hero) → closing soon (live data) → BreakIn Roles band */
   .hero{padding-block:var(--s-5) var(--s-7)}
+  /* Welcome back: one thing to carry on with, for a student who has used BreakIn before */
+  .welcome{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3) var(--s-5);flex-wrap:wrap;margin-top:var(--s-1);padding:var(--s-3) var(--s-3) var(--s-3) var(--s-5);
+    border-radius:var(--r-lg);color:var(--band-ink);background:radial-gradient(70% 160% at 100% 0%,rgba(216,46,110,.4),transparent 62%),var(--band);box-shadow:var(--sh-2);
+    animation:wbIn .5s var(--spring) both}
+  .welcome[hidden]{display:none}
+  .wb-text{flex:1 1 300px;min-width:0}
+  .wb-k{font-size:13.5px;font-weight:600;color:var(--band-muted)}
+  .wb-h{font:700 clamp(17px,1.7vw,19px)/1.35 var(--f-display);letter-spacing:-.01em;color:var(--band-ink);margin-top:2px;text-wrap:pretty}
+  .wb-w{font-size:14.5px;color:var(--band-muted);margin-top:2px;font-variant-numeric:tabular-nums}
+  .wb-w b{color:var(--band-ink);font-weight:700}
+  .wb-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.14);margin-top:var(--s-2);max-width:340px;overflow:hidden}
+  .wb-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f7c1d6,#ff6b9b);transform-origin:left}
+  .wb-act{display:flex;align-items:center;gap:var(--s-2) var(--s-3);flex-wrap:wrap}
+  .wb-me{font-size:14.5px;font-weight:600;color:var(--band-muted);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;padding:8px 6px;border-radius:6px}
+  .wb-me:hover{color:var(--band-ink)}
+  .wb-me:focus-visible{outline-color:#fbf6fd}
+  @keyframes wbIn{from{opacity:0;transform:translateY(-6px)}}
+  @media (max-width:560px){.welcome{padding:var(--s-4)}.wb-act{width:100%}.wb-act .btn{flex:1}}
+  @media (prefers-reduced-motion:reduce){.welcome{animation:wbFade .3s ease both}@keyframes wbFade{from{opacity:0}}}
   .hero h1{font-size:clamp(40px,6.4vw,80px);font-weight:800;letter-spacing:-.035em;line-height:1;max-width:15ch}
   .hero .lede{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:52ch;margin-top:var(--s-3)}
 
@@ -145,6 +164,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
         <button class="tgl" id="themeBtn" type="button">Dark</button>
       </nav>
     </header>
+    <section class="welcome" id="welcome" aria-label="Carry on where you left off" hidden></section>
 
     <section class="hero" aria-labelledby="heroTitle">
       <h1 id="heroTitle">Everything you need to land a degree apprenticeship.</h1>
@@ -314,6 +334,33 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
 </footer>
 
 <script src="assets/site.js"></script>
+<script src="assets/account.js"></script>
+<script>
+/* Welcome back: a test or mock stopped part-way, else the next step from the latest report. Shown only when there is one. */
+(() => {
+  const el = document.getElementById('welcome'), A = window.BIAccount;
+  if (!el || !A) return;
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let seq = 0;   // only the latest draw counts: one waiting on the network mustn't overwrite a newer one
+  async function draw() {
+    const my = ++seq, st = A.state(), hi = st.signedIn ? `Welcome back${st.name ? ', ' + esc(st.name) : ''}` : '';
+    const c = A.resumeItems().sort((a, b) => b.at - a.at)[0];
+    let html = '';
+    if (c) html = `<div class="wb-text"><p class="wb-k">${hi ? hi + '. ' : ''}${c.k}</p><p class="wb-h">${esc(c.h)}</p><p class="wb-w">${c.w}</p>
+        <div class="wb-bar" role="img" aria-label="${Math.round(c.p * 100)}% done"><i style="transform:scaleX(${c.p})"></i></div></div>
+      <div class="wb-act"><a class="btn btn-light" href="${c.href}">Carry on</a>${st.signedIn ? '<a class="wb-me" href="account/">Your progress</a>' : ''}</div>`;
+    else if (st.signedIn) {
+      const n = A.nextStep(await A.attempts());
+      if (my !== seq) return;
+      if (n) html = `<div class="wb-text"><p class="wb-k">${hi}. Your next step, from your last ${esc(A.nameOf(n.a).toLowerCase())} report</p><p class="wb-h">${esc(n.say)}</p></div>
+        <div class="wb-act"><a class="btn btn-light" href="${esc(n.href)}">${esc(n.btn)}</a><a class="wb-me" href="account/">Your progress</a></div>`;
+    }
+    el.innerHTML = html; el.hidden = !html;
+  }
+  draw();
+  ['bi:account', 'bi:sync'].forEach(e => window.addEventListener(e, draw));
+})();
+</script>
 <script>
 (() => {
 

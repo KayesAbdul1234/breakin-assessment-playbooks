@@ -263,6 +263,23 @@
   .mist .yours{color:var(--wrong)} .mist .corr{color:var(--right)}
   .past{font-size:13.5px;color:var(--muted);margin-top:var(--s-2)}
 
+  /* Carry on where you left off (hub) */
+  .carry{padding-top:var(--s-2);display:grid;gap:var(--s-3)}
+  .carry-card{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4) var(--s-5);flex-wrap:wrap;padding:var(--s-4) var(--s-5);border-radius:var(--r-lg);color:var(--band-ink);
+    background:radial-gradient(80% 140% at 100% 0%,rgba(216,46,110,.38),transparent 60%),var(--band);box-shadow:var(--sh-2)}
+  .cc-text{flex:1 1 320px;min-width:0}
+  .cc-k{font-size:13.5px;font-weight:600;color:var(--band-muted)}
+  .carry-card h3{color:var(--band-ink);font-size:clamp(21px,2.4vw,26px);letter-spacing:-.02em;margin-top:2px}
+  .cc-where{font-size:15px;color:var(--band-muted);margin-top:4px;font-variant-numeric:tabular-nums}
+  .cc-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.14);margin-top:var(--s-2);max-width:420px;overflow:hidden}
+  .cc-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f7c1d6,#ff6b9b);transform-origin:left}
+  .cc-act{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
+  .cc-again{font-size:14.5px;font-weight:600;color:var(--band-muted);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;padding:8px 2px;border-radius:6px}
+  .cc-again:hover{color:var(--band-ink)}
+  .cc-again:focus-visible{outline-color:#fbf6fd}
+  .acct-note .bi-link{font-size:inherit;padding:0}
+  @media (max-width:560px){.carry-card{padding:var(--s-4)}.cc-act{width:100%}.cc-act .btn{flex:1}}
+
   @media (max-width:900px){
     .hero,.trow,.room{grid-template-columns:minmax(0,1fr)}
     .room .ex{position:static}
@@ -305,6 +322,7 @@
         <button class="tgl" id="themeBtn" type="button">Dark</button>
       </nav>
     </header>
+    <div id="carry"></div>
     <div class="hero">
       <div>
         <h1>Practise the online tests employers send</h1>
@@ -334,6 +352,7 @@
 </footer>
 
 <script src="../assets/site.js"></script>
+<script src="../assets/account.js"></script>
 <script src="numerical.js"></script>
 <script>
 (() => {
@@ -405,6 +424,35 @@
     missed(t, id) { const m = this.all(), e = m[t].find(x => x.id === id); if (e) { e.tries = (e.tries || 0) + 1; e.at = Date.now(); this.save(m); } },
   };
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  /* ---------- Carry on where you left off ----------
+     A test (not the demo or a retry) saves where it's got to after every answer, under 'bi-resume' (mirrored to the
+     account when signed in). Numerical questions are random, so a test's questions come from a saved seed: the
+     same seed makes the same questions again. The clock stops while you're away. Kept for 14 days. */
+  const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const withSeed = (seed, fn) => { const r = Math.random; Math.random = seeded(seed); try { return fn(); } finally { Math.random = r; } };
+  const RS = 'bi-resume', RESUME_MS = 14 * 864e5;
+  const resume = {
+    all() { try { const r = JSON.parse(localStorage.getItem(RS) || '{}') || {}; for (const k in r) if (!r[k] || Date.now() - r[k].at > RESUME_MS) delete r[k]; return r; } catch (e) { return {}; } },
+    get(t) { return this.all()[t] || null; },
+    set(t, v) { const r = this.all(); r[t] = { ...v, at: Date.now() }; try { localStorage.setItem(RS, JSON.stringify(r)); } catch (e) {} },
+    clear(t) { const r = this.all(); if (!r[t]) return; delete r[t]; try { Object.keys(r).length ? localStorage.setItem(RS, JSON.stringify(r)) : localStorage.removeItem(RS); } catch (e) {} },
+  };
+  let persistNow = null;   // the running test's "save where I am", for when the tab is hidden or closed
+  addEventListener('pagehide', () => persistNow && persistNow());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && persistNow) persistNow(); });
+  function carryHtml() {
+    const r = resume.all(), rows = [];
+    if (r.numerical) { const c = r.numerical; rows.push({ test: 'numerical', mode: c.mode, title: `Numerical reasoning: ${c.name.toLowerCase()}${c.lv === 'hard' ? ', Hard' : ''}`, done: c.ans.length, n: c.n,
+      where: `Question ${c.ans.length + 1} of ${c.n}${c.timed ? ` · ${mmss(c.left / 1000)} left on the clock` : ''}`, at: c.at }); }
+    if (r.sjt && sjt.length) { const c = r.sjt; rows.push({ test: 'sjt', mode: c.mode, title: `Situational judgement: ${c.name.toLowerCase()}${c.lv === 'hard' ? ', Hard' : ''}`, done: c.res.length, n: c.ids.length,
+      where: `Situation ${c.res.length + 1} of ${c.ids.length}`, at: c.at }); }
+    if (!rows.length) return '';
+    return `<section class="carry" aria-label="Carry on where you left off">${rows.map(c => `<div class="carry-card">
+      <div class="cc-text"><p class="cc-k">You stopped ${BI.ago(c.at)}</p><h3>${esc(c.title)}</h3><p class="cc-where">${c.where}</p>
+        <div class="cc-bar" role="img" aria-label="${c.done} of ${c.n} answered"><i style="transform:scaleX(${c.done / c.n})"></i></div></div>
+      <div class="cc-act"><a class="btn btn-light" href="#t/${c.test}/resume">Carry on</a><a class="cc-again" href="#t/${c.test}/${c.mode}" data-drop="${c.test}">Start again</a></div></div>`).join('')}</section>`;
+  }
   // What a numerical mistake keeps: enough to show the question again exactly as it was.
   const numMistake = (data, q, opts, r, mode, lv) => ({ id: newId(), at: Date.now(), level: lv, mode, fam: q.fam, label: q.label, data, text: q.text,
     opts: opts.map(o => ({ s: o.s, ok: !!o.ok, m: o.m || null })), why: q.why, yours: r.yours, mis: r.mis || null, tries: 0 });
@@ -413,10 +461,11 @@
     const c = {}; list.forEach(e => { const l = nameOf(e); if (l) c[l] = (c[l] || 0) + 1; });
     return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, k);
   }
+  const where = () => window.BIAccount ? BIAccount.where() : 'on this device';
   function mineRow(test) {
     const list = mistakes.get(test); if (!list.length) return '';
     const top = mostOften(list, e => test === 'num' ? e.label : byId(e.id).competency).map(([l, n]) => `${esc(l)} (${n})`).join(', ');
-    return `<div class="mine" id="mine-${test}"><p><b>Your mistakes: ${list.length}</b>, saved on this device. Most often: ${top}.</p><a class="btn btn-ghost" href="#t/${test === 'num' ? 'numerical' : 'sjt'}/retry">Retry your mistakes</a></div>`;
+    return `<div class="mine" id="mine-${test}"><p><b>Your mistakes: ${list.length}</b>, saved ${where()}. Most often: ${top}.</p><a class="btn btn-ghost" href="#t/${test === 'num' ? 'numerical' : 'sjt'}/retry">Retry your mistakes</a></div>`;
   }
 
   /* ---------- Exhibits ---------- */
@@ -502,6 +551,7 @@
     const x = getExtra(), lv = getLevel();
     const modeLink = (test, m, def, main) => `<a class="mode${main ? ' main' : ''}" href="#t/${test}/${m}" data-test="${test}" data-m="${m}"><div><b>${def.name}</b><span>${blurbFor(test === 'numerical' ? modeDef(m, levelFor(m)) : def, x)}</span></div><em>${esc(lastText(test + '-' + m))}</em></a>`;
     const gameLink = (href, name, blurb, main) => `<a class="mode${main ? ' main' : ''}" href="../practice/${href}"><div><b>${name}</b><span>${blurb}</span></div><em></em></a>`;
+    document.getElementById('carry').innerHTML = carryHtml();
     main.innerHTML = `<section class="wrap blk" aria-labelledby="tests-h">
       <h2 id="tests-h">Choose a test</h2>
       <p class="sub">Start with the demo if the test is new to you. Do the timed test when you can get most practice questions right.</p>
@@ -568,6 +618,7 @@
     const reblurb = () => main.querySelectorAll('.mode[data-test="numerical"]').forEach(a => a.querySelector('span').textContent = blurbFor(modeDef(a.dataset.m, levelFor(a.dataset.m)), getExtra()));
     ex.onchange = () => { setExtra(+ex.value); reblurb(); };
     lvSel.onchange = () => { setLevel(lvSel.value); reblurb(); };
+    document.querySelectorAll('[data-drop]').forEach(a => a.onclick = () => resume.clear(a.dataset.drop));
     const sel = main.querySelector('#fam'), go = main.querySelector('#famgo');
     const syncGo = () => go.href = `#t/numerical/practice/${sel.value}`; sel.onchange = syncGo; syncGo();
     heroTry();
@@ -579,12 +630,15 @@
     stop(); hubHead.hidden = true; footer.hidden = true; window.scrollTo(0, 0);
     main.innerHTML = `<div class="room-top"><div class="wrap"><button class="leave" type="button" id="leave">Leave test</button><span class="t">${esc(title)}</span><span class="side"><span class="c" id="count"></span><span class="clock" id="clock" role="timer" hidden></span><button class="tgl" type="button" data-theme-btn>Dark</button></span></div><div class="bar${timed ? '' : ' prog'}"><i id="bar"></i></div></div><p class="sr-only" id="say" aria-live="assertive"></p><div id="stage"></div>`;
     window.BITheme && BITheme.sync();
-    main.querySelector('#leave').onclick = () => { if (!main.dataset.done && timed && !confirm('Leave this test? Your answers so far won\'t be saved.')) return; location.hash = ''; };
-    delete main.dataset.done;
+    main.querySelector('#leave').onclick = () => {
+      if (!main.dataset.done && main.dataset.keep) { persistNow && persistNow(); window.BIAccount && BIAccount.toast('Saved. Carry on whenever you\'re ready'); }
+      else if (!main.dataset.done && timed && !confirm('Leave this test? Your answers so far won\'t be saved.')) return;
+      location.hash = ''; };
+    delete main.dataset.done; delete main.dataset.keep; persistNow = null;
     return { stage: main.querySelector('#stage'), count: main.querySelector('#count'), clock: main.querySelector('#clock'), bar: main.querySelector('#bar'), say: t => { main.querySelector('#say').textContent = t; } };
   }
-  function timer(ui, mins, onEnd) {
-    const end = Date.now() + mins * 60000, total = mins * 60000, warned = new Set();
+  function timer(ui, mins, onEnd, usedMs = 0) {
+    const end = Date.now() + mins * 60000 - usedMs, total = mins * 60000, warned = new Set();
     const tick = () => { const left = Math.max(0, end - Date.now()); ui.bar.style.transform = `scaleX(${left / total})`; ui.bar.parentNode.classList.toggle('low', left < 60000);
       // Screen readers hear the time at 5 minutes and 1 minute left, not every second.
       for (const w of [5, 1]) if (total > w * 60000 && left <= w * 60000 && !warned.has(w)) { warned.add(w); ui.say(`${w} minute${w > 1 ? 's' : ''} left.`); pulse(ui.clock); }
@@ -605,28 +659,44 @@
   }
 
   /* ---------- Numerical run ---------- */
-  function runNumerical(mode, fam) {
+  function runNumerical(mode, fam, saved) {
     if (mode === 'retry') return runNumRetry();
-    const lv = levelFor(mode), hard = lv === 'hard';
+    const lv = saved ? saved.lv : levelFor(mode), hard = lv === 'hard';
     let M = modeDef(mode, lv); if (!M) return hub();
-    const label = fam ? N.FAM[fam].label : null, x = M.mins || M.typed ? getExtra() : 0;
+    const label = fam ? N.FAM[fam].label : null, x = saved ? saved.x : M.mins || M.typed ? getExtra() : 0;
     const mins = M.mins && M.mins * (1 + x), target = M.typed && Math.round(M.pace * (1 + x));
     document.title = `Numerical reasoning ${M.name.toLowerCase()} | BreakIn`;
     const ui = room(`Numerical reasoning · ${label || M.name}${hard ? ' · Hard' : ''}${x ? ' · ' + extraName(x) : ''}`, !!(M.mins || M.typed));
     // The demo always walks through three different types; everything else is a fresh random set.
     // Hard leans further on multi-step questions: nearly all of a timed test, half of a practice round.
-    const items = M.tfc ? N.tfcSet(M.n, lv) : mode === 'demo' && !fam ? ['pctChange', 'reverse', 'biggestRise'].map(f => N.set(1, f)[0]) : N.set(M.n, fam, hard ? (M.multi ? .95 : .5) : M.multi || 0, lv);
+    const seed = saved ? saved.seed : Math.floor(Math.random() * 2147483647);
+    const items = withSeed(seed, () => M.tfc ? N.tfcSet(M.n, lv) : mode === 'demo' && !fam ? ['pctChange', 'reverse', 'biggestRise'].map(f => N.set(1, f)[0]) : N.set(M.n, fam, hard ? (M.multi ? .95 : .5) : M.multi || 0, lv));
+    // A saved test whose questions come out differently (the question maker changed since) can't carry on.
+    if (saved && (!items[0] || items[0].q.text !== saved.q0)) { resume.clear('numerical'); window.BIAccount && BIAccount.toast('That test can\'t be carried on: please start it again'); location.hash = ''; return; }
     if (items.length < M.n) M = { ...M, n: items.length }; // never show a question that wasn't generated
-    const res = []; let i = 0, t0 = Date.now(), finished = false, start = Date.now();
+    const keep = mode !== 'demo'; if (keep) main.dataset.keep = 1;
+    const res = [], answers = []; let i = 0, t0 = Date.now(), finished = false, start = Date.now() - (saved ? saved.used : 0);
     ui.render = () => { ui.count.innerHTML = `<b><span class="qw">Question </span>${Math.min(i + 1, M.n)} of ${M.n}</b>`; if (!M.mins && !M.typed) ui.bar.style.transform = `scaleX(${i / M.n})`; };
-    const elapsed = mins ? timer(ui, mins, () => done()) : () => Date.now() - start;
+    const elapsed = mins ? timer(ui, mins, () => done(), saved ? saved.used : 0) : () => Date.now() - start;
+    // The options a question shows, and a result rebuilt from a saved answer ({ k } picked an option, or a typed answer).
+    const optsOf = ({ data, q }) => { const sp = M.typed ? N.spec(q) : null;
+      return M.tfc ? ['True', 'False', 'Cannot say'].map(s => ({ s, ok: s === q.ans })) : sp && sp.kind === 'pick' ? (q.choices || data.rows.map(r => r.name)).map(c => ({ s: c, ok: c === q.ans })) : q.opts; };
+    function resOf(item, a) {
+      const { q } = item;
+      if ('k' in a && !M.typed) { const opts = optsOf(item), o = opts[a.k];
+        return { ok: !!o.ok, t: a.t, fam: q.fam, label: q.label, q: q.text, yours: o.s, right: opts.find(x => x.ok).s, why: q.why, mis: o.ok ? null : o.m || null, item, opts }; }
+      const y = 'k' in a ? optsOf(item)[a.k] : null, ok = y ? !!y.ok : a.ok, yours = y ? y.s : a.yours, raw = y ? null : a.raw;
+      return { ok, t: a.t, fam: q.fam, label: q.label, q: q.text, yours, right: rightText(q), why: q.why, mis: ok ? null : N.typedMistake(q, raw == null ? yours : raw), item };
+    }
+    function persist() { if (keep && !finished) resume.set('numerical', { mode, fam, lv, x, seed, q0: items[0].q.text, ans: answers, n: M.n, name: M.name, timed: !!mins, used: elapsed(), left: mins ? Math.max(0, mins * 60000 - elapsed()) : null }); }
+    if (saved) { saved.ans.forEach((a, j) => { answers.push(a); res.push(resOf(items[j], a)); }); i = answers.length; }
+    persistNow = persist;
     if (M.typed) paceClock(ui, target, () => t0);
     function show() {
       if (finished) return; if (i >= M.n) return done();
       const { data, q } = items[i]; t0 = Date.now(); ui.render();
       const sp = M.typed ? N.spec(q) : null;
-      const opts = M.tfc ? ['True', 'False', 'Cannot say'].map(s => ({ s, ok: s === q.ans }))
-        : sp && sp.kind === 'pick' ? (q.choices || data.rows.map(r => r.name)).map(c => ({ s: c, ok: c === q.ans })) : q.opts;
+      const opts = optsOf(items[i]);
       const input = sp && sp.kind !== 'pick'
         ? `<form class="typed" id="tf" novalidate><label class="tin" id="tin">${sp.pre ? `<span aria-hidden="true">${sp.pre}</span>` : ''}<span class="sr-only">Your answer</span><input id="ta" autocomplete="off" spellcheck="false" inputmode="${sp.kind === 'ratio' || sp.signed ? 'text' : 'decimal'}" aria-describedby="th">${sp.suf ? `<span aria-hidden="true">${sp.suf}</span>` : ''}</label><button class="btn btn-primary" type="submit">Submit answer</button></form><p class="hint th" id="th" aria-live="polite">${esc(sp.hint)}</p>`
         : `<div class="opts${M.tfc ? ' tfc' : ''}${sp ? ' pick' : ''}">${opts.map((o, k) => `<button class="opt" type="button" data-k="${k}">${M.tfc ? '' : `<b>${sp ? k + 1 : L[k]}</b>`}${esc(o.s)}</button>`).join('')}</div>`;
@@ -648,19 +718,18 @@
       // Localhost only: lets the click-through test (assessments/clickthrough.py) see the right answer.
       if (LOCAL) window.BTQA = { mode, i, n: M.n, text: q.text, kind: sp ? sp.kind : 'opts', opts: opts && opts.map(o => ({ s: o.s, ok: !!o.ok })), right: rightText(q) };
     }
-    const rightText = q => typeof q.ans === 'string' ? q.ans : q.fmt(q.ans);
+    function rightText(q) { return typeof q.ans === 'string' ? q.ans : q.fmt(q.ans); }
     function record(ok, yours, raw) {
-      const { q } = items[i];
-      res.push({ ok, t: Date.now() - t0, fam: q.fam, label: q.label, q: q.text, yours, right: rightText(q), why: q.why, mis: ok ? null : N.typedMistake(q, raw == null ? yours : raw), item: items[i] });
-      i++; show();
+      const a = { ok, yours, raw: raw == null ? null : raw, t: Date.now() - t0 };
+      answers.push(a); res.push(resOf(items[i], a)); i++; persist(); show();
     }
     function answer(k, opts) {
       if (finished) return;
       if (M.typed) return record(opts[k].ok, opts[k].s);
-      const { q } = items[i], ok = opts[k].ok, right = opts.find(o => o.ok).s;
-      const r = { ok, t: Date.now() - t0, fam: q.fam, label: q.label, q: q.text, yours: opts[k].s, right, why: q.why, mis: ok ? null : opts[k].m, item: items[i], opts };
-      res.push(r);
-      if (M.feedback === 'end') { i++; return show(); }
+      const { q } = items[i], a = { k, t: Date.now() - t0 }, r = resOf(items[i], a), ok = r.ok, right = r.right;
+      answers.push(a); res.push(r);
+      if (M.feedback === 'end') { i++; persist(); return show(); }
+      persist();
       // With feedback straight away (practice), a mistake is saved straight away: leaving early keeps it.
       if (!ok && mode !== 'demo') { mistakes.add('num', numMistake(items[i].data, q, opts, r, mode, lv)); r.saved = true; }
       const btns = ui.stage.querySelectorAll('.opt'); btns.forEach((x, j) => { x.disabled = true; if (opts[j].ok) x.classList.add('right'); }); if (!ok) btns[k].classList.add('wrong');
@@ -670,9 +739,10 @@
       const nx = ui.stage.querySelector('#nx'); nx.focus({ preventScroll: true }); nx.onclick = () => { i++; show(); };
     }
     function done() {
-      if (finished) return; finished = true; stop(); main.dataset.done = 1;
-      // Timed and typed tests save their mistakes at the end, as a real test only shows results then.
-      if (mode !== 'demo') res.filter(r => !r.ok && !r.saved).forEach(r => {
+      if (finished) return; finished = true; stop(); main.dataset.done = 1; resume.clear('numerical'); persistNow = null;
+      // Timed and typed tests save their mistakes at the end, as a real test only shows results then
+      // (practice saved each one as it happened).
+      if (mode !== 'demo' && M.feedback === 'end') res.filter(r => !r.ok).forEach(r => {
         const { data, q } = r.item, o = r.opts || (M.tfc ? ['True', 'False', 'Cannot say'].map(s => ({ s, ok: s === q.ans })) : q.opts);
         mistakes.add('num', numMistake(data, q, o, r, mode, lv)); r.saved = true; });
       numericalReport(mode, M, res, elapsed(), fam, { x, target, lv });
@@ -695,7 +765,7 @@
     document.title = 'Numerical reasoning: retry your mistakes | BreakIn';
     const ui = room('Numerical reasoning · Retry your mistakes', false);
     const list = mistakes.get('num').slice().sort((a, b) => (b.tries || 0) - (a.tries || 0) || a.at - b.at).slice(0, RETRY_N);
-    if (!list.length) { ui.count.innerHTML = '<b>Your mistakes</b>'; ui.stage.innerHTML = `<div class="wrap rep"><div class="todo"><h3>No mistakes saved yet</h3><p>Answers you get wrong in practice or a test are saved on this device, so you can come back to them here.</p><div class="row"><a class="btn btn-light" href="#t/numerical/practice">Start practice</a><a class="btn btn-ghost" href="#">All tests</a></div></div></div>`; main.dataset.done = 1; return; }
+    if (!list.length) { ui.count.innerHTML = '<b>Your mistakes</b>'; ui.stage.innerHTML = `<div class="wrap rep"><div class="todo"><h3>No mistakes saved yet</h3><p>Answers you get wrong in practice or a test are saved ${where()}, so you can come back to them here.</p><div class="row"><a class="btn btn-light" href="#t/numerical/practice">Start practice</a><a class="btn btn-ghost" href="#">All tests</a></div></div></div>`; main.dataset.done = 1; return; }
     const n = list.length, res = []; let i = 0, like = null;
     ui.render = () => { ui.count.innerHTML = `<b><span class="qw">Mistake </span>${Math.min(i + 1, n)} of ${n}</b>`; ui.bar.style.transform = `scaleX(${i / n})`; };
     function show() {
@@ -747,14 +817,14 @@
     show();
   }
 
-  function numericalReport(mode, M, res, ms, fam, { x = 0, target = 0, lv = 'moderate' } = {}) {
+  function numericalReport(mode, M, res, ms, fam, { x = 0, target = 0, lv = 'moderate', replay = null } = {}) {
     document.getElementById('leave').textContent = 'All tests';
     const ok = res.filter(r => r.ok).length, n = M.n, answered = res.length, pct = Math.round(ok / n * 100);
     const avg = answered ? Math.round(res.reduce((s, r) => s + r.t, 0) / answered / 1000) : 0, pace = M.real ? Math.round(M.real * 60 / n * (1 + x)) : null;
     const slow = M.typed ? res.filter(r => r.t > target * 1000).length : 0;
     const groups = {}; res.forEach(r => { const g = groups[r.label] = groups[r.label] || { n: 0, ok: 0, fam: r.fam }; g.n++; if (r.ok) g.ok++; });
     const weak = Object.entries(groups).filter(([, g]) => g.ok < g.n).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n)[0];
-    if (mode !== 'demo') hist.add('numerical-' + mode, { score: `${ok} of ${n}`, level: lv, date: Date.now() });
+    if (mode !== 'demo' && !replay) hist.add('numerical-' + mode, { score: `${ok} of ${n}`, level: lv, date: Date.now() });
     let verdict;
     if (mode === 'demo') verdict = 'You\'ve seen the method for each type. Practice is next: new questions of the same kinds, no walkthrough, and the working shown after each answer.';
     else if (M.typed && pct >= 70 && slow > n / 3) verdict = `Accurate, but ${slow} of ${n} answers took longer than the ${target} s target. In tests like this, speed is scored too: practise the slow types until the steps are quick.`;
@@ -775,10 +845,13 @@
       : M.typed ? { say: slow ? `Every answer right, but ${slow} took longer than the target. Do another round and aim to beat it.` : 'Every answer right, and within the target time. You\'re ready for the real thing: keep sharp with a timed test a few days before yours.', href: slow ? '#t/numerical/typed' : '#t/numerical/standard', btn: slow ? 'Do another round' : (tookTimed ? 'Take the timed test again' : 'Take the timed test') }
       : { say: 'Every answer right. You\'re ready for the timed test.', href: '#t/numerical/standard', btn: tookTimed ? 'Take the timed test again' : 'Take the timed test' };
     const wrongs = res.filter(r => !r.ok);
+    if (mode !== 'demo' && !replay && window.BIAccount) BIAccount.attempt({ test: 'numerical', mode, level: lv, score: pct, score_text: `${ok} of ${n}`,
+      report: { v: 1, kind: 'num', mode, M, ms, fam, x, target, lv, next: { say: next.say, href: next.href, btn: next.btn }, res: res.map(({ item, opts, ...r }) => r) } });
     const stage = document.getElementById('stage'); document.getElementById('count').innerHTML = '<b>Your report</b>'; document.getElementById('bar').style.transform = 'scaleX(1)';
     stage.innerHTML = `<div class="wrap rep">
       <div class="rep-head"><div class="score" style="--p:${pct}"><span>${pct}%<small>${ok} of ${n}</small></span></div>
-        <div><h2>${head}</h2><p class="lead">${verdict}</p>${hist.get('numerical-' + mode)[1] ? `<p class="past">Previous: ${esc(hist.get('numerical-' + mode)[1].score)}</p>` : ''}</div></div>
+        <div><h2>${head}</h2><p class="lead">${verdict}</p>${replay ? `<p class="past">Taken ${takenText(replay.taken_at)}${lv === 'hard' ? ' · Hard' : ''}${x ? ' · ' + extraName(x) : ''}</p>` : hist.get('numerical-' + mode)[1] ? `<p class="past">Previous: ${esc(hist.get('numerical-' + mode)[1].score)}</p>` : ''}
+          ${mode === 'demo' || replay || !window.BIAccount ? '' : `<p class="saved acct-note">${BIAccount.savedNote('this report')}</p>`}</div></div>
       <dl class="stats">
         <div><dt>Answered</dt><dd>${answered} of ${n}<small>${answered < n ? 'Ran out of time' : 'All answered'}</small></dd></div>
         <div><dt>Accuracy on answered</dt><dd>${answered ? Math.round(ok / answered * 100) : 0}%<small>${ok} right, ${answered - ok} wrong</small></dd></div>
@@ -790,10 +863,11 @@
         <p>${next.say}</p>
         <div class="row"><a class="btn btn-light" href="${next.href}">${next.btn}</a>
           <a class="btn btn-ghost" href="#t/numerical/${mode}${fam ? '/' + fam : ''}" id="again">Do this again</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
-      ${mode === 'demo' ? '' : rateBlock(M.typed ? 'numerical test where you type the answer' : M.tfc ? 'true / false / cannot say numerical test' : 'numerical test')}
-      ${wrongs.length ? `<div><h3>Your mistakes, worked through</h3>${mode === 'demo' ? '' : `<p class="saved">${wrongs.length === 1 ? 'It\'s' : `All ${wrongs.length} are`} saved on this device, so you can come back to ${wrongs.length === 1 ? 'it' : 'them'} later. <a href="#t/numerical/retry">Retry your mistakes</a></p>`}<ul class="mist">${wrongs.map(r => `<li><p class="mq">${esc(r.q)}</p><p class="ma">You answered <b class="yours">${esc(r.yours)}</b>${r.mis ? `, which is what you get if you ${esc(r.mis)}` : ''}. The answer is <b class="corr">${esc(r.right)}</b>. ${esc(r.why)}.</p></li>`).join('')}</ul></div>` : ''}
+      ${mode === 'demo' || replay ? '' : rateBlock(M.typed ? 'numerical test where you type the answer' : M.tfc ? 'true / false / cannot say numerical test' : 'numerical test')}
+      ${wrongs.length ? `<div><h3>Your mistakes, worked through</h3>${mode === 'demo' || replay ? '' : `<p class="saved">${wrongs.length === 1 ? 'It\'s' : `All ${wrongs.length} are`} saved ${where()}, so you can come back to ${wrongs.length === 1 ? 'it' : 'them'} later. <a href="#t/numerical/retry">Retry your mistakes</a></p>`}<ul class="mist">${wrongs.map(r => `<li><p class="mq">${esc(r.q)}</p><p class="ma">You answered <b class="yours">${esc(r.yours)}</b>${r.mis ? `, which is what you get if you ${esc(r.mis)}` : ''}. The answer is <b class="corr">${esc(r.right)}</b>. ${esc(r.why)}.</p></li>`).join('')}</ul></div>` : ''}
     </div>`;
     stage.querySelector('#again').onclick = e => { e.preventDefault(); route(true); };
+    if (replay) return;
     initRate(stage, `Numerical, ${M.name.toLowerCase()}${lv === 'hard' ? ', hard' : ''}${x ? ', ' + extraName(x) : ''}: ${ok} of ${n}`);
   }
 
@@ -884,15 +958,22 @@
   }
 
 
-  function runSJT(mode) {
+  function runSJT(mode, _, saved) {
     const M = mode === 'retry' ? { name: 'Retry your mistakes', n: 10, feedback: 'key', retry: true } : SJT_MODES[mode]; if (!M || sjt.length < 8) return hub();
-    const rank = !!M.rank, rate = !!M.rate, lv = mode === 'demo' || mode === 'retry' ? null : getLevel();
+    const rank = !!M.rank, rate = !!M.rate, lv = saved ? saved.lv : mode === 'demo' || mode === 'retry' ? null : getLevel();
     document.title = `Situational judgement ${M.name.toLowerCase()} | BreakIn`;
     const ui = room(`Situational judgement · ${M.name}${lv === 'hard' ? ' · Hard' : ''}`, false);
-    const pool = sjtPool(mode, M.n);
+    const pool = saved ? saved.ids.map(byId).filter(Boolean) : sjtPool(mode, M.n);
+    // A situation taken out of the bank since: the saved test can't carry on.
+    if (saved && pool.length !== saved.ids.length) { resume.clear('sjt'); window.BIAccount && BIAccount.toast('That test can\'t be carried on: please start it again'); location.hash = ''; return; }
     if (M.retry && !pool.length) { ui.count.innerHTML = '<b>Your mistakes</b>'; main.dataset.done = 1;
-      ui.stage.innerHTML = `<div class="wrap rep"><div class="todo"><h3>No mistakes saved yet</h3><p>Situations where your answer doesn't match the key are saved on this device, so you can come back to them here.</p><div class="row"><a class="btn btn-light" href="#t/sjt/practice">Do a practice round</a><a class="btn btn-ghost" href="#">All tests</a></div></div></div>`; return; }
-    const n = pool.length, res = []; let i = 0, t0 = Date.now(), start = Date.now();
+      ui.stage.innerHTML = `<div class="wrap rep"><div class="todo"><h3>No mistakes saved yet</h3><p>Situations where your answer doesn't match the key are saved ${where()}, so you can come back to them here.</p><div class="row"><a class="btn btn-light" href="#t/sjt/practice">Do a practice round</a><a class="btn btn-ghost" href="#">All tests</a></div></div></div>`; return; }
+    const n = pool.length, res = []; let i = 0, t0 = Date.now(), start = Date.now() - (saved ? saved.used : 0);
+    const keep = mode !== 'demo' && !M.retry; if (keep) main.dataset.keep = 1;
+    const persist = () => { if (keep && i < n) resume.set('sjt', { mode, lv, name: M.name, ids: pool.map(s => s.id), used: Date.now() - start,
+      res: res.map(r => ({ id: r.s.id, most: r.most, least: r.least, given: r.given, pts: r.pts, max: r.max, t: r.t })) }); };
+    if (saved) { saved.res.forEach(x => res.push({ ...x, s: byId(x.id) })); i = res.length; }
+    persistNow = persist;
     ui.render = () => { ui.count.innerHTML = `<b><span class="qw">Situation </span>${Math.min(i + 1, n)} of ${n}</b>`; ui.bar.style.transform = `scaleX(${i / n})`; };
     function show() {
       if (i >= n) return done();
@@ -939,7 +1020,8 @@
         // Mistakes: any situation that doesn't match the key in full is saved; in a retry, a full match takes it off.
         if (M.retry) { if (pts === max) mistakes.remove('sjt', s.id); else mistakes.missed('sjt', s.id); }
         else if (mode !== 'demo' && pts < max) mistakes.add('sjt', { id: s.id, at: Date.now(), mode, tries: 0 });
-        if (M.feedback === 'end') { i++; return show(); }
+        if (M.feedback === 'end') { i++; persist(); return show(); }
+        persist();
         ui.stage.querySelectorAll('.pk,.rk,.rt').forEach(b => b.disabled = true);
         ui.stage.querySelectorAll('.resp li').forEach(li => { const k = +li.dataset.k, o = s.options[k]; if (!rate) li.classList.add('k' + o.rank); // rating: the key's button is outlined instead
           const kr = li.querySelector('.key-r'); kr.hidden = false;
@@ -951,7 +1033,7 @@
         go.onclick = () => { i++; show(); }; go.focus({ preventScroll: true });
       };
     }
-    function done() { main.dataset.done = 1; sjtReport(mode, M, res, Date.now() - start, lv); }
+    function done() { main.dataset.done = 1; resume.clear('sjt'); persistNow = null; sjtReport(mode, M, res, Date.now() - start, lv); }
     keys(null); show();
   }
 
@@ -967,13 +1049,13 @@
     });
   }
 
-  function sjtReport(mode, M, res, ms, lv) {
+  function sjtReport(mode, M, res, ms, lv, replay = null) {
     document.getElementById('leave').textContent = 'All tests';
     const max = res.reduce((s, r) => s + r.max, 0), got = res.reduce((s, r) => s + r.pts, 0), pct = max ? Math.round(got / max * 100) : 0;
     const comp = {}; res.forEach(r => { const c = comp[r.s.competency] = comp[r.s.competency] || { got: 0, max: 0 }; c.got += r.pts; c.max += r.max; });
     const pairs = M.rank || M.rate ? [] : consistency(res), inconsistent = pairs.filter(p => !p.ok);
     const weak = Object.entries(comp).filter(([, c]) => c.got < c.max).sort((a, b) => a[1].got / a[1].max - b[1].got / b[1].max)[0];
-    if (mode !== 'demo' && !M.retry) hist.add('sjt-' + mode, { score: `${pct}%`, level: lv, date: Date.now() });
+    if (mode !== 'demo' && !M.retry && !replay) hist.add('sjt-' + mode, { score: `${pct}%`, level: lv, date: Date.now() });
     const fixed = res.filter(r => r.pts === r.max).length, left = mistakes.get('sjt').length, missed = res.length - fixed;
     const mins = Math.round(ms / 60000);
     const verdict = M.retry ? (fixed === res.length ? 'Every one matched the key this time. They\'re off your list.' : 'A situation comes off your list when your most and least effective picks both match the key.') : pct >= 80 ? 'Strong judgement. Your choices mostly match what employers look for.' : pct >= 60 ? 'Mostly sound. Look at the situations below where your choice differed from the key: there\'s usually a pattern.' : 'Read the reasons below carefully. Employers usually prefer the response that deals with the problem directly, honestly and early, without going over people\'s heads.';
@@ -993,9 +1075,12 @@
     const todo = M.retry ? (left ? `Still on your list: ${left}. Read the reasons below, then come back to them in a day or two: it sticks better than doing them again straight away.` : 'Your list is empty. Try the full test on Hard to find the next ones.') : (inconsistent.length ? `You answered ${inconsistent.length} of the repeated situations differently the second time. Real tests notice this, so read those pairs above first.`
       : weak ? `Your lowest skill was <b>${esc(weak[0])}</b>. Read the reasons for those situations below, then try another practice round.` : 'Every pick matched. Try the full test with situations you haven\'t seen.') + sideNote;
     const nextMode = M.retry ? (left ? 'retry' : 'full') : mode === 'practice' ? 'full' : mode === 'full' ? 'rank' : mode === 'rank' ? 'rate' : 'practice';
+    const nextBtn = { full: 'Take the full test', rank: 'Try the ranking test', rate: 'Try rating each response', practice: 'Do a practice round', retry: 'Retry your mistakes' }[nextMode];
+    if (mode !== 'demo' && !M.retry && !replay && window.BIAccount) BIAccount.attempt({ test: 'sjt', mode, level: lv, score: pct, score_text: `${got} of ${max} marks`,
+      report: { v: 1, kind: 'sjt', mode, M, ms, lv, next: { say: todo, href: `#t/sjt/${nextMode}`, btn: nextBtn }, res: res.map(r => ({ id: r.s.id, most: r.most, least: r.least, given: r.given, pts: r.pts, max: r.max, t: r.t })) } });
     stage.innerHTML = `<div class="wrap rep">
       <div class="rep-head"><div class="score" style="--p:${pct}"><span>${pct}%<small>${got} of ${max} marks</small></span></div>
-        <div><h2>${mode === 'demo' ? 'Demo finished' : M.retry ? `Fixed ${fixed} of ${res.length}` : `${got} of ${max} marks`}</h2><p class="lead">${verdict}</p>${mode !== 'demo' && !M.retry && missed ? `<p class="saved">${missed} situation${missed === 1 ? ' that didn\'t' : 's that didn\'t'} match the key ${missed === 1 ? 'is' : 'are'} saved on this device. <a href="#t/sjt/retry">Retry your mistakes</a></p>` : ''}</div></div>
+        <div><h2>${mode === 'demo' ? 'Demo finished' : M.retry ? `Fixed ${fixed} of ${res.length}` : `${got} of ${max} marks`}</h2><p class="lead">${verdict}</p>${replay ? `<p class="past">Taken ${takenText(replay.taken_at)}${lv === 'hard' ? ' · Hard' : ''}</p>` : ''}${mode === 'demo' || M.retry || replay || !window.BIAccount ? '' : `<p class="saved acct-note">${BIAccount.savedNote('this report')}</p>`}${mode !== 'demo' && !M.retry && !replay && missed ? `<p class="saved">${missed} situation${missed === 1 ? ' that didn\'t' : 's that didn\'t'} match the key ${missed === 1 ? 'is' : 'are'} saved ${where()}. <a href="#t/sjt/retry">Retry your mistakes</a></p>` : ''}</div></div>
       <dl class="stats">
         <div><dt>Situations</dt><dd>${res.length}<small>${M.rank ? '4 marks each, half a mark when one place out' : M.rate ? '4 marks each, half a mark when one step out' : '2 marks each'}</small></dd></div>
         ${pairs.length ? `<div><dt>Same answer both times</dt><dd>${pairs.length - inconsistent.length} of ${pairs.length}<small>Situations that came up twice in different words</small></dd></div>`
@@ -1012,8 +1097,8 @@
             <p>Least effective: <span class="${p.leastSame ? 'same' : 'diff'}">${nm(r, r.least)}</span>${keyRank(r.s, r.least) === 4 ? ' <small class="mk">matches the key</small>' : ''}</p></div>`).join('<span class="eq" aria-hidden="true">=</span>')}</div>
           ${p.keyed ? '' : `<p class="fix">${p.ok ? 'Consistent, but not the key\'s answer. ' : ''}The key for both: most effective is "${q(p.a, 1)}" and least effective is "${q(p.a, 4)}". Who is involved, and where, doesn't change the right call.</p>`}</li>`).join('')}</ul></div>` : ''}
       <div class="todo"><h3>What to practise next</h3><p>${todo}</p>
-        <div class="row"><a class="btn btn-light" href="#t/sjt/${nextMode}" id="next">${{ full: 'Take the full test', rank: 'Try the ranking test', rate: 'Try rating each response', practice: 'Do a practice round', retry: 'Retry your mistakes' }[nextMode]}</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
-      ${mode === 'demo' || M.retry ? '' : rateBlock(M.rank ? 'situational judgement test where you rank the answers' : M.rate ? 'situational judgement test where you rate each response' : 'situational judgement test')}
+        <div class="row"><a class="btn btn-light" href="#t/sjt/${nextMode}" id="next">${nextBtn}</a><a class="btn btn-ghost" href="#">All tests</a></div></div>
+      ${mode === 'demo' || M.retry || replay ? '' : rateBlock(M.rank ? 'situational judgement test where you rank the answers' : M.rate ? 'situational judgement test where you rate each response' : 'situational judgement test')}
       <div><h3>Every situation, explained</h3><ul class="mist">${res.map(r => { const best = r.s.options.findIndex(o => o.rank === 1), worst = r.s.options.findIndex(o => o.rank === 4);
         if (M.rate) return `<li><p class="mq">${esc(r.s.text)}</p><ol class="ma">${[1, 2, 3, 4].map(rk => { const k = r.s.options.findIndex(o => o.rank === rk), kv = keyRate(r.s, k);
           return `<li><b class="${r.given[k] === kv ? 'corr' : 'yours'}">${nm(r, k)}</b> Key: ${SCALE[kv]}. ${r.given[k] === kv ? 'You said the same.' : `You said ${SCALE[r.given[k]]}.`} ${esc(r.s.options[k].why)}</li>`; }).join('')}</ol></li>`;
@@ -1024,6 +1109,7 @@
           <p class="ma">Your least effective: <b class="${r.least === worst ? 'corr' : 'yours'}">${nm(r, r.least)}</b>${r.least === worst ? '' : `<br>Key: <b class="corr">${nm(r, worst)}</b> ${esc(r.s.options[worst].why)}`}</p></li>`; }).join('')}</ul></div>
     </div>`;
     stage.querySelector('#next').onclick = e => { if (location.hash === e.currentTarget.getAttribute('href')) { e.preventDefault(); route(true); } };
+    if (replay) return;
     initRate(stage, `Situational judgement, ${M.name.toLowerCase()}${lv === 'hard' ? ', hard' : ''}: ${pct}%`);
   }
 
@@ -1036,13 +1122,32 @@
     if (k >= 0) keyFn(k);
   });
   function shuffleArr(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const takenText = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  // A report saved to the account (or this device), drawn again with the same code: #t/report/<id>.
+  async function savedReport(cid) {
+    const ui = room('Your report', false); main.dataset.done = 1; ui.count.innerHTML = '<b>Your report</b>'; ui.bar.style.transform = 'scaleX(1)';
+    const back = () => { const l = document.getElementById('leave'); if (l) { l.textContent = 'Your progress'; l.onclick = () => { location.href = '../account/'; }; } };
+    back(); ui.stage.innerHTML = '<div class="wrap rep"><p class="lead">Opening your report…</p></div>';
+    const a = window.BIAccount ? await BIAccount.report(cid) : null, r = a && a.report;
+    if (location.hash !== '#t/report/' + cid) return;
+    if (!r || !r.kind) { ui.stage.innerHTML = `<div class="wrap rep"><div class="todo"><h3>This report isn't here</h3><p>It may have been saved on another device. Sign in there, or here, to see every report you've saved.</p><div class="row"><a class="btn btn-light" href="../account/">Your progress</a></div></div></div>`; return; }
+    document.title = 'Your report | BreakIn'; const tt = main.querySelector('.room-top .t'); if (tt) tt.textContent = r.kind === 'num' ? 'Numerical reasoning' : 'Situational judgement';
+    if (r.kind === 'num') numericalReport(r.mode, r.M, r.res, r.ms, r.fam, { x: r.x, target: r.target, lv: r.lv, replay: a });
+    else sjtReport(r.mode, r.M, r.res.map(x => ({ ...x, s: byId(x.id) })).filter(x => x.s), r.ms, r.lv, a);
+    back();
+  }
   function route() {
     keys(null);
+    const rp = location.hash.match(/^#t\/report\/([\w-]+)$/); if (rp) return savedReport(rp[1]);
+    const cm = location.hash.match(/^#t\/(numerical|sjt)\/resume$/);
+    if (cm) { const c = resume.get(cm[1]); if (!c) { location.hash = ''; return; } return cm[1] === 'numerical' ? runNumerical(c.mode, c.fam, c) : runSJT(c.mode, null, c); }
     const m = location.hash.match(/^#t\/(numerical|sjt)\/(\w+)(?:\/([\w-]+))?/);
     if (!m) { hub(); const id = location.hash.slice(1); if (id && document.getElementById(id)) document.getElementById(id).scrollIntoView(); return; }
     if (m[1] === 'numerical') runNumerical(m[2], m[3] && N.FAM[m[3]] ? m[3] : null); else runSJT(m[2], m[3]);
   }
   window.addEventListener('hashchange', () => route());
+  // New data from the account, or signing in or out: redraw the hub (never a test in progress).
+  ['bi:sync', 'bi:account'].forEach(e => window.addEventListener(e, () => { if (!/^#t\//.test(location.hash)) hub(); }));
 
   const getJSON = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
   Promise.all([getJSON('../data/tests/sjt.json'), LOCAL ? getJSON('../data/tests/sjt-preview.json') : null, getJSON('../data/employers.json')]).then(([live, prev, emp]) => {
