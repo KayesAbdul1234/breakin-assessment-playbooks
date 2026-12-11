@@ -11,7 +11,7 @@ Free help for students applying to higher and degree apprenticeships. This root 
 | `site/` | The website: home, online test practice (`site/tests/`, the one Tests tab), the Arctic Shores practice games / mock / report planner (`site/practice/`, reached from Tests), BreakIn Roles page (`site/roles/`; `site/weekly/` is only a redirect to it), shared CSS/JS (`site/assets/`; `site/employers/` is only a redirect while the employer profiles are off the site) | `site/CLAUDE.md` (design rules, local server, screenshots) |
 | `assessments/` | Online test practice (numerical, situational judgement; verbal, abstract, logical next): the accuracy standard, format specs with sources, the SJT scenario bank and its checker | `assessments/CLAUDE.md` |
 | `employers/` | The employer database (`employers.json`): each employer's stages, test, values, tips and Weekly listing, plus the checker that publishes it. **Profiles are off the site since 8 Dec 2026** (`profiles_live: false`); the page waits in `employers/page/` | `employers/CLAUDE.md` |
-| `accounts/` | BreakIn accounts (in progress, not live): Supabase schema with row-level security (`schema.sql`) and the security test (`check_security.py`). Students sign in with an email code; results and reports save to their account | `accounts/CLAUDE.md` |
+| `accounts/` | BreakIn accounts (built and QA'd 11 Dec 2026, live once Kayes OKs): Supabase schema with row-level security (`schema.sql`) and the security test (`check_security.py`). Students sign in with an email code; results, reports and where they stopped save to their account. Site side: `site/assets/account.js`, `site/account/` (Your progress), `site/privacy/` | `accounts/CLAUDE.md` |
 | `newsletter/` | BreakIn Roles (called BreakIn Weekly until Dec 2026): the daily gov.uk pipeline and the Apps Script that runs sign-ups (daily or Sundays), experience reports, the daily email and the Sunday round-up | `newsletter/CLAUDE.md` |
 | `private/` | Business plan, roadmap, weekly learning notes, mentee profiles, old drafts, raw video. Git-ignored, never published | `private/CLAUDE.md` |
 | `.claude/skills/` | Project skills Claude Code loads by name: `mentee-test` (the message asking mentees to test a new feature), `mentee-profile` (a mentee's private coaching profile in `private/mentees/`) | each skill's `SKILL.md` |
@@ -32,6 +32,19 @@ A static site with no framework, no npm and no Node: every script is Python stan
 - **Numerical questions aren't stored:** `site/tests/numerical.js` generates them and computes the answers; its `selfTest()` is the test suite.
 - **Outside the repo:** `newsletter/weekly-signup.gs` runs in Google Apps Script (Kayes pastes and redeploys it), behind `formsEndpoint` in `site/assets/site.js`. Every morning the GitHub Action runs `build_weekly.py` then `build.py` and pushes to `main`.
 
+## Services outside the repo
+Kayes owns every account below and does dashboard steps himself; Claude guides, or looks through Claude in Chrome (see Workflows). **No secret key, password or API key ever goes in the repo, a chat or a page**: only the public ones listed here.
+
+| Service | What it does for BreakIn | Where it's set | How to check it's working |
+|---|---|---|---|
+| **Vercel** | Serves `docs/` at https://breakin.uk on every push to `main` | Vercel project domains (308s from www and the vercel.app names) | Open breakin.uk after a push |
+| **Cloudflare** | Bought breakin.uk (10 Dec 2026) and holds all its DNS: two grey-cloud CNAMEs (`@`, `www`) to Vercel, Resend's records, Email Routing's records | dash.cloudflare.com → breakin.uk → DNS | `dig +short CNAME www.breakin.uk` |
+| **Cloudflare Email Routing** | Forwards mail sent to **hello@breakin.uk** to Kayes's Gmail, so students can reply to a sign-in email or ask about their data (the privacy page gives the address). Set up 11 Dec 2026; free. Receiving only: it doesn't send | Email Service → Email Routing → breakin.uk: routing rule `hello` → Send to an email → Kayes's Gmail (a verified destination address). Catch-all left off (it only brings spam) | `dig +short MX breakin.uk` shows `route1/2/3.mx.cloudflare.net`; the rule shows Active; an email from another account to hello@ arrives in Gmail |
+| **Resend** | Sends the sign-in code emails from hello@breakin.uk, as Supabase's custom SMTP (Supabase's own sender allows only a few an hour). Set up 11 Dec 2026 | resend.com: domain breakin.uk verified with Cloudflare's auto-configure (its records sit on `send.breakin.uk`, so they never clash with Email Routing's records on `breakin.uk`). Supabase → Authentication → Emails → SMTP: `smtp.resend.com`, port 465, user `resend`, password = a Resend API key (kept only in Supabase) | A code email arrives in the inbox, not spam; Resend → Emails shows it Delivered |
+| **Supabase** | BreakIn accounts: sign-in (6-digit email code) and the database, project `breakin` in London | `accounts/CLAUDE.md` | `python3 accounts/check_security.py` prints `ok` |
+| **Google Apps Script** | BreakIn Roles sign-ups and emails, sent from Kayes's Gmail | `newsletter/CLAUDE.md` (Manage deployments → Edit → New version, never "New deployment") | A test sign-up gets the welcome email |
+| **GitHub Actions** | The daily Roles build (06:00 UTC) | `.github/workflows/weekly.yml`, secret `FAA_API_KEY` | A "BreakIn Roles" run each morning in the Actions tab, and today's date in https://breakin.uk/data/live.json |
+
 ## Commands
 Run from the project root. There's no linter or test runner: the checkers, `selfTest()` and the click-through test are the tests.
 ```sh
@@ -45,6 +58,28 @@ python3 newsletter/build_weekly.py --relink              # re-apply employers.js
 FAA_API_KEY=... python3 newsletter/build_weekly.py       # fetch a fresh edition (--raw FILE to test from saved data)
 python3 build.py                                         # checkers + site/ -> docs/
 ```
+
+## Workflows
+- **QA before publishing anything big** (do it, then tell Kayes what was found):
+  1. Every page at desktop, `--mobile` and `--mobile --dark`, with no JS errors or sideways scrolling. Pass `--mobile --dark` as two separate words.
+  2. Every link: static `href`s, plus the `https://` links inside page scripts.
+  3. The checkers, the `clickthrough.py` run, `BTNum.selfTest(5000)`, `check_security.py` and `build.py`, then the built `docs/` copy.
+  4. A signed-in run through the journey. Use the test accounts in `private/accounts-test.json`, and delete their data afterwards.
+  5. Check that the daily Roles run happened (see GitHub Actions above).
+
+  The built copy's 404 for `data/tests/sjt-preview.json` on localhost is expected: it's never published.
+- **Claude in Chrome** (set up 11 Dec 2026): Kayes's own Chrome, with the Claude extension, connected through `/chrome`.
+  - Use it to look at a dashboard (Cloudflare, Supabase, Resend, Vercel, GitHub) instead of asking Kayes for screenshots.
+  - Open a new tab and only the sites Kayes names. Read with screenshots and page text.
+  - Say in one line what you're opening and why, so Kayes can follow along.
+  - Ask before anything that changes a setting, record or account, and never touch passwords, verification links or secret keys: those stay with Kayes. If he stops a browser step, stop and give him the steps to do himself.
+  - Close the tab when finished.
+- **Subagents:** only when Kayes asks, because each one starts cold and costs more. Good fits:
+  - a wide sweep: QA of many pages at once, checking every employer fact against its source, research for a new test format;
+  - a long job run in the background while the main work carries on.
+
+  Give the subagent the relevant `CLAUDE.md` rules, because it doesn't see this conversation. Check what it reports before acting on it.
+- **New outside service:** add a row to the table above (what it does, where it's set, how to check), and a line on the privacy page if it touches student data.
 
 ## Keeping it tidy
 - New work goes into the folder it belongs to. Nothing new loose in the root.

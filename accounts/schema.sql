@@ -51,27 +51,23 @@ create table if not exists public.attempts (
 create index if not exists attempts_user_taken on public.attempts (user_id, taken_at desc);
 
 -- ---------------------------------------------------------------------------------------------
--- Mistakes: the "Your mistakes" list for the online tests (up to 60 per test on the page).
-create table if not exists public.mistakes (
+-- Progress: everything else a student builds up, one row per kind, mirrored from the browser:
+-- the tests' history, mistakes, level and extra time, the Arctic Shores progress, mock and report
+-- planner, and any test they stopped part-way through ("Carry on"). `key` names the kind (it is the
+-- browser's storage name); `data` is { v: the value, t: when the browser last changed it }.
+-- (Replaced the separate mistakes and game_progress tables on 11 Dec 2026, before anything was live.)
+drop table if exists public.mistakes;
+drop table if exists public.game_progress;
+create table if not exists public.progress (
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  test        text not null check (test in ('numerical', 'sjt')),
-  item_id     text not null check (char_length(item_id) between 1 and 80),
-  data        jsonb not null default '{}'::jsonb check (pg_column_size(data) <= 20000),
-  tries       integer not null default 0 check (tries between 0 and 1000),
+  key         text not null check (key ~ '^[a-z0-9-]{2,40}$'),
+  data        jsonb not null default '{}'::jsonb check (pg_column_size(data) <= 150000),
   updated_at  timestamptz not null default now(),
-  primary key (user_id, test, item_id)
+  primary key (user_id, key)
 );
 
 -- ---------------------------------------------------------------------------------------------
--- Game progress: the Arctic Shores page's saved progress, mock and report-planner state.
-create table if not exists public.game_progress (
-  user_id     uuid primary key default auth.uid() references auth.users (id) on delete cascade,
-  data        jsonb not null default '{}'::jsonb check (pg_column_size(data) <= 100000),
-  updated_at  timestamptz not null default now()
-);
-
--- ---------------------------------------------------------------------------------------------
--- Caps, so a tampered page can't flood the database: 5,000 attempts and 300 mistakes per account.
+-- Caps, so a tampered page can't flood the database: 5,000 attempts and 30 progress rows per account.
 create or replace function public.enforce_row_cap() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare n integer; cap integer := tg_argv[0]::integer;
@@ -82,15 +78,14 @@ begin
 end; $$;
 drop trigger if exists attempts_cap on public.attempts;
 create trigger attempts_cap before insert on public.attempts for each row execute function public.enforce_row_cap('5000');
-drop trigger if exists mistakes_cap on public.mistakes;
-create trigger mistakes_cap before insert on public.mistakes for each row execute function public.enforce_row_cap('300');
+drop trigger if exists progress_cap on public.progress;
+create trigger progress_cap before insert on public.progress for each row execute function public.enforce_row_cap('30');
 
 -- ---------------------------------------------------------------------------------------------
 -- Row-level security: on for every table. Each policy says "only your own rows".
 alter table public.profiles      enable row level security;
 alter table public.attempts      enable row level security;
-alter table public.mistakes      enable row level security;
-alter table public.game_progress enable row level security;
+alter table public.progress      enable row level security;
 
 drop policy if exists "own profile: read"   on public.profiles;
 drop policy if exists "own profile: update" on public.profiles;
@@ -104,22 +99,17 @@ create policy "own attempts: read"   on public.attempts for select to authentica
 create policy "own attempts: add"    on public.attempts for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "own attempts: delete" on public.attempts for delete to authenticated using ((select auth.uid()) = user_id);
 
-drop policy if exists "own mistakes: all" on public.mistakes;
-create policy "own mistakes: all" on public.mistakes for all to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
-
-drop policy if exists "own game progress: all" on public.game_progress;
-create policy "own game progress: all" on public.game_progress for all to authenticated
+drop policy if exists "own progress: all" on public.progress;
+create policy "own progress: all" on public.progress for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 -- Table permissions, on top of the policies: signed-out visitors get nothing at all, and signed-in
 -- students get only what the page needs (attempts can't be edited; profiles only the name).
-revoke all on public.profiles, public.attempts, public.mistakes, public.game_progress from anon, authenticated;
+revoke all on public.profiles, public.attempts, public.progress from anon, authenticated;
 grant select on public.profiles to authenticated;
 grant update (first_name, imported_at) on public.profiles to authenticated;
 grant select, insert, delete on public.attempts to authenticated;
-grant select, insert, update, delete on public.mistakes to authenticated;
-grant select, insert, update, delete on public.game_progress to authenticated;
+grant select, insert, update, delete on public.progress to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- "Delete my account": removes the signed-in student's account; every table above cascades.

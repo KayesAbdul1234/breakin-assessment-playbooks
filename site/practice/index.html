@@ -621,6 +621,8 @@
   .rp-st small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
   .rp-tools{display:flex;justify-content:space-between;gap:var(--s-2);flex-wrap:wrap}
   .rp-priv{font-size:13px;color:var(--muted)}
+  .r-saved{font-size:13.5px;color:var(--muted);margin-top:var(--s-3)}
+  .r-saved a{color:var(--accent-ink);font-weight:600}
   .rp-out{position:sticky;top:var(--s-3);min-width:0}
   .rp-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s-4);box-shadow:var(--sh-2);display:flex;flex-direction:column;gap:var(--s-3)}
   .rp-card h3{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.02em}
@@ -865,7 +867,7 @@
           <p class="rp-how">On your report, each dimension has four dots with one filled in. Tap the same dot here. Skip any dimension that isn't on your report.</p>
           <div id="rpDims"></div>
           <div class="rp-tools"><button class="mk-tool" type="button" id="rpAdd">Add a dimension that isn't listed</button><button class="mk-tool" type="button" id="rpClear">Clear everything</button></div>
-          <p class="rp-priv">What you enter stays in this browser. Nothing is sent anywhere.</p>
+          <p class="rp-priv" id="rpPriv">What you enter stays in this browser. Nothing is sent anywhere.</p>
         </form>
         <div class="rp-out" id="rpOut" aria-live="polite"></div>
       </div>
@@ -994,7 +996,7 @@
         </details>
         <details>
           <summary>Where is my progress saved?</summary>
-          <div class="a">In this browser, on this device only. Nobody else can see it. Use the same device and browser to keep your progress, and note that clearing your browser data resets it.</div>
+          <div class="a">If you're signed in, it's saved to your BreakIn account, so it's there on any phone or laptop you sign in on, and only you can see it (<a href="../privacy/">what BreakIn keeps and why</a>). If you're not signed in, it stays in this browser on this device only, and clearing your browser data resets it.</div>
         </details>
         <details>
           <summary>How many games will I get?</summary>
@@ -1132,6 +1134,7 @@
   });
 })();
 </script>
+<script src="../assets/account.js"></script>
 <script>
 (() => {
   /* ===== Practice games: shared helpers ===== */
@@ -2536,6 +2539,9 @@
   function results(id, mode, r) {
     clearAll(); const g = G[id], gd = GUIDE[id], v = VIDEO[id];
     const wasReady = status(id) === 'ready', prev = record(id, mode, r), nx = suggestNext(id);
+    // Saved with the account's history (BreakIn accounts): what the student saw, and the advice they were given.
+    if (window.BIAccount) BIAccount.attempt({ test: id, mode: mode === 'full' ? 'full' : 'practice', score: r.score, score_text: r.scoreText,
+      report: { v: 1, kind: 'game', id, name: g.name, type: g.type, mode, headline: r.headline, stats: r.stats || [], next: gd.advise(r.raw || {}), target: gd.target, ready: !!r.ready } });
     let cmp = '';
     if (prev) cmp = !gd.cmp ? `Last time: ${prev.x}` : r.score > prev.s ? `<b class="up">Up</b> from ${prev.x} last time` : r.score < prev.s ? `<b class="dn">Down</b> from ${prev.x} last time` : 'Same as last time';
     const tip = mode === 'practice' ? (status(id) === 'practised' ? 'When this feels easy, try the full-length version. ' : '') : '';
@@ -2550,6 +2556,7 @@
       ${mistakesHtml(r)}
       ${r.note ? `<p class="r-note">${r.note}</p>` : ''}
       ${v ? `<a class="vlink" href="${v[0]}" target="_blank" rel="noopener">${v[1]}</a>` : ''}
+      ${window.BIAccount ? `<p class="r-saved">${BIAccount.savedNote('this result')}</p>` : ''}
       <div class="r-act"><button class="btn btn-ghost" type="button" id="rAgain">Play again</button>${mode === 'practice' ? '<button class="btn btn-ghost" type="button" id="rFull">Try full length</button>' : ''}<button class="btn btn-primary" type="button" id="rNext">Next: ${G[nx].name}</button></div>
     </div></div>`;
     pBody.querySelector('#rAgain').onclick = () => start(id, mode);
@@ -2757,6 +2764,8 @@
     run.done = true; run.end = Date.now(); run.ready = run.set.filter(k => run.res[k].ready).length;
     MOCK.hist.push({ t: run.end, n: run.set.length, ready: run.ready, ms: run.ms }); MOCK.hist = MOCK.hist.slice(-20);
     MOCK.last = run; MOCK.run = null; saveMock(); renderMock(); mockReport(run, true);
+    if (window.BIAccount) BIAccount.attempt({ test: 'mock', mode: 'full', score: run.ready / run.set.length * 100, score_text: `${run.ready} of ${run.set.length} at target`,
+      report: { v: 1, kind: 'mock', ms: run.ms, games: run.set.map(k => ({ id: k, name: G[k].name, x: run.res[k].x, ready: !!run.res[k].ready, headline: run.res[k].headline })) } });
   }
   function mockReport(run, fresh) {
     clearAll(); mockTitle(fresh ? 'Finished' : `Your last mock, ${day(run.end)}`);
@@ -2798,6 +2807,7 @@
       <div class="r-next"><h4>Your next step</h4><p>${next}</p>${fix.length ? `<div class="mk-fix">${fix.map(id => `<a href="#play-${id}">${G[id].name}</a>`).join('')}</div>` : ''}${pace ? `<p class="r-target">${pace}</p>` : ''}</div>
       ${beh ? `<p class="r-note">${beh}</p>` : ''}
       <div class="mk-games"><h4>Game by game</h4>${games}</div>
+      ${fresh && window.BIAccount ? `<p class="r-saved">${BIAccount.savedNote('this mock')}</p>` : ''}
       <div class="r-act"><button class="btn btn-primary" type="button" id="mkNew">Sit another mock</button><button class="btn btn-ghost" type="button" id="mkBack">Back to the games</button></div>
     </div></div>`;
     pBody.querySelector('#mkNew').onclick = mockSetup;
@@ -2894,6 +2904,15 @@
       custom: Array.isArray(r.custom) ? r.custom.filter(c => c && typeof c.id === 'string').slice(0, 4) : [] };
   } catch (e) {}
   const saveRP = () => { try { localStorage.setItem(RKEY, JSON.stringify(RP)); } catch (e) {} };
+  // Signing in (or newer progress from the account) changes what's saved: read it again and redraw, unless a game is open.
+  window.addEventListener('bi:account', () => { if (!dlg.open) renderProgress(); });
+  window.addEventListener('bi:sync', () => {
+    if (dlg.open) return;
+    try { PROG = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { PROG = {}; }
+    try { const m = JSON.parse(localStorage.getItem(MKEY) || 'null') || {}; MOCK = { run: validRun(m.run) ? m.run : null, last: validRun(m.last) && m.last.set.every(id => m.last.res[id]) ? m.last : null, hist: Array.isArray(m.hist) ? m.hist : [] }; } catch (e) {}
+    try { const r = JSON.parse(localStorage.getItem(RKEY) || 'null') || {}; RP = { pos: r.pos && typeof r.pos === 'object' ? r.pos : {}, text: r.text && typeof r.text === 'object' ? r.text : {}, custom: Array.isArray(r.custom) ? r.custom.filter(c => c && typeof c.id === 'string').slice(0, 4) : [] }; } catch (e) {}
+    renderProgress(); renderMock(); renderDims(); plan();
+  });
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rpDims = document.getElementById('rpDims'), rpOut = document.getElementById('rpOut'), rpAdd = document.getElementById('rpAdd'), rpClear = document.getElementById('rpClear');
 
@@ -3022,7 +3041,10 @@
     const c = { new: 0, practised: 0, full: 0, ready: 0 }; ORDER.forEach(id => c[status(id)]++);
     trBar.innerHTML = ORDER.map(id => { const s = status(id); return `<a class="seg st-${s}" href="#play-${id}" title="${G[id].name}: ${SLABEL[s]}" aria-label="${G[id].name}: ${SLABEL[s]}"></a>`; }).join('');
     trCount.textContent = `${c.ready} of ${ORDER.length}`;
-    trSub.textContent = c.new === ORDER.length ? 'Your progress is saved in this browser as you play.' : `${ORDER.length - c.new} practised · ${c.full + c.ready} played at full length · saved in this browser`;
+    const inAcct = window.BIAccount && BIAccount.signedIn();
+    trSub.textContent = c.new === ORDER.length ? `Your progress is saved ${inAcct ? 'to your account' : 'in this browser'} as you play.` : `${ORDER.length - c.new} practised · ${c.full + c.ready} played at full length · saved ${inAcct ? 'to your account' : 'in this browser'}`;
+    const rpPriv = document.getElementById('rpPriv');
+    if (rpPriv) rpPriv.textContent = inAcct ? 'What you enter is saved to your account, where only you can see it.' : 'What you enter stays in this browser. Nothing is sent anywhere.';
     const nid = ORDER.find(i => status(i) === 'new') || ORDER.find(i => status(i) !== 'ready');
     trNext.href = '#play-' + (nid || 'mock');
     trNext.textContent = !nid ? 'All at target: sit a mock' : c.new === ORDER.length ? `Start with ${G[nid].name}` : `Continue with ${G[nid].name}`;

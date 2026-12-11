@@ -30,6 +30,9 @@ window.BI = {
   daysLeft: s => Math.round((BI.date(s) - BI.today()) / 864e5),
   short: s => BI.date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
   long: s => BI.date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+  // "just now", "20 min ago", "3 hours ago", "yesterday", "4 days ago", then a date.
+  ago: t => { const m = Math.round((Date.now() - new Date(t)) / 60000);
+    return m < 2 ? 'just now' : m < 60 ? `${m} min ago` : m < 120 ? 'an hour ago' : m < 1440 ? `${Math.round(m / 60)} hours ago` : m < 2880 ? 'yesterday' : m < 10080 ? `${Math.round(m / 1440)} days ago` : 'on ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); },
 };
 
 /* Forms post JSON to the Apps Script web app. On this Mac's preview (localhost) with no endpoint

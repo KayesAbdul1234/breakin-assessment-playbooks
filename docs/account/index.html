@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="../favicon.png">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<script>if(/\.vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var s=document.createElement('script');s.defer=1;s.src='/_vercel/insights/script.js';document.head.appendChild(s)}</script>
+<script>try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<title>Your progress | BreakIn</title>
+<meta name="description" content="Your BreakIn progress: where you left off, what to work on next, and every report from your tests and games.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/breakin.css">
+<style>
+  /* Your progress: one place for where you left off, what to work on, how you're doing and every report.
+     Works signed out too (what's on this device), with signing in as the way to keep it everywhere. */
+  .head{padding-block:var(--s-4) var(--s-6)}
+  .head h1{font-size:clamp(38px,5.4vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1}
+  .head .sub{font-size:clamp(16px,1.4vw,18px);max-width:52ch}
+  .tally{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);margin:var(--s-4) 0 0;padding:0;list-style:none;font-size:15px;color:var(--muted)}
+  .tally b{font:800 22px/1 var(--f-display);color:var(--ink);letter-spacing:-.02em;margin-right:6px;font-variant-numeric:tabular-nums}
+  .head .btn{margin-top:var(--s-4)}
+  @media (min-width:961px){.head .btn{display:none}} /* the side panel has the same button */
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s-6);align-items:start;padding-top:var(--s-5)}
+  .col{display:grid;gap:var(--s-7);min-width:0}
+  section > h2{font-size:clamp(24px,2.6vw,30px)}
+  section > .sub{margin-top:6px;font-size:15px}
+
+  /* Carry on / next step: the dark ticket */
+  .tickets{display:grid;gap:var(--s-3);margin-top:var(--s-3)}
+  .ticket{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-3) var(--s-5);align-items:center;padding:var(--s-4) var(--s-5);border-radius:var(--r-lg);color:var(--band-ink);
+    background:radial-gradient(90% 160% at 100% 0%,rgba(216,46,110,.4),transparent 62%),var(--band);box-shadow:var(--sh-2)}
+  .ticket .k{font-size:13.5px;font-weight:600;color:var(--band-muted)}
+  .ticket h3{color:var(--band-ink);font-size:clamp(20px,2.2vw,24px);margin-top:2px}
+  .ticket p.w{font-size:15px;color:var(--band-muted);margin-top:4px;max-width:60ch;font-variant-numeric:tabular-nums}
+  .ticket p.w b{color:var(--band-ink)}
+  .tbar{height:6px;border-radius:999px;background:rgba(255,255,255,.14);margin-top:var(--s-2);max-width:380px;overflow:hidden}
+  .tbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f7c1d6,#ff6b9b);transform-origin:left}
+  .ticket .act{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .ticket .drop{font-size:14px;font-weight:600;color:var(--band-muted);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;padding:4px 2px}
+  .ticket .drop:hover{color:var(--band-ink)}
+  .ticket .btn-light:focus-visible,.ticket .drop:focus-visible{outline-color:#fbf6fd}
+  .empty{padding:var(--s-5);border:1px dashed var(--line);border-radius:var(--r-lg);display:grid;gap:var(--s-2);justify-items:start}
+  .empty p{color:var(--muted);max-width:56ch}
+  .empty .row{display:flex;gap:var(--s-2);flex-wrap:wrap;margin-top:var(--s-1)}
+
+  /* What to work on: the latest advice from each test */
+  .tips{list-style:none;margin:var(--s-3) 0 0;padding:0;border-top:1px solid var(--line)}
+  .tips li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px var(--s-4);align-items:center;padding:var(--s-3) 0;border-bottom:1px solid var(--line)}
+  .tips .t{font-weight:700;font-size:15.5px}
+  .tips .t small{font-weight:500;color:var(--muted);font-size:13.5px;margin-left:6px}
+  .tips p{grid-column:1;color:var(--muted);font-size:15px;line-height:1.6;max-width:64ch}
+  .tips .go{grid-column:2;grid-row:1/span 2;padding:11px 16px;font-size:14px}
+  .tips li.mk .t{color:var(--pink-ink)}
+
+  /* How you're doing */
+  .rows{list-style:none;margin:var(--s-3) 0 0;padding:0;display:grid;gap:var(--s-2)}
+  .trow{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:var(--s-2) var(--s-4);align-items:center;padding:var(--s-3) var(--s-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1)}
+  .trow h3{font-size:18px}
+  .trow .m{font-size:14px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+  .trow .m b{color:var(--ink)}
+  .spark{display:block;width:168px;height:44px;overflow:visible}
+  .spark .ln{fill:none;stroke:var(--magenta);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .spark .base{stroke:var(--line);stroke-width:1}
+  .spark circle{fill:var(--magenta);stroke:var(--surface);stroke-width:2}
+  .spark text{font:700 11px var(--f-body);fill:var(--ink)}
+  .spark .hit{fill:transparent;stroke:none}
+  .spark .hit:hover + circle,.spark .hit:focus + circle{r:5.5}
+  .nochart{font-size:13px;color:var(--muted);text-align:right}
+  .games{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s-2);grid-column:1/-1}
+  .chip{font:600 12.5px/1 var(--f-body);padding:7px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--bg);text-decoration:none;white-space:nowrap}
+  .chip.practised{color:var(--ink);border-color:color-mix(in srgb,var(--accent-ink) 40%,var(--line))}
+  .chip.full{color:var(--ink);background:var(--surface-2);border-color:var(--accent-ink)}
+  .chip.ready{color:#fff;background:var(--good);border-color:var(--good)}
+  .chip.ready::before{content:"✓ "}
+  :root[data-theme="dark"] .chip.ready{color:#0b2418}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.ready{color:#0b2418}}
+  .chip:hover{border-color:var(--accent-ink)}
+
+  /* Reports */
+  .reps{list-style:none;margin:var(--s-3) 0 0;padding:0;border-top:1px solid var(--line)}
+  .reps > li{border-bottom:1px solid var(--line)}
+  .rep{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--s-3);align-items:center;width:100%;padding:14px 4px;text-decoration:none;color:var(--ink);background:none;border:0;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+  .rep:hover .n{color:var(--accent-ink)}
+  .rep:active{opacity:.7}
+  .rep .n{font-weight:700;font-size:15.5px;transition:color .2s}
+  .rep .d{display:block;font-size:13.5px;color:var(--muted);font-weight:500}
+  .rep .s{font:700 15px var(--f-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rep .chev{width:16px;height:16px;stroke:var(--muted);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--spring)}
+  .rep[aria-expanded="true"] .chev{transform:rotate(90deg)}
+  .gamerep{padding:0 4px var(--s-4);display:grid;gap:var(--s-2)}
+  .gamerep h4{font:700 17px/1.35 var(--f-display);letter-spacing:-.01em;margin:0}
+  .gamerep dl{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);margin:0}
+  .gamerep dt{font-size:12.5px;color:var(--muted);font-weight:600}
+  .gamerep dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+  .gamerep .adv{font-size:15px;line-height:1.6;color:var(--muted);padding:10px 14px;border-left:3px solid var(--magenta);background:var(--surface-2);border-radius:0 var(--r-sm) var(--r-sm) 0;max-width:64ch}
+  .gamerep .adv b{color:var(--ink)}
+  .gamerep a{font-weight:600;font-size:14.5px}
+  .more{margin-top:var(--s-3)}
+
+  /* The side panel: you */
+  .me{position:sticky;top:var(--s-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-2);padding:var(--s-4);display:grid;gap:var(--s-3)}
+  .me .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:#fff;font:800 24px/1 var(--f-display)}
+  .me h2{font-size:22px;letter-spacing:-.02em}
+  .me .em{font-size:14px;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
+  .me .state{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+  .me .state i{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none}
+  .me .state.wait i{background:var(--warn)}
+  .me form{display:grid;gap:6px}
+  .me label{font-size:13px;font-weight:700}
+  .me .nm{display:flex;gap:6px}
+  .me input{flex:1;min-width:0;font:500 16px var(--f-body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none}
+  .me input:focus{border-color:var(--magenta);box-shadow:0 0 0 3px color-mix(in srgb,var(--magenta) 16%,transparent)}
+  .me .save{padding:10px 14px;font-size:14px;border-radius:12px}
+  .me .hr{height:1px;background:var(--line)}
+  .me .out{justify-self:start}
+  .me .del{appearance:none;background:none;border:0;padding:4px 0;font:600 13.5px var(--f-body);color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
+  .me .del:hover{color:var(--wrong,#c0392b)}
+  .me p.fine{font-size:13px;color:var(--muted);line-height:1.55}
+  .me p.fine a{font-weight:600}
+  .me .why{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14.5px}
+  .me .why li{padding-left:22px;position:relative;line-height:1.5}
+  .me .why li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:10px;border-radius:3px;background:var(--btn)}
+
+  .skel{height:64px;border-radius:var(--r-md);background:linear-gradient(90deg,var(--surface-2),var(--surface),var(--surface-2));background-size:200% 100%;animation:sk 1.4s ease-in-out infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+
+  @media (max-width:960px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .me{position:static}
+    .layout > aside{order:2}
+  }
+  @media (max-width:560px){
+    .ticket{grid-template-columns:minmax(0,1fr);padding:var(--s-4)}
+    .ticket .act{flex-direction:row;align-items:center;justify-content:space-between}
+    .ticket .act .btn{flex:1}
+    .tips li{grid-template-columns:minmax(0,1fr)}
+    .tips .go{grid-column:1;grid-row:auto;justify-self:start}
+    .trow{grid-template-columns:minmax(0,1fr) 120px;padding:var(--s-3)}
+    .spark{width:120px}
+    .col{gap:var(--s-6)}
+  }
+  @media (prefers-reduced-motion:reduce){.skel{animation:none}}
+</style>
+</head>
+<body>
+<div class="hero-band">
+  <div class="wrap">
+    <header class="topbar">
+      <a class="lockup" href="../" aria-label="BreakIn home">
+        <span class="mark" aria-hidden="true"></span>
+        <span class="word"><span class="name">BREAKIN</span><span class="tag">Student Apprenticeships</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="../roles/">Roles</a>
+        <a href="../tests/">Tests</a>
+        <button class="tgl" id="themeBtn" type="button">Dark</button>
+      </nav>
+    </header>
+    <div class="head" id="head"></div>
+  </div>
+</div>
+
+<main class="wrap layout" id="main">
+  <div class="col" id="col"><div class="skel"></div><div class="skel"></div></div>
+  <aside id="side" aria-label="Your account"></aside>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="lockup" href="../" aria-label="BreakIn home">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="word"><span class="name">BREAKIN</span><span class="tag">Student Apprenticeships</span></span>
+    </a>
+    <small>Your results are yours: see <a href="../privacy/">what BreakIn keeps and why</a>, and delete your account at any time.</small>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/account.js"></script>
+<script>
+(() => {
+  const { esc } = BI, A = window.BIAccount;
+  const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  // Advice as plain text ("above" pointed into the report it came from).
+  const strip = h => String(h ?? '').replace(/<[^>]*>/g, '').replace(/ (pairs|situations) above/g, ' $1 in that report').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const TESTS = { numerical: 'Numerical reasoning', sjt: 'Situational judgement', mock: 'Arctic Shores mock' };
+  const MODES = { practice: 'Practice', standard: 'Timed test', quick: 'Quick-fire', typed: 'Type your answer', full: 'Full length', rank: 'Ranking test', rate: 'Rate each response' };
+  const GAMES = { direction: 'Direction', balloon: 'Balloon', tiles: 'Tiles', order: 'Order', tickets: 'Tickets', expressions: 'Expressions', security: 'Security', balance: 'Balance', patterns: 'Patterns', team: 'Team Sales', predict: 'Predict', energy: 'Energy', analysis: 'Analysis', token: 'Token' };
+  const nameOf = a => TESTS[a.test] || (a.report && a.report.name) || GAMES[a.test] || a.test;
+  const modeOf = a => a.test === 'sjt' && a.mode === 'full' ? 'Full test' : a.test === 'mock' ? '' : MODES[a.mode] || a.mode;
+  const isGame = a => !!GAMES[a.test];
+  const testLink = h => h && h.startsWith('#t/') ? '../tests/' + h : h;
+
+  function head(st, list) {
+    const el = document.getElementById('head');
+    const n = list.length, last = list[0];
+    const tally = n ? `<ul class="tally"><li><b>${n}</b>${n === 1 ? 'test or game' : 'tests and games'} done</li>${last ? `<li><b>${day(last.taken_at)}</b>last one</li>` : ''}</ul>` : '';
+    el.innerHTML = st.signedIn
+      ? `<h1>${st.name ? `Hi, ${esc(st.name)}` : 'Your progress'}</h1><p class="sub">Everything you do on BreakIn is saved here, on any phone or laptop you sign in on.</p>${tally}`
+      : `<h1>Your progress</h1><p class="sub">This is what's saved on this device. Sign in to keep it, and see it on your phone and your laptop.</p>${tally}
+         <button class="btn btn-primary" type="button" data-bi-signin>Sign in to keep it</button>`;
+  }
+
+  /* Carry on: a test stopped part-way, a mock in progress. Otherwise the next step from the latest report. */
+  function carry(list) {   // the stopped tests and the next step come from account.js, shared with home and the tests hub
+    const out = BIAccount.resumeItems();
+    let html;
+    if (out.length) html = out.map(c => `<div class="ticket"><div><p class="k">${c.k}</p><h3>${esc(c.h)}</h3><p class="w">${c.w}</p><div class="tbar" role="img" aria-label="${Math.round(c.p * 100)}% done"><i style="transform:scaleX(${c.p})"></i></div></div>
+      <div class="act"><a class="btn btn-light" href="${c.href}">Carry on</a>${c.mock ? '' : `<a class="drop" href="${c.again}" data-drop="${c.test}">Start again</a>`}</div></div>`).join('');
+    else {
+      const n = BIAccount.nextStep(list);
+      if (n) html = `<div class="ticket"><div><p class="k">${esc(n.k)}</p>
+          <p class="w" style="font-size:16.5px;color:var(--band-ink);margin-top:var(--s-1)">${esc(n.say)}</p></div>
+          <div class="act"><a class="btn btn-light" href="${esc(n.href)}">${esc(n.btn)}</a></div></div>`;
+      else html = `<div class="empty"><h3>Nothing to carry on yet</h3><p>Start with a demo: three questions, with the method shown step by step. Everything you do from then on shows up here.</p>
+        <div class="row"><a class="btn btn-primary" href="../tests/#t/numerical/demo">Try the numerical demo</a><a class="btn btn-ghost" href="../tests/">See every test</a></div></div>`;
+    }
+    return `<section aria-labelledby="carry-h"><h2 id="carry-h">${out.length ? 'Carry on where you left off' : 'Pick up from here'}</h2><div class="tickets">${html}</div></section>`;
+  }
+
+  /* What to work on: the latest advice from each test and game, plus saved mistakes. */
+  function tips(list) {
+    const seen = new Set(), rows = [];
+    for (const a of list) {
+      const key = isGame(a) ? a.test : a.test + (a.test === 'mock' ? '' : '');
+      if (seen.has(key) || !a.report || !a.report.next || a.test === 'mock') continue; seen.add(key);
+      const g = isGame(a), nx = a.report.next;
+      rows.push(`<li><span class="t">${esc(nameOf(a))}<small>${esc(modeOf(a))}${modeOf(a) ? ', ' : ''}${day(a.taken_at)}</small></span><p>${esc(strip(g ? nx : nx.say))}</p>
+        <a class="btn btn-ghost go" href="${g ? `../practice/#play-${esc(a.test)}` : esc(testLink(nx.href))}">${esc(g ? 'Play again' : nx.btn || 'Practise')}</a></li>`);
+      if (rows.length >= 5) break;
+    }
+    const m = read('bt-mistakes', {}) || {}, nm = (m.num || []).length, sm = (m.sjt || []).length;
+    if (nm) rows.push(`<li class="mk"><span class="t">${nm} numerical mistake${nm === 1 ? '' : 's'} saved</span><p>Each comes back exactly as you saw it. Get it right, then one like it, and it's off your list.</p><a class="btn btn-ghost go" href="../tests/#t/numerical/retry">Retry them</a></li>`);
+    if (sm) rows.push(`<li class="mk"><span class="t">${sm} situational judgement mistake${sm === 1 ? '' : 's'} saved</span><p>Situations where your answer didn't match the key. Read why, then try them again.</p><a class="btn btn-ghost go" href="../tests/#t/sjt/retry">Retry them</a></li>`);
+    if (!rows.length) return '';
+    return `<section aria-labelledby="tips-h"><h2 id="tips-h">What to work on</h2><p class="sub">The advice from your latest report for each test and game, in one list.</p><ul class="tips">${rows.join('')}</ul></section>`;
+  }
+
+  /* How you're doing: scores over time for each test (one line, oldest to newest), and where each game is. */
+  function spark(pts) {
+    if (pts.length < 2) return `<p class="nochart">${pts.length ? 'Take it again to see a trend' : ''}</p>`;
+    const W = 168, H = 44, p = pts.slice(-10), x = i => 6 + i * (W - 34) / (p.length - 1), y = v => H - 6 - v / 100 * (H - 12);
+    const lastI = p.length - 1;
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores over time: ${p.map(a => `${Math.round(a.score)}%`).join(', ')}">
+      <line class="base" x1="0" x2="${W - 26}" y1="${H - 6}" y2="${H - 6}"/>
+      <polyline class="ln" points="${p.map((a, i) => `${x(i).toFixed(1)},${y(a.score).toFixed(1)}`).join(' ')}"/>
+      ${p.map((a, i) => `<circle class="hit" cx="${x(i)}" cy="${y(a.score)}" r="9"><title>${esc(modeOf(a))}, ${day(a.taken_at)}: ${esc(a.score_text || Math.round(a.score) + '%')}</title></circle><circle cx="${x(i)}" cy="${y(a.score)}" r="${i === lastI ? 4.5 : 3}"/>`).join('')}
+      <text x="${x(lastI) + 8}" y="${y(p[lastI].score) + 4}">${Math.round(p[lastI].score)}%</text></svg>`;
+  }
+  function doing(list) {
+    const rows = [];
+    for (const t of ['numerical', 'sjt']) {
+      const done = list.filter(a => a.test === t && a.score != null).slice().reverse();
+      if (!done.length) continue;
+      const best = done.reduce((m, a) => a.score > m.score ? a : m), last = done[done.length - 1];
+      rows.push(`<li class="trow"><div><h3>${TESTS[t]}</h3><p class="m">Latest <b>${esc(last.score_text)}</b> (${esc(modeOf(last).toLowerCase())}) · best <b>${Math.round(best.score)}%</b> · ${done.length} taken</p></div>${spark(done)}</li>`);
+    }
+    const prog = read('breakin-as-progress-v1', {}) || {}, st = id => { const p = prog[id]; if (!p || !p.plays || !p.plays.length) return 'new'; if (p.ready) return 'ready'; return p.plays.some(x => x.m === 'full') ? 'full' : 'practised'; };
+    const played = Object.keys(GAMES).filter(id => st(id) !== 'new'), ready = played.filter(id => st(id) === 'ready');
+    if (played.length) rows.push(`<li class="trow"><div><h3>Arctic Shores games</h3><p class="m"><b>${played.length} of 14</b> played · <b>${ready.length}</b> at target</p></div><a class="btn btn-ghost" style="justify-self:end;padding:10px 14px;font-size:14px" href="../practice/#games">All games</a>
+      <div class="games">${Object.keys(GAMES).map(id => `<a class="chip ${st(id)}" href="../practice/#play-${id}" title="${{ new: 'Not played yet', practised: 'Practised', full: 'Full length done', ready: 'Target reached' }[st(id)]}">${GAMES[id]}</a>`).join('')}</div></li>`);
+    if (!rows.length) return '';
+    return `<section aria-labelledby="doing-h"><h2 id="doing-h">How you're doing</h2><ul class="rows">${rows.join('')}</ul></section>`;
+  }
+
+  /* Every report, newest first. Test reports open on the tests page, drawn exactly as they were; game reports open here. */
+  let showAll = false;
+  function reports(list) {
+    if (!list.length) return '';
+    const items = (showAll ? list : list.slice(0, 8)).map(a => {
+      const meta = `${[modeOf(a), a.level === 'hard' ? 'Hard' : '', day(a.taken_at)].filter(Boolean).join(' · ')}`;
+      const label = `<span><span class="n">${esc(nameOf(a))}</span><span class="d">${esc(meta)}</span></span><span class="s">${esc(a.score_text || '')}</span>`;
+      const chev = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+      if (a.test === 'numerical' || a.test === 'sjt') return `<li><a class="rep" href="../tests/#t/report/${esc(a.client_id)}">${label}${chev}</a></li>`;
+      return `<li><button class="rep" type="button" aria-expanded="false" data-cid="${esc(a.client_id)}">${label}${chev}</button><div class="gamerep" hidden></div></li>`;
+    }).join('');
+    return `<section aria-labelledby="reps-h"><h2 id="reps-h">Your reports</h2><p class="sub">Every test and game you've finished${A && A.signedIn() ? '' : ' on this device'}. Open one to see the report as it was.</p>
+      <ul class="reps">${items}</ul>${list.length > 8 && !showAll ? `<button class="btn btn-ghost more" type="button" id="more">Show all ${list.length}</button>` : ''}</section>`;
+  }
+  function gameReport(a) {
+    const r = a.report || {};
+    if (r.kind === 'mock') return `<h4>${esc(a.score_text || '')}</h4><dl>${(r.games || []).map(g => `<div><dt>${esc(g.name)}</dt><dd>${esc(strip(g.x))}${g.ready ? ' ✓' : ''}</dd></div>`).join('')}</dl><a href="../practice/#mock">Open the full mock report</a>`;
+    return `<h4>${esc(strip(r.headline))}</h4>${(r.stats || []).length ? `<dl>${r.stats.map(([l, v]) => `<div><dt>${esc(strip(l))}</dt><dd>${esc(strip(v))}</dd></div>`).join('')}</dl>` : ''}
+      ${r.next ? `<p class="adv"><b>Your next step:</b> ${esc(strip(r.next))}</p>` : ''}${r.target ? `<p class="fine" style="font-size:14px;color:var(--muted)">Target: ${esc(strip(r.target))}.</p>` : ''}
+      <a href="../practice/#play-${esc(a.test)}">Play ${esc(nameOf(a))} again</a>`;
+  }
+
+  /* The side panel */
+  function side(st) {
+    const el = document.getElementById('side');
+    if (!st.signedIn) { el.innerHTML = `<div class="me"><h2>Keep your progress</h2>
+        <ul class="why"><li>Your results and reports on your phone and your laptop</li><li>Carry on a test where you stopped, on any device</li><li>Nothing lost if you clear your browser</li></ul>
+        <button class="btn btn-primary" type="button" data-bi-signin>Sign in with your email</button>
+        <p class="fine">No password: we email you a code. <a href="../privacy/">What we keep and why</a></p></div>`; return; }
+    const since = st.since ? new Date(st.since).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : '';
+    const wait = st.unsent || st.status === 'offline';
+    el.innerHTML = `<div class="me">
+      <div class="av" aria-hidden="true">${esc(((st.name || st.email || '?')[0] || '?').toUpperCase())}</div>
+      <div><h2>${esc(st.name || 'Your account')}</h2><p class="em">${esc(st.email)}</p>${since ? `<p class="em">With BreakIn since ${since}</p>` : ''}</div>
+      <p class="state${wait ? ' wait' : ''}" role="status"><i aria-hidden="true"></i>${wait ? 'Some results are waiting to save. They go as soon as you\'re online.' : 'Everything is saved to your account.'}</p>
+      <form id="nameF"><label for="nm">First name</label><div class="nm"><input id="nm" maxlength="40" autocomplete="given-name" value="${esc(st.name)}"><button class="btn btn-ghost save" type="submit">Save</button></div></form>
+      <div class="hr"></div>
+      <button class="btn btn-ghost out" type="button" id="out">Sign out</button>
+      <p class="fine">Signing out takes your progress off this device. It stays in your account. <a href="../privacy/">What we keep</a></p>
+      <button class="del" type="button" id="del">Delete my account</button></div>`;
+    el.querySelector('#nameF').onsubmit = async e => { e.preventDefault(); try { await A.setName(el.querySelector('#nm').value); A.toast('Saved'); } catch (x) { A.toast('Couldn\'t save just now'); } };
+    el.querySelector('#out').onclick = async () => {
+      let r = await A.signOut();
+      if (r.unsaved) { if (!confirm('Some results haven\'t reached your account yet (you may be offline). Sign out anyway? They\'ll be lost.')) return; r = await A.signOut({ force: true }); }
+      A.toast('Signed out'); render();
+    };
+    el.querySelector('#del').onclick = async () => {
+      if (!confirm('Delete your BreakIn account? Every result, report and bit of progress saved to it is deleted for good. This can\'t be undone.')) return;
+      try { await A.deleteAccount(); A.toast('Your account has been deleted'); render(); } catch (x) { alert('Couldn\'t delete your account just now. Check your connection and try again.'); }
+    };
+  }
+
+  let list = [], seq = 0;
+  async function render() {
+    const my = ++seq, st = A.state();
+    head(st, list); side(st);
+    const got = await A.attempts();
+    if (my !== seq) return;   // a newer render has started
+    list = got;
+    head(A.state(), list);
+    const col = document.getElementById('col');
+    col.innerHTML = carry(list) + tips(list) + doing(list) + reports(list);
+    col.querySelectorAll('[data-drop]').forEach(a => a.addEventListener('click', () => {
+      const r = read('bi-resume', {}) || {}; delete r[a.dataset.drop];
+      try { Object.keys(r).length ? localStorage.setItem('bi-resume', JSON.stringify(r)) : localStorage.removeItem('bi-resume'); } catch (e) {} }));
+    col.querySelectorAll('button.rep').forEach(b => b.onclick = () => {
+      const box = b.nextElementSibling, open = b.getAttribute('aria-expanded') === 'true';
+      if (!open && !box.innerHTML) box.innerHTML = gameReport(list.find(a => a.client_id === b.dataset.cid) || {});
+      b.setAttribute('aria-expanded', String(!open)); box.hidden = open; });
+    const more = col.querySelector('#more'); if (more) more.onclick = () => { showAll = true; render(); };
+  }
+  render();
+  A.onChange(() => side(A.state()));
+  window.addEventListener('bi:sync', render);
+})();
+</script>
+</body>
+</html>
