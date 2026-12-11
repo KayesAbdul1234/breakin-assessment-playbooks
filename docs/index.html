@@ -30,7 +30,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="assets/breakin.css">
 <style>
-  /* Home: journey rail (hero) → closing soon (live data) → Weekly band */
+  /* Home: journey rail (hero) → closing soon (live data) → BreakIn Roles band */
   .hero{padding-block:var(--s-5) var(--s-7)}
   .hero h1{font-size:clamp(40px,6.4vw,80px);font-weight:800;letter-spacing:-.035em;line-height:1;max-width:15ch}
   .hero .lede{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:52ch;margin-top:var(--s-3)}
@@ -107,7 +107,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
     .where .panel.first,.where .panel.enter > *{animation:fade .2s ease-out both!important}
   }
 
-  /* Weekly band */
+  /* BreakIn Roles band */
   .band{margin-top:var(--s-8);background:radial-gradient(60% 120% at 100% 0%,rgba(216,46,110,.35),transparent 60%),var(--band);color:var(--band-ink)}
   .band .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:var(--s-5);align-items:center;padding-block:var(--s-7)}
   .band h2{color:var(--band-ink)}
@@ -149,7 +149,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
         <span class="word"><span class="name">BREAKIN</span><span class="tag">Student Apprenticeships</span></span>
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="weekly/">Weekly</a>
+        <a href="roles/">Roles</a>
         <a href="tests/">Tests</a>
         <button class="tgl" id="themeBtn" type="button">Dark</button>
       </nav>
@@ -177,7 +177,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
             <h2>Start with the basics</h2>
             <p class="sub">Apprenticeships let you earn a salary and get a qualification at the same time.</p>
             <ul class="doit">
-              <li><a href="weekly/">See what's open this week<span>New higher and degree apprenticeships, every Sunday</span></a></li>
+              <li><a href="roles/">See what's new today<span>New higher and degree apprenticeships, checked every morning</span></a></li>
               <li><span class="soon">Start here: a plain-English guide for students and parents <em>Coming soon</em></span></li>
             </ul>
           </div>
@@ -196,7 +196,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
             <h2>Find roles worth applying for</h2>
             <p class="sub">Most big-name employers recruit on their own sites, so check both lists.</p>
             <ul class="doit">
-              <li><a href="weekly/">This week's BreakIn Weekly<span>New roles on gov.uk, plus big-name employers hiring now</span></a></li>
+              <li><a href="roles/">Today's BreakIn Roles<span>New roles on gov.uk, plus big-name employers hiring now</span></a></li>
               <li><a href="#closing">Closing in the next two weeks<span>Roles you can still apply for, soonest first</span></a></li>
               <li><span class="soon">Jobs board you can filter by level, sector and area <em>Coming soon</em></span></li>
             </ul>
@@ -276,33 +276,38 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
       <div class="head">
         <div>
           <h2 id="closingTitle">Closing in the next two weeks</h2>
-          <p class="sub" id="closingSub">Level 4 and above on gov.uk, soonest first. Updated every Sunday.</p>
+          <p class="sub" id="closingSub">Level 4 and above on gov.uk, soonest first. Updated every morning.</p>
         </div>
-        <a class="btn btn-ghost" href="weekly/#soon" id="closingAll">See them all</a>
+        <a class="btn btn-ghost" href="roles/#soon" id="closingAll">See them all</a>
       </div>
       <ul class="soon-list" id="soonList" aria-live="polite"></ul>
     </div>
   </section>
 </main>
 
-<section class="band" aria-labelledby="weeklyTitle">
+<section class="band" aria-labelledby="rolesTitle">
   <div class="wrap">
     <div>
-      <h2 id="weeklyTitle">BreakIn Weekly</h2>
-      <p>Every Sunday: new higher and degree apprenticeships from gov.uk, roles about to close, and big-name employers recruiting on their own sites.</p>
+      <h2 id="rolesTitle">BreakIn Roles</h2>
+      <p>New higher and degree apprenticeships from gov.uk, by email each day they appear. Or one round-up on Sundays, with what's about to close and big-name employers recruiting on their own sites.</p>
     </div>
     <div>
       <p class="count" id="weeklyCount" hidden></p>
       <form class="signup" data-signup="home" hidden novalidate>
+        <fieldset class="su-freq">
+          <legend class="vh">How often</legend>
+          <label><input type="radio" name="freq" value="daily" checked><span>Each day there are new roles</span></label>
+          <label><input type="radio" name="freq" value="weekly"><span>Sundays only</span></label>
+        </fieldset>
         <label class="vh" for="suHome">Your email address</label>
         <div class="su-row">
           <input id="suHome" type="email" name="email" autocomplete="email" placeholder="Your email address" required>
-          <button class="btn btn-primary" type="submit">Get it every Sunday</button>
+          <button class="btn btn-primary" type="submit">Get BreakIn Roles</button>
         </div>
         <div class="su-hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <p class="su-note" aria-live="polite">One email every Sunday. We only ask for your email, and you can unsubscribe in one click.</p>
+        <p class="su-note" aria-live="polite">No new roles, no email. We only ask for your email, and you can unsubscribe in one click.</p>
       </form>
-      <a class="su-alt" href="weekly/">Read this week's edition</a>
+      <a class="su-alt" href="roles/">See today's roles</a>
     </div>
   </div>
 </section>
@@ -365,15 +370,17 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
   const start = ids.includes(fromHash) ? fromHash : (ids.includes(saved) ? saved : null);
   if (start) show(start, false, false);
 
-  /* Closing soon, from this week's BreakIn Weekly data */
+  /* Closing soon, from today's BreakIn Roles data */
   const list = document.getElementById('soonList');
   fetch('data/weekly/latest.json').then(r => r.json()).then(ed => {
     const roles = ed.closing_soon.filter(r => BI.daysLeft(r.closes) >= 0);
     document.getElementById('closingAll').textContent = `See all ${roles.length}`;
     const wc = document.getElementById('weeklyCount');
-    wc.innerHTML = `${ed.counts.new_degree + ed.counts.new_higher}<small>new higher and degree roles in the ${BI.long(ed.date)} edition</small>`;
+    wc.innerHTML = ed.new_today && ed.new_today.length
+      ? `${ed.new_today.length}<small>new higher and degree roles on ${BI.long(ed.date)}</small>`
+      : `${ed.counts.new_degree + ed.counts.new_higher}<small>new higher and degree roles in the 7 days to ${BI.long(ed.date)}</small>`;
     wc.hidden = false;
-    if (!roles.length) { list.outerHTML = '<p class="empty">Nothing closes in the next two weeks. See this week\'s new roles in <a href="weekly/">BreakIn Weekly</a>.</p>'; return; }
+    if (!roles.length) { list.outerHTML = '<p class="empty">Nothing closes in the next two weeks. See today\'s new roles in <a href="roles/">BreakIn Roles</a>.</p>'; return; }
     list.innerHTML = roles.slice(0, 6).map(r => {
       const d = BI.daysLeft(r.closes);
       const big = d === 0 ? 'Today' : d;
@@ -383,7 +390,7 @@ try{var t=localStorage.getItem('as-theme');if(t)document.documentElement.setAttr
         <div><p class="t">${BI.esc(r.title)}</p>
         <p class="m"><span class="lvl${r.level < 6 ? ' h' : ''}">Level ${r.level}</span>${BI.esc(r.employer)}, ${BI.esc(r.location)}</p></div></a></li>`;
     }).join('');
-  }).catch(() => { list.outerHTML = '<p class="empty">This week\'s roles didn\'t load. Open <a href="weekly/">BreakIn Weekly</a> to see them.</p>'; });
+  }).catch(() => { list.outerHTML = '<p class="empty">Today\'s roles didn\'t load. Open <a href="roles/">BreakIn Roles</a> to see them.</p>'; });
 })();
 </script>
 </body>

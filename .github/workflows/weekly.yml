@@ -1,12 +1,13 @@
-# Builds BreakIn Weekly every Sunday morning and publishes the web edition.
-# The email to subscribers is sent later on Sunday by newsletter/weekly-signup.gs
-# (Google Apps Script), which reads data/weekly/latest.json from the live site.
+# Builds BreakIn Roles every morning (new today, new this week, closing soon) and publishes it.
+# The emails are sent by newsletter/weekly-signup.gs (Google Apps Script), which reads
+# data/weekly/latest.json from the live site: the daily "new today" email at 08:00 UK and the
+# Sunday round-up at 17:00 UK. (BreakIn Roles was called BreakIn Weekly until Dec 2026.)
 # Needs one repository secret: FAA_API_KEY (Settings > Secrets and variables > Actions).
-name: BreakIn Weekly
+name: BreakIn Roles
 
 on:
   schedule:
-    - cron: "0 7 * * 0"   # Sundays 07:00 UTC
+    - cron: "0 6 * * *"   # every day 06:00 UTC (06:00 or 07:00 UK), before the 08:00 email
   workflow_dispatch: {}     # "Run workflow" button for a manual run
 
 permissions:
@@ -23,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build this week's edition from gov.uk
+      - name: Build today's edition from gov.uk
         env:
           FAA_API_KEY: ${{ secrets.FAA_API_KEY }}
         run: python3 newsletter/build_weekly.py
@@ -37,6 +38,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data docs
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
-          git commit -m "BreakIn Weekly: $(date -u +%F)"
+          git commit -m "BreakIn Roles: $(date -u +%F)"
           git push
-          echo "Web edition: https://breakin.uk/weekly/" >> "$GITHUB_STEP_SUMMARY"
+          echo "Web edition: https://breakin.uk/roles/" >> "$GITHUB_STEP_SUMMARY"

@@ -165,7 +165,7 @@
         <span class="word"><span class="name">BREAKIN</span><span class="tag">Student Apprenticeships</span></span>
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="../weekly/">Weekly</a>
+        <a href="../roles/">Roles</a>
         <a href="./" aria-current="page">Employers</a>
         <a href="../tests/">Tests</a>
         <button class="tgl" id="themeBtn" type="button">Dark</button>
@@ -361,7 +361,7 @@
                <p style="margin-top:var(--s-2)"><a href="#share">Applied to ${esc(e.name)}? Tell the next person what to expect</a></p></div>`}
         </section>
         ${roles.length ? `<section class="blk" id="roles" aria-labelledby="rTitle"><h2 id="rTitle">Open now on gov.uk</h2>
-          <p class="sub">${esc(e.name)} roles at Level 4 and above, soonest closing first. Updated every Sunday with BreakIn Weekly.</p>
+          <p class="sub">${esc(e.name)} roles at Level 4 and above, soonest closing first. Updated every morning with BreakIn Roles.</p>
           <ul class="roles" id="roleList">${roles.slice(0, 8).map(role).join('')}</ul>
           ${roles.length > 8 ? `<button class="showall" type="button" id="showAll">Show all ${roles.length}</button>` : ''}</section>` : ''}
         <div class="src">

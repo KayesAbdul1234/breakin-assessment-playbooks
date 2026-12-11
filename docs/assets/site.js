@@ -21,7 +21,8 @@
 /* Helpers for pages that render role data */
 window.BI = {
   // The Google Apps Script web app URL (newsletter/weekly-signup.gs, ends in /exec). It receives
-  // BreakIn Weekly sign-ups and "share your experience" reports. Until it's set, both forms stay hidden.
+  // BreakIn Roles sign-ups (called BreakIn Weekly until Dec 2026) and "share your experience" reports.
+  // Until it's set, both forms stay hidden.
   formsEndpoint: 'https://script.google.com/macros/s/AKfycbzUMQOOV-kRDn01BT6Ws9ZXB0FzLYMF5HFVALkia8EnokB-AdurHk7f51RNanxiY7TZ/exec',
   esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   today: () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); },
@@ -39,7 +40,7 @@ BI.send = async payload => BI.formsPreview()
   ? new Promise(r => setTimeout(() => r({ ok: true, preview: true }), 600))
   : (await fetch(BI.formsEndpoint, { method: 'POST', body: JSON.stringify(payload) })).json();
 
-/* BreakIn Weekly sign-up: every <form data-signup> */
+/* BreakIn Roles sign-up: every <form data-signup>, with a daily / Sundays choice (name=freq) */
 BI.initSignup = () => document.querySelectorAll('form[data-signup]').forEach(f => {
   if (!BI.formsReady() || f.dataset.ready) return;
   f.dataset.ready = '1';
@@ -57,11 +58,15 @@ BI.initSignup = () => document.querySelectorAll('form[data-signup]').forEach(f =
     }
     btn.disabled = true; btn.textContent = 'Signing you up…'; say(idle);
     try {
-      const out = await BI.send({ email, source: f.dataset.signup, website: f.website.value });
+      const picked = f.querySelector('input[name=freq]:checked'), freq = picked ? picked.value : 'weekly';
+      const out = await BI.send({ email, freq, source: f.dataset.signup, website: f.website.value });
       if (!out.ok) throw new Error(out.error || 'failed');
+      const how = freq === 'daily' ? 'each day there are new roles' : 'every Sunday';
+      const msg = out.already && out.changed ? ['Done, switched.', `BreakIn Roles now comes to ${BI.esc(email)} ${how}.`]
+        : out.already ? ['You\'re already on the list.', `BreakIn Roles comes to ${BI.esc(email)} ${how}.`]
+        : ['You\'re in.', `This week's list is on its way to ${BI.esc(email)}. Then it comes ${how}.`];
       f.classList.add('done');
-      f.innerHTML = `<p class="su-done" role="status" tabindex="-1"><b>${out.already ? 'You\'re already on the list.' : 'You\'re in.'}</b> ` +
-        `${out.already ? 'BreakIn Weekly comes to' : 'This week\'s list is on its way to'} ${BI.esc(email)}${out.already ? ' every Sunday.' : '. Then it\'s every Sunday.'}${out.preview ? ' <i>(Preview on this Mac: nothing was saved or sent.)</i>' : ''}</p>`;
+      f.innerHTML = `<p class="su-done" role="status" tabindex="-1"><b>${msg[0]}</b> ${msg[1]}${out.preview ? ' <i>(Preview on this Mac: nothing was saved or sent.)</i>' : ''}</p>`;
       f.querySelector('.su-done').focus();
     } catch (e) {
       btn.disabled = false; btn.textContent = label;

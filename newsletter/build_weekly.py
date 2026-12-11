@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Build this week's BreakIn Weekly from the gov.uk Find an Apprenticeship API.
+"""Build today's BreakIn Roles edition from the gov.uk Find an Apprenticeship API. Runs every morning.
+(BreakIn Roles was called BreakIn Weekly until Dec 2026; the file and data names keep the old name.)
 
     FAA_API_KEY=... python3 newsletter/build_weekly.py            # edition dated today
     FAA_API_KEY=... python3 newsletter/build_weekly.py --date 2026-12-06
 
 Writes (all inside site/, so build.py publishes them):
-  site/data/weekly/<date>.json     this edition: new L4+ roles, closing soon, big-name employers
-  site/data/weekly/latest.json     copy of the newest edition (read by the homepage and Weekly page)
-  site/data/weekly/index.json      list of every edition (the archive)
+  site/data/weekly/<date>.json     this edition: new today, new this week, closing soon, big-name employers
+                                   (daily editions are kept 14 days; Sunday editions are kept for good)
+  site/data/weekly/latest.json     copy of the newest edition (read by the homepage and Roles page)
+  site/data/weekly/index.json      list of the kept editions (the archive)
+  site/data/weekly/refs.json       the gov.uk references open on each of the last few days, so
+                                   "new today" means "wasn't open at yesterday's run"
   site/data/live.json              every open L4+ role (for the jobs board)
 
-The Sunday email is sent by newsletter/weekly-signup.gs (Google Apps Script), which reads
-latest.json from the live site. There is no separate email page.
+The emails (daily "new today" and the Sunday round-up) are sent by newsletter/weekly-signup.gs
+(Google Apps Script), which reads latest.json from the live site. There is no separate email page.
 
 Big-name employers come from the employer database (employers/employers.json): each one's
 'listing' block. Every gov.uk role whose employer is in the database gets an 'eid' (the
@@ -29,6 +33,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.apprenticeships.education.gov.uk/vacancies/vacancy"
 DATA_DIR = os.path.join(ROOT, "site", "data", "weekly")
 LIVE = os.path.join(ROOT, "site", "data", "live.json")
+REFS = os.path.join(DATA_DIR, "refs.json")
 sys.path.insert(0, os.path.join(ROOT, "employers"))
 import check_employers  # noqa: E402  (the employer database: load() and match())
 NOT_TOWNS = {"united kingdom", "uk", "gb", "great britain", "england", "scotland", "wales", "northern ireland"}
@@ -174,7 +179,22 @@ def apply_db(ed, db):
     return ed
 
 
-def build_edition(roles, today, db):
+def new_since(live, today, refs_state):
+    """Roles open now that weren't open at the last run before today. Matching on the gov.uk
+    reference (not the posted date) catches roles posted after a morning run, and a missed run
+    is caught up by the next one. Returns (roles, the date compared against or None)."""
+    t = today.isoformat()
+    base = max((d for d in refs_state.get("days", {}) if d < t), default=None)
+    if base:
+        before = set(refs_state["days"][base])
+        floor = (dt.date.fromisoformat(base) - dt.timedelta(days=1)).isoformat()
+        new = [r for r in live if r["ref"] not in before and (r["posted"] or t) >= floor]
+    else:  # first run: nothing to compare with, so take yesterday's and today's postings
+        new = [r for r in live if r["posted"] and r["posted"] >= (today - dt.timedelta(days=1)).isoformat()]
+    return sorted(new, key=lambda r: (-(r["level"] >= 6), -r["openings"], r["closes"], r["employer"])), base
+
+
+def build_edition(roles, today, db, refs_state=None):
     t = today.isoformat()
     week_ago = (today - dt.timedelta(days=7)).isoformat()
     soon = (today + dt.timedelta(days=14)).isoformat()
@@ -187,10 +207,14 @@ def build_edition(roles, today, db):
     for r in sorted(higher, key=by_size):
         groups.setdefault(r["route"], []).append(r)
     closing = sorted([r for r in live if t < r["closes"] <= soon], key=lambda r: (r["closes"], -r["openings"]))
+    today_new, since = new_since(live, today, refs_state or {})
     return apply_db({
         "date": t,
         "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "counts": {"live": len(live), "new_degree": len(degree), "new_higher": len(higher), "closing_soon": len(closing)},
+        "counts": {"live": len(live), "new_degree": len(degree), "new_higher": len(higher), "closing_soon": len(closing),
+                   "new_today": len(today_new)},
+        "since": since,
+        "new_today": today_new,
         "closing_soon": closing,
         "new_degree": degree,
         "new_higher": [{"route": k, "roles": v} for k, v in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))],
@@ -230,27 +254,58 @@ def main():
             write_json(a.save_raw, vacancies)
 
     roles = link_roles(dedupe([normalise(v) for v in vacancies if ((v.get("course") or {}).get("level") or 0) >= 4]), db)
-    ed, live = build_edition(roles, today, db)
+    state = load_refs(today)
+    ed, live = build_edition(roles, today, db, state)
 
     write_json(os.path.join(DATA_DIR, f"{ed['date']}.json"), ed)
     write_json(os.path.join(DATA_DIR, "latest.json"), ed)
     write_json(LIVE,
                {"date": ed["date"], "roles": sorted(live, key=lambda r: (r["closes"], r["employer"]))})
+    state.setdefault("days", {})[ed["date"]] = sorted(r["ref"] for r in live if r["ref"])
+    state["days"] = {d: state["days"][d] for d in sorted(state["days"])[-4:]}
+    write_json(REFS, state)
     idx_path = os.path.join(DATA_DIR, "index.json")
     idx = json.load(open(idx_path, encoding="utf-8")) if os.path.exists(idx_path) else {"editions": []}
     idx["editions"] = [x for x in idx["editions"] if x["date"] != ed["date"]] + [{"date": ed["date"], **ed["counts"]}]
+    idx["editions"] = prune(idx["editions"], today)
     idx["editions"].sort(key=lambda x: x["date"], reverse=True)
     write_json(idx_path, idx)
 
     c = ed["counts"]
     print(f"Edition {ed['date']}: {len(vacancies)} vacancies fetched, {c['live']} live L4+, "
-          f"{c['new_degree']} new degree, {c['new_higher']} new higher, {c['closing_soon']} closing soon")
+          f"{c['new_today']} new since {ed['since'] or 'the start'}, "
+          f"{c['new_degree']} new degree this week, {c['new_higher']} new higher, {c['closing_soon']} closing soon")
+
+
+def load_refs(today):
+    """Yesterday's open references. The first time, start from the last live.json, if older than today."""
+    if os.path.exists(REFS):
+        return json.load(open(REFS, encoding="utf-8"))
+    if os.path.exists(LIVE):
+        old = json.load(open(LIVE, encoding="utf-8"))
+        if old.get("date") and old["date"] < today.isoformat():
+            return {"days": {old["date"]: sorted(r["ref"] for r in old["roles"] if r.get("ref"))}}
+    return {"days": {}}
+
+
+def prune(editions, today):
+    """Keep every Sunday edition, and daily ones for 14 days; delete the dated files of the rest."""
+    cut = (today - dt.timedelta(days=14)).isoformat()
+    keep = []
+    for e in editions:
+        if e["date"] >= cut or dt.date.fromisoformat(e["date"]).weekday() == 6:
+            keep.append(e)
+        else:
+            f = os.path.join(DATA_DIR, f"{e['date']}.json")
+            if os.path.exists(f):
+                os.remove(f)
+    return keep
 
 
 def relink(db):
     """Refresh the newest edition and live.json from the employer database (no API call)."""
     latest = json.load(open(os.path.join(DATA_DIR, "latest.json"), encoding="utf-8"))
-    for r in latest["closing_soon"] + latest["new_degree"]:
+    for r in latest["closing_soon"] + latest["new_degree"] + latest.get("new_today", []):
         link_roles([r], db)
     for g in latest["new_higher"]:
         link_roles(g["roles"], db)

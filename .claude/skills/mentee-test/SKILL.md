@@ -46,8 +46,8 @@ I've been building something for you and I'd love you to test it before I share 
 
 **BreakIn Weekly** is a free email every Sunday with the newest higher and degree apprenticeships from gov.uk. It shows which roles close soon and which big-name employers are hiring.
 
-1. Go to https://breakin.uk/weekly/
-2. Put your email in and press **Get it every Sunday**
+1. Go to https://breakin.uk/roles/ (this example is from when it was BreakIn Weekly; it's now BreakIn Roles, daily or Sundays)
+2. Pick how often, put your email in and press **Get BreakIn Roles**
 3. You should get a welcome email with this week's list within a minute. If you can't see it, check your spam or Promotions folder and move it to your inbox.
 
 Then reply to me with:

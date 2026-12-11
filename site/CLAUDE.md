@@ -1,6 +1,6 @@
 # CLAUDE.md: Website (`site/`)
 
-Every page of the BreakIn site lives here: home (`index.html`), online test practice (`tests/`: numerical and situational judgement; content rules and the accuracy standard are in `assessments/CLAUDE.md`), the Arctic Shores practice games, mock and report planner (`practice/`, which sits under the Tests tab: there is no separate Games tab), BreakIn Weekly (`weekly/`). The employer profiles are off the site for now: `employers/` is only a redirect to home, and the real page is kept in `../employers/page/` (see `employers/CLAUDE.md`). Shared styles and scripts are in `assets/`. `data/` is generated, so don't hand-edit it: `weekly/` and `live.json` come from the newsletter pipeline (`newsletter/CLAUDE.md`), and `employers.json` from `employers/employers.json` via `build.py` (`employers/CLAUDE.md`), and `tests/` from `assessments/sjt.json` (`assessments/CLAUDE.md`).
+Every page of the BreakIn site lives here: home (`index.html`), online test practice (`tests/`: numerical and situational judgement; content rules and the accuracy standard are in `assessments/CLAUDE.md`), the Arctic Shores practice games, mock and report planner (`practice/`, which sits under the Tests tab: there is no separate Games tab), BreakIn Roles (`roles/`, called BreakIn Weekly until Dec 2026; `weekly/` is now only a redirect to it, and its data still lives in `data/weekly/`). The employer profiles are off the site for now: `employers/` is only a redirect to home, and the real page is kept in `../employers/page/` (see `employers/CLAUDE.md`). Shared styles and scripts are in `assets/`. `data/` is generated, so don't hand-edit it: `weekly/` and `live.json` come from the daily Roles pipeline (`newsletter/CLAUDE.md`), and `employers.json` from `employers/employers.json` via `build.py` (`employers/CLAUDE.md`), and `tests/` from `assessments/sjt.json` (`assessments/CLAUDE.md`).
 
 Run every command below from the project root (`/Users/kayes/Desktop/BreakIn`), not from inside `site/`.
 
@@ -70,7 +70,7 @@ Taken from Nate Herk's scroll-craft skill (MIT, `references/taste.md`). We use i
 - **No invented numbers.** Every count on a page comes from the data files.
 - **Spacing and type:** more space above a heading than below it. `text-wrap: balance` on headings, `pretty` on body text. Body text 45 to 75 characters wide.
 - **Motion:** hover motion only inside `@media (hover:hover) and (pointer:fine)` (taps fire false hovers on phones). Press feedback on everything pressable. Things enter from `scale(.95)` or a short slide, never `scale(0)`. Reduced motion means fewer, gentler animations, not none: keep fades that explain a change.
-- **One label per action**, used everywhere (e.g. "Get it every Sunday" for the Weekly sign-up).
+- **One label per action**, used everywhere (e.g. "Get BreakIn Roles" for the Roles sign-up).
 - **No scroll cues, no `01 / 06` counters**, and at most one small label above a heading per three sections. Numbers only where the content really is a sequence (the five stages, an employer's steps).
 - **Check contrast on the rendered page**, light and dark: 4.5:1 for body text, 3:1 for large text, controls and focus rings.
 

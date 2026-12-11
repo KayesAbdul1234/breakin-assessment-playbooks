@@ -3,5 +3,17 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "",
-  "outputDirectory": "docs"
+  "outputDirectory": "docs",
+  "redirects": [
+    {
+      "source": "/weekly",
+      "destination": "/roles/",
+      "permanent": true
+    },
+    {
+      "source": "/weekly/",
+      "destination": "/roles/",
+      "permanent": true
+    }
+  ]
 }
