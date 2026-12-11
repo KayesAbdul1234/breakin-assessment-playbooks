@@ -25,8 +25,8 @@ BASE_CSS = (":root{color-scheme:light;box-sizing:border-box;"
             "body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}"
             "img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}")
 
-# Vercel Web Analytics (cookieless). Only loads on the Vercel domain; GitHub Pages has no such endpoint.
-ANALYTICS = ("<script>if(/\\.vercel\\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};"
+# Vercel Web Analytics (cookieless). Only loads where Vercel serves the site (breakin.uk, and *.vercel.app previews); GitHub Pages has no such endpoint.
+ANALYTICS = ("<script>if(/(^|\\.)breakin\\.uk$|\\.vercel\\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};"
              "var s=document.createElement('script');s.defer=1;s.src='/_vercel/insights/script.js';document.head.appendChild(s)}</script>")
 
 
