@@ -5,10 +5,15 @@
 # Needs one repository secret: FAA_API_KEY (Settings > Secrets and variables > Actions).
 name: BreakIn Roles
 
+# GitHub starts scheduled runs late, or skips them, when it's busy (worst on the hour): on 11 Dec 2026
+# the 06:00 run started at 22:44, and on 12 Dec it never started. So there are three times, off the
+# hour, all before the 11:00 UK retry email; a later one does nothing once today's edition is out.
 on:
   schedule:
-    - cron: "0 6 * * *"   # every day 06:00 UTC (06:00 or 07:00 UK), before the 08:00 email
-  workflow_dispatch: {}     # "Run workflow" button for a manual run
+    - cron: "17 4 * * *"    # main run, 04:17 UTC (04:17 or 05:17 UK)
+    - cron: "47 5 * * *"    # backup, 05:47 UTC
+    - cron: "13 9 * * *"    # late catch-up, 09:13 UTC, before the 11:00 UK retry email
+  workflow_dispatch: {}     # "Run workflow" button for a manual run (always runs)
 
 permissions:
   contents: write
@@ -24,15 +29,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Skip if today's edition is already published
+        id: done
+        if: github.event_name == 'schedule'
+        run: |
+          if [ -f "site/data/weekly/$(date -u +%F).json" ]; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            echo "Today's edition is already published: nothing to do." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Build today's edition from gov.uk
+        if: steps.done.outputs.skip != '1'
         env:
           FAA_API_KEY: ${{ secrets.FAA_API_KEY }}
         run: python3 newsletter/build_weekly.py
 
       - name: Rebuild the site
+        if: steps.done.outputs.skip != '1'
         run: python3 build.py
 
       - name: Publish
+        if: steps.done.outputs.skip != '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
